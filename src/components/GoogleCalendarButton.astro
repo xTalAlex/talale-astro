@@ -31,10 +31,16 @@ import Config from "@src/config/general.json";
         var el =
           e.target && e.target.closest ? e.target.closest("button, a") : null;
         if (el) {
-          window.dataLayerPush({event: "calendar_open"});
+          window.dataLayerPush({ event: "calendar_open" });
         }
       });
     });
   })();
   window.calendar = window.calendar || {};
 </script>
+<style is:global>
+  :root {
+    --gm3-sys-color-surface: #fff;
+    --gm3-sys-color-on-primary: var(--color-primary-content, #1f1f1f);
+  }
+</style>
