@@ -3,38 +3,54 @@ import Layout from "./Layout.astro";
 
 export interface Props {
   title?: string;
+  fullTitle?: string;
   description?: string;
   ogType?: string;
   ogImage?: string;
   ogImageAlt?: string;
   noindex?: boolean;
+  faq?: { question: string; answer: string }[];
+  service?: { name: string; description: string; url: string };
+  breadcrumbs?: { name: string; url: string }[];
   frontmatter?: {
     title?: string;
+    fullTitle?: string;
     description?: string;
     ogType?: string;
     ogImage?: string;
     ogImageAlt?: string;
     noindex?: boolean;
+    faq?: { question: string; answer: string }[];
+    service?: { name: string; description: string; url: string };
+    breadcrumbs?: { name: string; url: string }[];
   };
 }
 
 const {
   title,
+  fullTitle,
   description,
   ogType,
   ogImage,
   ogImageAlt,
   noindex = false,
+  faq,
+  service,
+  breadcrumbs,
 } = Astro.props.frontmatter || Astro.props;
 ---
 
 <Layout
   title={title}
+  fullTitle={fullTitle}
   description={description}
   ogType={ogType}
   ogImage={ogImage}
   ogImageAlt={ogImageAlt}
   noindex={noindex}
+  faq={faq}
+  service={service}
+  breadcrumbs={breadcrumbs}
 >
   <div class="card">
     <div

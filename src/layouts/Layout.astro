@@ -1,11 +1,15 @@
 ---
 export interface Props {
   title?: string;
+  fullTitle?: string;
   description?: string;
   ogType?: string;
   ogImage?: string;
   ogImageAlt?: string;
   noindex?: boolean;
+  faq?: { question: string; answer: string }[];
+  service?: { name: string; description: string; url: string };
+  breadcrumbs?: { name: string; url: string }[];
   frontmatter?: Props;
 }
 
@@ -29,11 +33,15 @@ import { SEO } from "astro-seo";
 
 const {
   title = null,
+  fullTitle = null,
   description = Config.description,
   ogType = "website",
   ogImage = Config.url + "/images/sharepreview.png",
   ogImageAlt = "Website Header",
   noindex = false,
+  faq,
+  service,
+  breadcrumbs,
 } = Astro.props.frontmatter || Astro.props;
 
 const {
@@ -48,15 +56,17 @@ const canonical = Astro.url.href;
 const typeOptinScript =
   IUBENDA_POLICY_ID && IUBENDA_SITE_ID ? "text/plain" : "text/javascript";
 
-const fullTitle = title
-  ? ogType == "article"
-    ? title + " | " + Config.title
-    : Config.title + " | " + title
-  : Config.title + " | " + Config.motto;
+const resolvedTitle =
+  fullTitle ??
+  (title
+    ? ogType == "article"
+      ? title + " | " + Config.title
+      : Config.title + " | " + title
+    : Config.title + " | " + Config.motto);
 
 const openGraph = {
   basic: {
-    title: title ?? Config.title,
+    title: resolvedTitle,
     type: ogType,
     image: ogImage,
     url: canonical,
@@ -75,14 +85,14 @@ const openGraph = {
     <meta name="generator" content={Astro.generator} />
 
     <SEO
-      title={fullTitle}
+      title={resolvedTitle}
       description={description}
       canonical={canonical}
       openGraph={openGraph}
       noindex={noindex}
     />
 
-    <JsonLd />
+    <JsonLd faq={faq} service={service} breadcrumbs={breadcrumbs} />
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
 
