@@ -29,6 +29,7 @@ export default defineConfig({
         !/^https:\/\/talale\.it\/privacy-policy/.test(page) &&
         !/^https:\/\/talale\.it\/cookie-policy/.test(page) &&
         !/^https:\/\/talale\.it\/profile/.test(page) &&
+        !/^https:\/\/talale\.it\/reset-password/.test(page) &&
         !/https:\/\/talale\.it\/nintendo-switch\/([2-9](\d*)|1(\d+))\//.test(
           page,
         ),

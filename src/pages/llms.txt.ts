@@ -77,7 +77,7 @@ ${faq}
 ## Risorse
 
 - [Sito web](${siteUrl})
-- [Blog](${siteUrl}${GeneralConfig.blog.url})
+- [Blog](${siteUrl}/blog/)
 `;
 
   return new Response(body, {

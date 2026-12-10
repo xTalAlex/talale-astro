@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /keystatic
+Disallow: /profile
+Disallow: /reset-password
+Disallow: /api/
+
+Sitemap: https://talale.it/sitemap-index.xml
