@@ -16,12 +16,13 @@ export default config({
       ),
     },
     navigation: {
-      Content: ["projects"],
+      Content: ["posts", "projects"],
       Settings: ["general", "freelance", "llmsContext", "ads"],
     },
   },
 
   collections: {
+
     projects: collection({
       label: "Progetti",
       slugField: "title",
@@ -75,6 +76,51 @@ export default config({
         ),
         content: fields.markdoc({
           label: "Content",
+          extension: "md",
+        }),
+      },
+    }),
+
+    posts: collection({
+      label: "Articoli blog",
+      slugField: "title",
+      path: "src/content/posts/*",
+      format: { contentField: "content" },
+      columns: ["pubDate", "draft"],
+      schema: {
+        title: fields.slug({
+          name: {
+            label: "Titolo",
+            validation: { isRequired: true },
+          },
+        }),
+        pubDate: fields.datetime({
+          label: "Data pubblicazione",
+          validation: { isRequired: true },
+        }),
+        excerpt: fields.text({
+          label: "Estratto",
+          multiline: true,
+          description:
+            "Testo breve mostrato nell'indice del blog e usato come meta description.",
+        }),
+        cover: fields.image({
+          label: "Copertina",
+          directory: "public/uploads/blog",
+          publicPath: "/uploads/blog/",
+          validation: { isRequired: true },
+          description:
+            "Immagine di copertina dell'articolo. Consigliato 1200x630 (PNG o JPG).",
+        }),
+        coverAlt: fields.text({
+          label: "Testo alternativo copertina",
+        }),
+        draft: fields.checkbox({
+          label: "Bozza",
+          defaultValue: false,
+        }),
+        content: fields.markdoc({
+          label: "Contenuto",
           extension: "md",
         }),
       },

@@ -12,7 +12,7 @@ const projectCollection = defineCollection({
     base: "./src/content/projects",
   }),
   schema: z.object({
-    thumb: z.string().optional(),
+    thumb: z.string(),
     title: z.string(),
     pubDate: z.date(),
     description: z.string(),
@@ -23,6 +23,22 @@ const projectCollection = defineCollection({
   }),
 });
 
+const postCollection = defineCollection({
+  loader: glob({
+    pattern: "**/[^_]*.md",
+    base: "./src/content/posts",
+  }),
+  schema: z.object({
+    title: z.string(),
+    pubDate: z.coerce.date(),
+    excerpt: z.string().optional(),
+    cover: z.string(),
+    coverAlt: z.string().optional(),
+    draft: z.boolean().optional().default(false),
+  }),
+});
+
 export const collections = {
   projects: projectCollection,
+  posts: postCollection,
 };

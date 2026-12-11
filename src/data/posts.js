@@ -1,4 +1,6 @@
 import Config from "@src/config/general.json";
+import { localPosts } from "@src/data/localPosts";
+
 const API_URL = Config.blog.url + "/graphql";
 
 async function fetchAPI(query, { variables } = {}) {
@@ -9,11 +11,16 @@ async function fetchAPI(query, { variables } = {}) {
     body: JSON.stringify({ query, variables }),
   });
 
+  if (!res.ok) {
+    throw new Error(`WP GraphQL HTTP ${res.status} ${res.statusText}`);
+  }
+
   const json = await res.json();
 
   if (json.errors) {
-    throw new Error("!Errore WP GraphQL: " + json.errors[0].message);
+    throw new Error("WP GraphQL Error: " + json.errors[0].message);
   }
+
   return json.data;
 }
 
@@ -43,18 +50,30 @@ async function getPosts() {
   return data?.posts;
 }
 
-const data = await getPosts();
-const posts = data.nodes.map((post) => {
-  return {
+let wpPosts = [];
+
+try {
+  const { nodes = [] } = (await getPosts()) ?? {};
+  wpPosts = nodes.map((post) => ({
     id: post.id,
     title: post.title,
     slug: post.slug,
     link: post.link,
     date: post.date,
-    excerpt: post.excerpt,
-    content: post.content,
-    featuredImage: post.featuredImage.node,
-  };
-});
+    excerpt: post.excerpt ?? "",
+    content: post.content ?? "",
+    featuredImage: post.featuredImage?.node ?? {
+      sourceUrl: `${Config.url}/images/sharepreview.png`,
+      title: post.title,
+      altText: post.title,
+    },
+  }));
+} catch (error) {
+  console.warn("WordPress posts unavailable, using local posts only.", error);
+}
+
+const posts = [...localPosts, ...wpPosts].sort(
+  (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+);
 
 export { posts };

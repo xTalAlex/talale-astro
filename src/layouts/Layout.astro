@@ -53,6 +53,10 @@ const {
 
 const canonical = Astro.url.href;
 
+const resolvedOgImage = ogImage.startsWith("/")
+  ? new URL(ogImage, Config.url).href
+  : ogImage;
+
 const typeOptinScript =
   IUBENDA_POLICY_ID && IUBENDA_SITE_ID ? "text/plain" : "text/javascript";
 
@@ -68,7 +72,7 @@ const openGraph = {
   basic: {
     title: resolvedTitle,
     type: ogType,
-    image: ogImage,
+    image: resolvedOgImage,
     url: canonical,
   },
   image: {
