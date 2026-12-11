@@ -84,7 +84,7 @@ const { post, readingTime, previousPost, nextPost } = Astro.props;
     {
       previousPost ? (
         <a
-          href={`/blog/${previousPost.slug}`}
+          href={`/blog/${previousPost.slug}/`}
           title={previousPost.title}
           class="btn btn-ghost w-full justify-start uppercase sm:w-auto sm:space-x-2"
         >
@@ -103,7 +103,7 @@ const { post, readingTime, previousPost, nextPost } = Astro.props;
     {
       nextPost ? (
         <a
-          href={`/blog/${nextPost.slug}`}
+          href={`/blog/${nextPost.slug}/`}
           title={nextPost.title}
           class="btn btn-ghost w-full justify-end uppercase sm:w-auto sm:space-x-2"
         >
