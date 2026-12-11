@@ -31,3 +31,16 @@ export interface NormalizedGame {
   themes?: { id: number; name: string }[];
   involvedCompanies?: NormalizedCompany[];
 }
+
+export interface SeoLayoutProps {
+  title?: string;
+  fullTitle?: string;
+  description?: string;
+  ogType?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  noindex?: boolean;
+  faq?: { question: string; answer: string }[];
+  service?: { name: string; description: string };
+  breadcrumbs?: { name: string; url: string }[];
+}

@@ -1,18 +1,4 @@
 ---
-export interface Props {
-  title?: string;
-  fullTitle?: string;
-  description?: string;
-  ogType?: string;
-  ogImage?: string;
-  ogImageAlt?: string;
-  noindex?: boolean;
-  faq?: { question: string; answer: string }[];
-  service?: { name: string; description: string; url: string };
-  breadcrumbs?: { name: string; url: string }[];
-  frontmatter?: Props;
-}
-
 import "@fontsource/chakra-petch";
 import "@fontsource/vt323";
 import "@src/assets/css/main.css";
@@ -29,7 +15,10 @@ import BaseModal from "@src/components/vue/BaseModal.vue";
 import RadioMenu from "@src/components/vue/RadioMenu.vue";
 import Zight from "@src/components/Zight.astro";
 import Config from "@src/config/general.json";
+import type { SeoLayoutProps } from "@src/types";
 import { SEO } from "astro-seo";
+
+export type Props = SeoLayoutProps;
 
 const {
   title = null,
@@ -42,7 +31,7 @@ const {
   faq,
   service,
   breadcrumbs,
-} = Astro.props.frontmatter || Astro.props;
+} = Astro.props;
 
 const {
   IUBENDA_SITE_ID,
@@ -96,7 +85,11 @@ const openGraph = {
       noindex={noindex}
     />
 
-    <JsonLd faq={faq} service={service} breadcrumbs={breadcrumbs} />
+    <JsonLd
+      faq={faq}
+      service={service ? { ...service, url: canonical } : undefined}
+      breadcrumbs={breadcrumbs}
+    />
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
 

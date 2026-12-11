@@ -1,12 +1,13 @@
 ---
-export interface Props {
-  faq?: { question: string; answer: string }[];
-  service?: { name: string; description: string; url: string };
-  breadcrumbs?: { name: string; url: string }[];
-}
-
 import FreelanceConfig from "@src/config/freelance.json";
 import GeneralConfig from "@src/config/general.json";
+import type { SeoLayoutProps } from "@src/types";
+
+export interface Props {
+  faq?: SeoLayoutProps["faq"];
+  service?: NonNullable<SeoLayoutProps["service"]> & { url: string };
+  breadcrumbs?: SeoLayoutProps["breadcrumbs"];
+}
 
 const { faq, service, breadcrumbs } = Astro.props;
 
