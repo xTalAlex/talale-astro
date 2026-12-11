@@ -12,7 +12,18 @@ const description =
   "Scegli il pacchetto di sviluppo web su misura per te e scopri i servizi base inclusi.";
 ---
 
-<Layout title={title} description={description}>
+<Layout
+  {title}
+  {description}
+  service={{
+    name: title,
+    description,
+  }}
+  breadcrumbs={[
+    { name: "Home", url: "https://talale.it/" },
+    { name: "Servizi", url: "https://talale.it/services/" },
+  ]}
+>
   <div
     class="container w-full max-w-5xl overflow-hidden px-5 md:mx-auto lg:overflow-visible"
   >

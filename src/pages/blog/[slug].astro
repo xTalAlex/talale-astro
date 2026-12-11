@@ -46,7 +46,7 @@ const { post, readingTime, previousPost, nextPost } = Astro.props;
 
 <ProseLayout
   title={post.title}
-  description={htmlToText(post.excerpt)}
+  description={htmlToText(post.excerpt, { wordwrap: false }).trim()}
   ogType="article"
   ogImage={post.featuredImage.sourceUrl}
   ogImageAlt={post.featuredImage.altText?.length

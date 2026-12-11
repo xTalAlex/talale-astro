@@ -5,6 +5,7 @@ import Faq from "@src/components/partials/restyling/Faq.astro";
 import Hero from "@src/components/partials/restyling/Hero.astro";
 import Highlights from "@src/components/partials/restyling/Highlights.astro";
 import RedFlags from "@src/components/partials/restyling/RedFlags.astro";
+import FreelanceConfig from "@src/config/freelance.json";
 import Layout from "@src/layouts/Layout.astro";
 
 const title = "Ristrutturazione Siti Web";
@@ -12,7 +13,19 @@ const description =
   "Restyling artigianale di siti web esistenti: tecnologie moderne, ottimizzazione SEO e custom design. Freelance a Varese.";
 ---
 
-<Layout {title} {description}>
+<Layout
+  {title}
+  {description}
+  faq={FreelanceConfig.faq}
+  service={{
+    name: title,
+    description,
+  }}
+  breadcrumbs={[
+    { name: "Home", url: "https://talale.it/" },
+    { name: "Restyling", url: "https://talale.it/restyling/" },
+  ]}
+>
   <div
     class="container w-full max-w-5xl overflow-hidden px-5 md:mx-auto lg:overflow-visible"
   >

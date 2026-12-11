@@ -6,10 +6,13 @@ import Introduction from "@src/components/partials/home/Introduction.astro";
 import Prices from "@src/components/partials/home/Prices.astro";
 import ProjectsGallery from "@src/components/partials/home/ProjectsGallery.astro";
 import VantaBirds from "@src/components/VantaBirds.astro";
+import Config from "@src/config/general.json";
 import Layout from "@src/layouts/Layout.astro";
+
+const description = Config.description;
 ---
 
-<Layout>
+<Layout {description}>
   <Hero />
 
   <div class="container mx-auto space-y-24 px-5 pt-32">

@@ -3,8 +3,6 @@ import mascotte from "@src/assets/images/mascotte.svg";
 import Config from "@src/config/general.json";
 import { Icon } from "astro-icon/components";
 import { Image } from "astro:assets";
-
-const fullTitle = Config.title + " | " + Config.motto;
 ---
 
 <div
@@ -30,14 +28,13 @@ const fullTitle = Config.title + " | " + Config.motto;
             </h1>
           </div>
         </div>
-        <h1 class="mb-5 text-2xl font-semibold md:text-center">
+        <p class="mb-5 text-2xl font-semibold md:text-center">
           {Config.subtitle}
-        </h1>
+        </p>
       </div>
-      <h2 class="hidden">{fullTitle}</h2>
-      <h3 class="mb-5">
+      <p class="mb-5">
         {Config.motto}
-      </h3>
+      </p>
       <a href="#contacts" class="btn btn-primary uppercase">{Config.cta}</a>
       <a href="#prices" class="btn btn-secondary ml-2 uppercase">Prezzi</a>
     </div>
