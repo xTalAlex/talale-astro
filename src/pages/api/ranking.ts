@@ -14,8 +14,9 @@ export const GET: APIRoute = async () => {
       rankings = data;
       status = 200;
     })
-    .catch((e) => {
-      error = e instanceof Error ? e.message : "Failed to fetch rankings";
+    .catch((error) => {
+      console.error("Failed to fetch rankings", error);
+      error = "Failed to fetch rankings";
     });
 
   return new Response(JSON.stringify({ rankings, ...(error && { error }) }), {
@@ -27,35 +28,13 @@ export const GET: APIRoute = async () => {
 };
 
 const validatePostRequest = (
-  body: any,
-):
-  | { id: string; name: string; email: string; victory: boolean }
-  | { failed: Record<string, string> } => {
-  let failed: Record<string, string> = {};
+  body: unknown,
+): { victory: boolean } | { failed: Record<string, string> } => {
+  const victory = (body as { victory?: unknown } | null)?.victory;
 
-  if (!body.id) {
-    failed["id"] = "The id field is required";
-  }
-  if (!body.name) {
-    failed["name"] = "The name field is required";
-  }
-  if (!body.email) {
-    failed["email"] = "The email field is required";
-  }
-  if (typeof body.victory !== "boolean") {
-    failed["victory"] = "The victory field must be a boolean";
-  }
-
-  return Object.keys(failed).length
-    ? {
-        failed,
-      }
-    : {
-        id: body.id,
-        name: body.name,
-        email: body.email,
-        victory: body.victory,
-      };
+  return typeof victory === "boolean"
+    ? { victory }
+    : { failed: { victory: "The victory field must be a boolean" } };
 };
 
 export const POST: APIRoute = async ({ request }) => {
@@ -76,12 +55,8 @@ export const POST: APIRoute = async ({ request }) => {
       status = 400;
       error = Object.values(validated.failed).join(", ");
     } else {
-      const { id, name, email, victory } = validated;
-      await upsertRanking(id, {
-        name,
-        email,
-        victory,
-      })
+      const { victory } = validated;
+      await upsertRanking(session.user.id, { victory })
         .then((upsertResult) => {
           status = upsertResult.created ? 201 : 200;
           result = {
@@ -92,8 +67,9 @@ export const POST: APIRoute = async ({ request }) => {
           };
           error = "";
         })
-        .catch((e) => {
-          error = e instanceof Error ? e.message : "Failed to update ranking";
+        .catch((error) => {
+          console.error("Failed to update ranking", error);
+          error = "Failed to update ranking";
         });
     }
   }

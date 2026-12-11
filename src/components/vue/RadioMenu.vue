@@ -200,7 +200,8 @@ function play() {
         navigator.mediaSession.playbackState = "playing";
         trackGoogleEvent();
       })
-      .catch(() => {
+      .catch((error) => {
+        console.debug("Radio playback failed", error);
         radioPlayer.value.pause();
         isPlaying.value = false;
         lastRadioStation.value.isPlaying = false;

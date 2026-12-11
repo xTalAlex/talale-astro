@@ -50,7 +50,7 @@ const boardIndices = Array.from({ length: boardSize }, (_, i) => i);
 </div>
 
 <script>
-  import { isLogged, userInfo } from "@src/lib/authStore";
+  import { isLogged } from "@src/lib/authStore";
   import { adjacentCells } from "@src/lib/utils";
   import confetti from "canvas-confetti";
 
@@ -146,7 +146,7 @@ const boardIndices = Array.from({ length: boardSize }, (_, i) => i);
       gameOver = true;
       electrodeCry.play();
       storeResult(false);
-      window.dataLayerPush({event: "game_lost"});
+      window.dataLayerPush({ event: "game_lost" });
       showBombs(id);
       return;
     } else {
@@ -194,7 +194,7 @@ const boardIndices = Array.from({ length: boardSize }, (_, i) => i);
       gameOver = true;
       itemFoundFanfare.play();
       storeResult(true);
-      window.dataLayerPush({event: "game_won"});
+      window.dataLayerPush({ event: "game_won" });
       fire(0.25, {
         spread: 26,
         startVelocity: 55,
@@ -257,17 +257,14 @@ const boardIndices = Array.from({ length: boardSize }, (_, i) => i);
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          id: userInfo.get().id,
-          email: userInfo.get().email,
-          name: userInfo.get().name,
           victory: victory,
         }),
       })
         .then((res) => {
-          if (!res.ok) console.error("Failed to store result", res.statusText);
+          if (!res.ok) console.error("Failed to store result", res.status);
           document.dispatchEvent(new CustomEvent("refreshRanking"));
         })
-        .catch((error) => console.error(error));
+        .catch((error) => console.error("Failed to store result", error));
     }
   };
 </script>

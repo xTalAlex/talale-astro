@@ -246,14 +246,15 @@ function submit() {
               successMessage.value = successMessages[choice.value];
               document.dispatchEvent(new CustomEvent("requestLogout"));
             } else {
-              errorBag.value[choice.value] =
-                error.message || "Errore durante l'eliminazione";
+              console.error("Failed to delete user", error);
+              errorBag.value[choice.value] = "Errore durante l'eliminazione";
             }
             loading.value = false;
           })
           .catch((error) => {
+            console.error("Failed to delete user", error);
             loading.value = false;
-            errorBag.value[choice.value] = error.message || error;
+            errorBag.value[choice.value] = "Errore durante l'eliminazione";
           });
       } else {
         let action = null;
@@ -280,15 +281,16 @@ function submit() {
               if (!error) {
                 successMessage.value = successMessages[choice.value];
               } else {
-                errorBag.value[choice.value] =
-                  error.message || "Errore durante l'aggiornamento";
+                console.error("Failed to update user", error);
+                errorBag.value[choice.value] = "Errore durante l'aggiornamento";
               }
               loading.value = false;
               emit("userUpdated");
             })
             .catch((error) => {
+              console.error("Failed to update user", error);
               loading.value = false;
-              errorBag.value[choice.value] = error.message || error;
+              errorBag.value[choice.value] = "Errore durante l'aggiornamento";
             });
         } else {
           loading.value = false;

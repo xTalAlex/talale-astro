@@ -67,7 +67,7 @@ endTime = Date.now();
 
 export const gamesCount = rawGames.length;
 
-console.log(
+console.info(
   "Fetched " +
     gamesCount +
     " games in " +

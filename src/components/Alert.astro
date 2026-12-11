@@ -86,10 +86,10 @@ import { Icon } from "astro-icon/components";
   document.addEventListener("notify", (event) => {
     if (event.detail && event.detail.message) {
       if (event.detail.title) {
-        alertTitle.innerHTML = event.detail.title;
+        alertTitle.textContent = event.detail.title;
         alertTitle.classList.remove("hidden");
       } else alertTitle.classList.add("hidden");
-      alertMessage.innerHTML = event.detail.message;
+      alertMessage.textContent = event.detail.message;
       if (event.detail.style) setStyle(event.detail.style);
       alert.classList.remove("hidden");
     }

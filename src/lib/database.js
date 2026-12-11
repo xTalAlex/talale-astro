@@ -52,13 +52,12 @@ export const getRankings = async () => {
   const rankings = await prisma.ranking.findMany({
     take: 10,
     orderBy: [{ streakRecord: "desc" }, { curStreak: "desc" }],
-    include: { user: { select: { name: true, email: true } } },
+    include: { user: { select: { name: true } } },
   });
 
   return rankings.map((r) => ({
     id: r.userId,
     name: r.user.name,
-    email: r.user.email,
     streakRecord: r.streakRecord,
     curStreak: r.curStreak,
     updatedAt: r.updatedAt,
@@ -67,7 +66,7 @@ export const getRankings = async () => {
 
 /**
  * @param {string} userId
- * @param {{ name: string, email: string, victory: boolean }} rankingData
+ * @param {{ victory: boolean }} rankingData
  * @returns {Promise<{created: boolean, userId: string, curStreak: number, streakRecord: number}>}
  * @throws {Error} If database operation fails
  */

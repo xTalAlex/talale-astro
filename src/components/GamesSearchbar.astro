@@ -84,22 +84,28 @@ import { Image } from "astro:assets";
     if (query.length > 2) {
       noResults.classList.add("hidden");
       const res = fuse.search(query);
-      var html = "";
+      const fragment = document.createDocumentFragment();
       if (res.length) {
-        html = res
-          .map(
-            (item) =>
-              `<a href="/nintendo-switch/${getPageNumberByRef(item.refIndex)}#${item.item.slug}">
-                  <div class="m-1 whitespace-nowrap badge badge-lg badge-primary font-semibold badge-outline">${item.item.name}</div>    
-              </a>`,
-          )
-          .join("");
+        for (const item of res) {
+          const link = document.createElement("a");
+          link.href = `/nintendo-switch/${getPageNumberByRef(
+            item.refIndex,
+          )}#${encodeURIComponent(String(item.item.slug))}`;
+
+          const badge = document.createElement("div");
+          badge.className =
+            "m-1 whitespace-nowrap badge badge-lg badge-primary font-semibold badge-outline";
+          badge.textContent = String(item.item.name);
+
+          link.appendChild(badge);
+          fragment.appendChild(link);
+        }
       } else {
         noResults.classList.remove("hidden");
       }
       placeholder.classList.add("hidden");
       searchResults.classList.remove("hidden");
-      searchResults.innerHTML = html;
+      searchResults.replaceChildren(fragment);
       window.history.replaceState(
         null,
         "",
@@ -112,7 +118,7 @@ import { Image } from "astro:assets";
     const res = fuse.search(query);
     if (res.length) {
       const item = res[0].item as { slug: string };
-      let gameUrl = `/nintendo-switch/${getPageNumberByRef(res[0].refIndex)}#${item.slug}`;
+      let gameUrl = `/nintendo-switch/${getPageNumberByRef(res[0].refIndex)}#${encodeURIComponent(item.slug)}`;
       window.location.href = gameUrl;
     }
   };
@@ -123,7 +129,7 @@ import { Image } from "astro:assets";
 
   const clear = () => {
     searchInput.value = "";
-    searchResults.innerHTML = "";
+    searchResults.replaceChildren();
     noResults.classList.add("hidden");
     searchResults.classList.add("hidden");
     placeholder.classList.remove("hidden");

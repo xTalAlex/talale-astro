@@ -6,9 +6,9 @@ import {
 } from "@src/lib/authStore";
 
 async function loadIdentity() {
-  const { data: session } = await authClient.getSession().catch((e) => {
-    console.error(e);
-    return { data: null, error: e };
+  const { data: session } = await authClient.getSession().catch((error) => {
+    console.error("Failed to load session", error);
+    return { data: null, error: error };
   });
 
   if (session?.user) {
@@ -41,8 +41,13 @@ document.addEventListener("attemptLogin", async (e: Event) => {
         : await authClient.signIn.email({ email, password });
 
     if (error) {
+      console.error("Login failed", error);
       document.dispatchEvent(
-        new CustomEvent("loginError", { detail: { message: error.message } }),
+        new CustomEvent("loginError", {
+          detail: {
+            message: "Errore durante il login",
+          },
+        }),
       );
     } else {
       (document.getElementById("login_modal") as HTMLDialogElement)?.close();
@@ -66,9 +71,12 @@ document.addEventListener("requestPasswordReset", async (e: Event) => {
       redirectTo: "/reset-password",
     });
     if (error) {
+      console.error("Password reset request failed", error);
       document.dispatchEvent(
         new CustomEvent("passwordResetError", {
-          detail: { message: error.message },
+          detail: {
+            message: "Errore durante il recupero della password",
+          },
         }),
       );
     } else {

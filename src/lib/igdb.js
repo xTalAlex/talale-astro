@@ -67,8 +67,14 @@ async function fetchAPI(query = "", body = "") {
   const res = await fetch(`${API_URL}/${query}`, config);
 
   if (!res.ok) {
-    const error = await res.json();
-    throw new Error("IGDB API Error: " + query + " [ " + error.message + " ]");
+    let message = res.statusText;
+    try {
+      const error = await res.json();
+      message = error?.message ?? message;
+    } catch {
+      // Non-JSON error body: keep the status text.
+    }
+    throw new Error(`IGDB API Error: ${query} [${res.status} ${message}]`);
   }
 
   return res.json();
@@ -95,11 +101,14 @@ export async function authenticate() {
       lastAuth: Date.now(),
     };
   } else {
-    const error = await res.json();
-
-    throw new Error(
-      "IGDB API Error: authenticate [ " + error.message + " ] \n " + error.Docs,
-    );
+    let message = res.statusText;
+    try {
+      const error = await res.json();
+      message = error?.message ?? message;
+    } catch {
+      // Non-JSON error body: keep the status text.
+    }
+    throw new Error(`IGDB API Error: authenticate [${res.status} ${message}]`);
   }
 }
 

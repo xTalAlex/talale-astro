@@ -89,7 +89,7 @@ const description =
     };
 
     if (!navigator?.mediaDevices?.getUserMedia) {
-      console.log("Impossibile rilevare microfono.");
+      console.warn("Impossibile rilevare microfono.");
     } else {
       getMicrophone();
     }
@@ -102,9 +102,9 @@ const description =
           document.getElementById("nomic")?.classList.add("hidden");
           setupAudioContext(stream);
         })
-        .catch(function (err) {
+        .catch(function (error) {
           document.getElementById("nomic")?.classList.remove("hidden");
-          console.error(err);
+          console.error("Pitch detection failed", error);
         });
     }
   </script>

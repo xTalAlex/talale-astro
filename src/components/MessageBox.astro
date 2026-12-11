@@ -134,7 +134,8 @@ const { IUBENDA_POLICY_ID } = import.meta.env;
             if (res.status == 200) handleSuccess();
             else handleError();
           })
-          .catch((_error) => {
+          .catch((error) => {
+            console.error("Message send failed", error);
             handleError();
           });
       }
