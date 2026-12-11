@@ -92,7 +92,7 @@ const { IUBENDA_POLICY_ID } = import.meta.env;
     };
 
     const trackGoogleEvent = () => {
-      window.dataLayerPush({
+      window.dataLayerPush?.({
         event: "generate_lead",
         form_name: "messagebox",
       });

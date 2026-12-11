@@ -14,8 +14,8 @@ export const GET: APIRoute = async () => {
       rankings = data;
       status = 200;
     })
-    .catch((error) => {
-      console.error("Failed to fetch rankings", error);
+    .catch((err) => {
+      console.error("Failed to fetch rankings", err);
       error = "Failed to fetch rankings";
     });
 
@@ -67,8 +67,8 @@ export const POST: APIRoute = async ({ request }) => {
           };
           error = "";
         })
-        .catch((error) => {
-          console.error("Failed to update ranking", error);
+        .catch((err) => {
+          console.error("Failed to update ranking", err);
           error = "Failed to update ranking";
         });
     }

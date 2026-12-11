@@ -90,7 +90,7 @@ import { Image } from "astro:assets";
           const link = document.createElement("a");
           link.href = `/nintendo-switch/${getPageNumberByRef(
             item.refIndex,
-          )}#${encodeURIComponent(String(item.item.slug))}`;
+          )}/#${encodeURIComponent(String(item.item.slug))}`;
 
           const badge = document.createElement("div");
           badge.className =
@@ -118,7 +118,7 @@ import { Image } from "astro:assets";
     const res = fuse.search(query);
     if (res.length) {
       const item = res[0].item as { slug: string };
-      let gameUrl = `/nintendo-switch/${getPageNumberByRef(res[0].refIndex)}#${encodeURIComponent(item.slug)}`;
+      let gameUrl = `/nintendo-switch/${getPageNumberByRef(res[0].refIndex)}/#${encodeURIComponent(item.slug)}`;
       window.location.href = gameUrl;
     }
   };

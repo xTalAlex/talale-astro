@@ -31,7 +31,7 @@ import Config from "@src/config/general.json";
         var el =
           e.target && e.target.closest ? e.target.closest("button, a") : null;
         if (el) {
-          window.dataLayerPush({ event: "calendar_open" });
+          window.dataLayerPush?.({ event: "calendar_open" });
         }
       });
     });

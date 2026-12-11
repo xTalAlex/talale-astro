@@ -237,7 +237,7 @@ function setVolume() {
 }
 
 function trackGoogleEvent() {
-  window.dataLayerPush({
+  window.dataLayerPush?.({
     event: "radio_play",
     radio_name: lastRadioStation.value?.name,
   });

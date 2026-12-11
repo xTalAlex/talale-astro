@@ -21,8 +21,8 @@ export const GET: APIRoute = async ({ request }) => {
         data = wishlist;
         error = "";
       })
-      .catch((error) => {
-        console.error("Failed to fetch wishlist", error);
+      .catch((err) => {
+        console.error("Failed to fetch wishlist", err);
         error = "Failed to fetch wishlist";
       });
   }
@@ -53,8 +53,8 @@ export const POST: APIRoute = async ({ request }) => {
           status = 200;
           error = "";
         })
-        .catch((error) => {
-          console.error("Failed to save wishlist", error);
+        .catch((err) => {
+          console.error("Failed to save wishlist", err);
           error = "Failed to save wishlist";
         });
     }

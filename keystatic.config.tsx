@@ -22,7 +22,6 @@ export default config({
   },
 
   collections: {
-
     projects: collection({
       label: "Progetti",
       slugField: "title",
@@ -158,7 +157,8 @@ export default config({
         }),
         jobTitle: fields.text({
           label: "Ruolo professionale",
-          description: "Es. Sviluppatore Web Freelance. Usato per JSON-LD e llms.txt.",
+          description:
+            "Es. Sviluppatore Web Freelance. Usato per JSON-LD e llms.txt.",
         }),
         birthYear: fields.integer({
           label: "Anno di nascita",
@@ -213,14 +213,11 @@ export default config({
             description: "Usate per lo schema GeoCoordinates (JSON-LD).",
           },
         ),
-        areaServed: fields.array(
-          fields.text({ label: "Area" }),
-          {
-            label: "Aree servite",
-            description: "Elenco delle aree geografiche servite.",
-            itemLabel: (props) => props.value,
-          },
-        ),
+        areaServed: fields.array(fields.text({ label: "Area" }), {
+          label: "Aree servite",
+          description: "Elenco delle aree geografiche servite.",
+          itemLabel: (props) => props.value,
+        }),
         social: fields.object(
           {
             github: fields.url({
@@ -360,7 +357,7 @@ export default config({
             keywords: fields.text({
               label: "Keywords",
               description:
-                "Una keyword per riga. Usa le virgolette per la corrispondenza a frase (\"keyword\") o le parentesi quadre per quella esatta ([keyword]). Pronto per copia/incolla nella textarea di Google Ads.",
+                'Una keyword per riga. Usa le virgolette per la corrispondenza a frase ("keyword") o le parentesi quadre per quella esatta ([keyword]). Pronto per copia/incolla nella textarea di Google Ads.',
               multiline: true,
             }),
           }),

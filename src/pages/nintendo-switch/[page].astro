@@ -91,6 +91,6 @@ const { page } = Astro.props;
   const randomPageButton = document.getElementById("random-page-button");
   randomPageButton.onclick = () => {
     window.location.href =
-      "/nintendo-switch/" + Math.ceil(Math.random() * lastPage);
+      "/nintendo-switch/" + Math.ceil(Math.random() * lastPage) + "/";
   };
 </script>

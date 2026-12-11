@@ -13,7 +13,7 @@
       class="menu-compact menu dropdown-content rounded-box bg-base-300 mt-3 w-52 p-2 shadow-sm"
     >
       <li v-if="$isLogged">
-        <a href="/profile">Profilo</a>
+        <a href="/profile/">Profilo</a>
       </li>
       <li v-if="$isLogged && $userInfo.isAdmin">
         <a href="/admin">Admin</a>
