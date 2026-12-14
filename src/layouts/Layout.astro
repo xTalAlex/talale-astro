@@ -52,10 +52,8 @@ const typeOptinScript =
 const resolvedTitle =
   fullTitle ??
   (title
-    ? ogType == "article"
-      ? title + " | " + Config.title
-      : Config.title + " | " + title
-    : Config.title + " | " + Config.motto);
+    ? title + " | " + Config.title
+    : Config.subtitle + " | " + Config.title);
 
 const openGraph = {
   basic: {
