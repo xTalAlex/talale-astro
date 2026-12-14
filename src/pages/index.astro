@@ -13,7 +13,11 @@ const description = Config.description;
 ---
 
 <Layout {description}>
-  <Hero />
+  <Hero
+    eyebrow={Config.title}
+    title={Config.subtitle}
+    subtitle={Config.motto}
+  />
 
   <div class="container mx-auto space-y-24 px-5 pt-32">
     <Introduction />

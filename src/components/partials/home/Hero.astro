@@ -3,6 +3,18 @@ import mascotte from "@src/assets/images/mascotte.svg";
 import Config from "@src/config/general.json";
 import { Icon } from "astro-icon/components";
 import { Image } from "astro:assets";
+
+interface Props {
+  eyebrow?: string | null;
+  title?: string;
+  subtitle?: string;
+}
+
+const {
+  eyebrow = null,
+  title = Config.title,
+  subtitle = Config.subtitle,
+} = Astro.props;
 ---
 
 <div
@@ -23,17 +35,21 @@ import { Image } from "astro:assets";
             alt={`${Config.title} | ${Config.subtitle}`}
           />
           <div class="-ml-4 font-bold">
-            <h1 class="ml-4 max-w-xs text-5xl md:ml-4 md:text-6xl">
-              {Config.title}
+            {
+              eyebrow && (
+                <div class="mb-2 ml-4 text-xl uppercase md:text-2xl">
+                  {eyebrow}
+                </div>
+              )
+            }
+            <h1 class="ml-4 max-w-md text-4xl md:ml-4 md:text-5xl">
+              {title}
             </h1>
           </div>
         </div>
-        <p class="mb-5 text-2xl font-semibold">
-          {Config.subtitle}
-        </p>
       </div>
-      <p class="mb-5">
-        {Config.motto}
+      <p class="mt-4 mb-8 text-lg">
+        {subtitle}
       </p>
       <a href="#contacts" class="btn btn-primary uppercase">{Config.cta}</a>
       <a href="#prices" class="btn btn-secondary ml-2 uppercase">Prezzi</a>
