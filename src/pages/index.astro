@@ -9,10 +9,12 @@ import VantaBirds from "@src/components/VantaBirds.astro";
 import Config from "@src/config/general.json";
 import Layout from "@src/layouts/Layout.astro";
 
+const fullTitle =
+  "Creazione Siti Web e ECommerce a Varese | Alessandro Talamona";
 const description = Config.description;
 ---
 
-<Layout {description}>
+<Layout {fullTitle} {description}>
   <Hero
     eyebrow={Config.title}
     title={Config.subtitle}
