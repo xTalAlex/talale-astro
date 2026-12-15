@@ -1,6 +1,7 @@
 ---
 import FreelanceConfig from "@src/config/freelance.json";
 import GeneralConfig from "@src/config/general.json";
+import { addPhonePrefix } from "@src/lib/utils";
 import type { SeoLayoutProps } from "@src/types";
 
 export interface Props {
@@ -47,6 +48,9 @@ const business = {
   description: GeneralConfig.description,
   slogan: GeneralConfig.motto,
   email: `mailto:${GeneralConfig.email}`,
+  telephone: addPhonePrefix(GeneralConfig.phone),
+  priceRange: GeneralConfig.priceRange,
+  image: `${siteUrl}/images/sharepreview.png`,
   taxID: FreelanceConfig.piva,
   vatID: `IT${FreelanceConfig.piva}`,
   founder: { "@id": personId },

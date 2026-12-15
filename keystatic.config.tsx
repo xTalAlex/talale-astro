@@ -148,6 +148,10 @@ export default config({
           label: "Descrizione",
           multiline: true,
         }),
+        priceRange: fields.text({
+          label: "Fascia di prezzo",
+          description: "Es. € , €€ o €€€. Usato per JSON-LD.",
+        }),
         cta: fields.text({
           label: "CTA",
         }),
@@ -169,6 +173,11 @@ export default config({
           validation: {
             isRequired: true,
           },
+        }),
+        phone: fields.text({
+          label: "Telefono",
+          description:
+            "Numero senza prefisso internazionale.",
         }),
         waUrl: fields.url({
           label: "WhatsApp URL",

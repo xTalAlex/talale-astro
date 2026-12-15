@@ -26,3 +26,12 @@ test("strings are trimmed", () => {
 test("strings are slugified", () => {
   expect(Utils.slugify("ciao3-é soCos")).toBe("ciao3-e-socos");
 });
+
+test("phone gets international prefix", () => {
+  expect(Utils.addPhonePrefix("3485650564")).toBe("+393485650564");
+  expect(Utils.addPhonePrefix("348 565 0564")).toBe("+393485650564");
+  expect(Utils.addPhonePrefix("+393485650564")).toBe("+393485650564");
+  expect(Utils.addPhonePrefix("00393485650564")).toBe("+393485650564");
+  expect(Utils.addPhonePrefix("3485650564", "+1")).toBe("+13485650564");
+  expect(Utils.addPhonePrefix("")).toBe("");
+});

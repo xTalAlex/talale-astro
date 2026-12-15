@@ -83,6 +83,19 @@ const formatPrice = (price) => {
   return `${price?.amount ?? 0}€${suffix}`;
 };
 
+const addPhonePrefix = (phone, prefix = "+39") => {
+  const value = String(phone ?? "")
+    .trim()
+    .replace(/[\s.-]/g, "");
+  return value.startsWith("+")
+    ? value
+    : value.startsWith("00")
+      ? `+${value.slice(2)}`
+      : value
+        ? `${prefix}${value}`
+        : "";
+};
+
 export {
   lastDeployDate,
   fromReleaseDate,
@@ -94,4 +107,5 @@ export {
   slugify,
   stripHtml,
   formatPrice,
+  addPhonePrefix,
 };

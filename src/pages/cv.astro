@@ -1,6 +1,7 @@
 ---
 import cvPhoto from "@src/assets/images/cv-photo.jpg";
 import sign from "@src/assets/images/sign.png";
+import Config from "@src/config/general.json";
 import Layout from "@src/layouts/Layout.astro";
 import { Icon } from "astro-icon/components";
 import { Image } from "astro:assets";
@@ -47,7 +48,7 @@ const title = "Alessandro Talamona - CV";
                 <Icon
                   class="mr-2 inline-block h-4 w-4 stroke-current"
                   name="pixelarticons:device-phone"
-                />3485650564
+                />{Config.phone}
               </div>
               <div>
                 <Icon
