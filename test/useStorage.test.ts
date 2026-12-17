@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { useStorage } from '../src/lib/useStorage';
 import { nextTick } from 'vue';

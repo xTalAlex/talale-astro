@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { expect, test, describe } from "vitest";
 import { getBestMatch, highlightMatch, searchOptions } from "@src/lib/fuseHelpers";
 
