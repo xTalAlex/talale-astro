@@ -5,7 +5,11 @@
 interface Window {
   dataLayer?: Record<string, unknown>[];
   dataLayerPush?: (data: Record<string, unknown>) => void;
-  notify?: (message: string, data: unknown, type: string) => void;
+  notify?: (
+    message: string,
+    title?: string | null,
+    style?: string | null,
+  ) => void;
   Tawk_API?: Record<string, unknown>;
   Tawk_LoadStart?: Date;
   webkitAudioContext?: typeof AudioContext;
