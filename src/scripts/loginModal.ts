@@ -33,28 +33,29 @@ modal?.addEventListener("click", (e) => {
   const target = (e.target as HTMLElement).closest(
     "[data-action]",
   ) as HTMLElement | null;
-  if (!target) return;
 
-  const email = (document.getElementById("login-email") as HTMLInputElement)
-    ?.value;
+  if (target) {
+    const email = (document.getElementById("login-email") as HTMLInputElement)
+      ?.value;
 
-  if (target.dataset.action === "login-email") {
-    const password = (
-      document.getElementById("login-password") as HTMLInputElement
-    )?.value;
-    document.dispatchEvent(
-      new CustomEvent("attemptLogin", {
-        detail: { method: "email", email, password },
-      }),
-    );
-  } else if (target.dataset.action === "login-google") {
-    document.dispatchEvent(
-      new CustomEvent("attemptLogin", { detail: { method: "google" } }),
-    );
-  } else if (target.dataset.action === "password-reset") {
-    document.dispatchEvent(
-      new CustomEvent("requestPasswordReset", { detail: { email } }),
-    );
+    if (target.dataset.action === "login-email") {
+      const password = (
+        document.getElementById("login-password") as HTMLInputElement
+      )?.value;
+      document.dispatchEvent(
+        new CustomEvent("attemptLogin", {
+          detail: { method: "email", email, password },
+        }),
+      );
+    } else if (target.dataset.action === "login-google") {
+      document.dispatchEvent(
+        new CustomEvent("attemptLogin", { detail: { method: "google" } }),
+      );
+    } else if (target.dataset.action === "password-reset") {
+      document.dispatchEvent(
+        new CustomEvent("requestPasswordReset", { detail: { email } }),
+      );
+    }
   }
 });
 

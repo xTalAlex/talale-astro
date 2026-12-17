@@ -78,34 +78,34 @@ init();
 
 const checkCell = (id: number) => {
   var cell = cells[id] as HTMLElement;
-  if (gameOver || !cell || cell.innerHTML != "") return;
-  if (table[id] == "X") {
-    cell.replaceChildren(mineTemplate.content.cloneNode(true));
-    gameOver = true;
-    electrodeCry.play();
-    storeResult(false);
-    window.dataLayerPush?.({ event: "game_lost" });
-    showBombs(id);
-    return;
-  } else {
-    cell.textContent = String(table[id]);
-    if ((table[id] as number) > 0) {
-      cell.dataset.value = String(Math.min(table[id] as number, 3));
+  if (!gameOver && cell && cell.innerHTML == "") {
+    if (table[id] == "X") {
+      cell.replaceChildren(mineTemplate.content.cloneNode(true));
+      gameOver = true;
+      electrodeCry.play();
+      storeResult(false);
+      window.dataLayerPush?.({ event: "game_lost" });
+      showBombs(id);
+    } else {
+      cell.textContent = String(table[id]);
+      if ((table[id] as number) > 0) {
+        cell.dataset.value = String(Math.min(table[id] as number, 3));
+      }
+      checkedCtr++;
+      cell.dataset.state = "revealed";
+      checkWin();
+      if (table[id] == 0) {
+        var coordinates = getCoordinates(id);
+        adjacentCells(coordinates.col, coordinates.row, boardSize).forEach(
+          (cell) => {
+            const adjId = cell.col * boardSize + cell.row;
+            if (cells[adjId]?.innerHTML == "" && table[adjId] != "X") {
+              checkCell(adjId);
+            }
+          },
+        );
+      }
     }
-  }
-  checkedCtr++;
-  cell.dataset.state = "revealed";
-  checkWin();
-  if (table[id] == 0) {
-    var coordinates = getCoordinates(id);
-    adjacentCells(coordinates.col, coordinates.row, boardSize).forEach(
-      (cell) => {
-        const adjId = cell.col * boardSize + cell.row;
-        if (cells[adjId]?.innerHTML == "" && table[adjId] != "X") {
-          checkCell(adjId);
-        }
-      },
-    );
   }
 };
 

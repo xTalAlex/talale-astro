@@ -21,22 +21,22 @@ const close = () => {
 };
 
 const openAlert = ({ title, message, style }) => {
-  if (!alert || !message) return;
+  if (alert && message) {
+    clearTimeout(autoCloseTimer);
 
-  clearTimeout(autoCloseTimer);
+    alertTitle.textContent = title ?? "";
+    alertTitle.hidden = !title;
+    alertMessage.textContent = message;
 
-  alertTitle.textContent = title ?? "";
-  alertTitle.hidden = !title;
-  alertMessage.textContent = message;
+    if (style) {
+      const normalized = style.toLowerCase();
+      alert.dataset.style = STYLES.has(normalized) ? normalized : "info";
+    }
 
-  if (style) {
-    const normalized = style.toLowerCase();
-    alert.dataset.style = STYLES.has(normalized) ? normalized : "info";
+    alert.hidden = false;
+
+    autoCloseTimer = setTimeout(close, 10000);
   }
-
-  alert.hidden = false;
-
-  autoCloseTimer = setTimeout(close, 10000);
 };
 
 alertCloseButton.addEventListener("click", () => {

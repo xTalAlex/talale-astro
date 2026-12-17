@@ -44,15 +44,14 @@ const setupAudioContext = async function (stream: MediaStream) {
       smoothingCount < smoothingCountThreshold
     ) {
       smoothingCount++;
-      return;
     } else {
       previousValueToDisplay = pitch.frequency;
       smoothingCount = 0;
+      (document.getElementById("frequency") as HTMLElement).innerText =
+        (pitch.frequency > 0 ? pitch.frequency : 0) + " Hz";
+      (document.getElementById("note") as HTMLElement).innerText =
+        pitch.frequency > 0 ? pitch.note : "...";
     }
-    (document.getElementById("frequency") as HTMLElement).innerText =
-      (pitch.frequency > 0 ? pitch.frequency : 0) + " Hz";
-    (document.getElementById("note") as HTMLElement).innerText =
-      pitch.frequency > 0 ? pitch.note : "...";
   }
 };
 

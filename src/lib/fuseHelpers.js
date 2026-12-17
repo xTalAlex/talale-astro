@@ -19,15 +19,16 @@ const highlightMatch = (text, match) => {
 };
 
 const getBestMatch = (matches) => {
+  let bestMatch;
   if (matches.length) {
-    let indices = matches[0].indices;
+    const indices = matches[0].indices;
     if (indices) {
       const lengthsArray = indices.map((indices) => indices[1] - indices[0]);
-      return matches[0].indices[
-        lengthsArray.indexOf(Math.max(...lengthsArray))
-      ];
+      bestMatch =
+        matches[0].indices[lengthsArray.indexOf(Math.max(...lengthsArray))];
     }
   }
+  return bestMatch;
 };
 
 export { searchOptions, highlightMatch, getBestMatch };

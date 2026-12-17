@@ -71,11 +71,12 @@ const slugify = (text) => {
 };
 
 const stripHtml = (input) => {
-  if (!input) return "";
-  return String(input)
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  return input
+    ? String(input)
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+    : "";
 };
 
 const formatPrice = (price) => {

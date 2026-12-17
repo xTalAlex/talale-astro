@@ -130,60 +130,63 @@ export const updateFirework = (
   delta: number,
   ctx: CanvasRenderingContext2D,
 ): Firework[] => {
-  if (firework.dead) return [];
-
   const children: Firework[] = [];
-  const xDiff = firework.targetX - firework.x;
-  const yDiff = firework.targetY - firework.y;
 
-  if (Math.abs(xDiff) > 3 || Math.abs(yDiff) > 3) {
-    firework.x += xDiff * 2 * delta;
-    firework.y += yDiff * 2 * delta;
+  if (!firework.dead) {
+    const xDiff = firework.targetX - firework.x;
+    const yDiff = firework.targetY - firework.y;
 
-    firework.history.push({
-      x: firework.x,
-      y: firework.y,
-    });
+    if (Math.abs(xDiff) > 3 || Math.abs(yDiff) > 3) {
+      firework.x += xDiff * 2 * delta;
+      firework.y += yDiff * 2 * delta;
 
-    if (firework.history.length > 20) firework.history.shift();
-  } else {
-    if (firework.offsprings && !firework.madeChildren) {
-      const babies = firework.offsprings / 2;
+      firework.history.push({
+        x: firework.x,
+        y: firework.y,
+      });
 
-      for (let i = 0; i < babies; i++) {
-        const targetX =
-          (firework.x + firework.offsprings * Math.cos((PI2 * i) / babies)) | 0;
-        const targetY =
-          (firework.y + firework.offsprings * Math.sin((PI2 * i) / babies)) | 0;
+      if (firework.history.length > 20) firework.history.shift();
+    } else {
+      if (firework.offsprings && !firework.madeChildren) {
+        const babies = firework.offsprings / 2;
 
-        children.push(
-          createFirework(
-            firework.x,
-            firework.y,
-            targetX,
-            targetY,
-            firework.shade,
-            0,
-          ),
-        );
+        for (let i = 0; i < babies; i++) {
+          const targetX =
+            (firework.x + firework.offsprings * Math.cos((PI2 * i) / babies)) |
+            0;
+          const targetY =
+            (firework.y + firework.offsprings * Math.sin((PI2 * i) / babies)) |
+            0;
+
+          children.push(
+            createFirework(
+              firework.x,
+              firework.y,
+              targetX,
+              targetY,
+              firework.shade,
+              0,
+            ),
+          );
+        }
       }
+
+      firework.madeChildren = true;
+      firework.history.shift();
     }
 
-    firework.madeChildren = true;
-    firework.history.shift();
-  }
-
-  if (firework.history.length === 0) {
-    firework.dead = true;
-  } else if (firework.offsprings) {
-    for (let i = 0; firework.history.length > i; i++) {
-      const point = firework.history[i];
-      ctx.fillStyle = firework.colors[i];
-      ctx.fillRect(point.x - 1, point.y - 1, 2, 2);
+    if (firework.history.length === 0) {
+      firework.dead = true;
+    } else if (firework.offsprings) {
+      for (let i = 0; firework.history.length > i; i++) {
+        const point = firework.history[i];
+        ctx.fillStyle = firework.colors[i];
+        ctx.fillRect(point.x - 1, point.y - 1, 2, 2);
+      }
+    } else {
+      ctx.fillStyle = firework.color!;
+      ctx.fillRect(firework.x - 1, firework.y - 1, 2, 2);
     }
-  } else {
-    ctx.fillStyle = firework.color!;
-    ctx.fillRect(firework.x - 1, firework.y - 1, 2, 2);
   }
 
   return children;

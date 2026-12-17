@@ -26,10 +26,10 @@ if (canvas && ctx) {
     const clientX = "clientX" in event ? event.clientX : touch?.clientX;
     const clientY = "clientY" in event ? event.clientY : touch?.clientY;
 
-    if (clientX === undefined || clientY === undefined) return;
-
-    const rect = canvas.getBoundingClientRect();
-    burst(scene, clientX - rect.left, clientY - rect.top);
+    if (clientX !== undefined && clientY !== undefined) {
+      const rect = canvas.getBoundingClientRect();
+      burst(scene, clientX - rect.left, clientY - rect.top);
+    }
   };
 
   document.addEventListener("click", handleBurst);
