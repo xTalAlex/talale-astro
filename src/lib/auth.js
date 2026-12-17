@@ -1,10 +1,10 @@
 import { i18n } from "@better-auth/i18n";
 import { PrismaPg } from "@prisma/adapter-pg";
 import Config from "@src/config/general.json";
+import { logMailError, sendMail } from "@src/lib/mailer";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { admin } from "better-auth/plugins";
-import { MailtrapClient } from "mailtrap";
 
 import { PrismaClient } from "../../prisma/generated/client";
 
@@ -13,10 +13,6 @@ const adapter = new PrismaPg({
 });
 
 const prisma = new PrismaClient({ adapter });
-
-const mailtrap = new MailtrapClient({
-  token: import.meta.env.MAILTRAP_API_TOKEN,
-});
 
 export const auth = betterAuth({
   appName: Config.title,
@@ -29,38 +25,32 @@ export const auth = betterAuth({
     requireEmailVerification: true,
     autoSignIn: true,
     sendResetPassword: async ({ user, url }) => {
-      void mailtrap
-        .send({
-          to: [{ email: user.email, name: user.name }],
-          from: {
-            email: import.meta.env.MAILTRAP_SENDER_EMAIL,
-            name: import.meta.env.MAILTRAP_SENDER_NAME,
-          },
+      try {
+        await sendMail({
+          to: { email: user.email, name: user.name },
           subject: "Reimposta la tua password",
           html: `<p>Clicca <a href="${url}">qui</a> per reimpostare la tua password.</p>`,
-        })
-        .catch((error) => {
-          console.error("sendResetPassword error:", error);
         });
+      } catch (error) {
+        logMailError("sendResetPassword error:", error);
+        throw error;
+      }
     },
   },
   emailVerification: {
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
-      void mailtrap
-        .send({
-          to: [{ email: user.email, name: user.name }],
-          from: {
-            email: import.meta.env.MAILTRAP_SENDER_EMAIL,
-            name: import.meta.env.MAILTRAP_SENDER_NAME,
-          },
+      try {
+        await sendMail({
+          to: { email: user.email, name: user.name },
           subject: "Verifica il tuo indirizzo email",
           html: `<p>Clicca <a href="${url}">qui</a> per verificare il tuo indirizzo email.</p>`,
-        })
-        .catch((error) => {
-          console.error("sendVerificationEmail error:", error);
         });
+      } catch (error) {
+        logMailError("sendVerificationEmail error:", error);
+        throw error;
+      }
     },
   },
   socialProviders: {
