@@ -34,6 +34,7 @@ import { Icon } from "astro-icon/components";
           autocomplete="username"
           class="grow"
           placeholder="Email"
+          autofocus
           required
         />
       </label>
@@ -52,7 +53,7 @@ import { Icon } from "astro-icon/components";
       <div class="mt-4 flex justify-center">
         <button
           id="login-submit"
-          type="button"
+          type="submit"
           class="btn btn-primary disabled:text-primary-content/50 uppercase"
           data-action="login-email"
         >

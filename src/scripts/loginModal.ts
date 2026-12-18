@@ -8,6 +8,10 @@ export function initLoginModal() {
   const { signal } = controller;
   const loginForm = document.getElementById("login-form") as HTMLFormElement;
   const loginButton = document.getElementById("login-submit") as HTMLElement;
+  const emailInput = document.getElementById("login-email") as HTMLInputElement;
+  const passwordInput = document.getElementById(
+    "login-password",
+  ) as HTMLInputElement;
 
   function showAlert(message: string) {
     alertMessage.textContent = message;
@@ -27,6 +31,16 @@ export function initLoginModal() {
     (e) => {
       e.preventDefault();
       loginButton?.click();
+    },
+    { signal },
+  );
+
+  modal?.addEventListener(
+    "toggle",
+    (e) => {
+      if ((e as Event & { newState?: string }).newState === "open") {
+        emailInput?.focus();
+      }
     },
     { signal },
   );
@@ -68,12 +82,14 @@ export function initLoginModal() {
         )?.value;
 
         if (target.dataset.action === "login-email") {
-          const password = (
-            document.getElementById("login-password") as HTMLInputElement
-          )?.value;
+          e.preventDefault();
           document.dispatchEvent(
             new CustomEvent("attemptLogin", {
-              detail: { method: "email", email, password },
+              detail: {
+                method: "email",
+                email: emailInput?.value,
+                password: passwordInput?.value,
+              },
             }),
           );
         } else if (target.dataset.action === "login-google") {

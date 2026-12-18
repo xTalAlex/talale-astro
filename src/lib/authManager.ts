@@ -35,6 +35,7 @@ export function initAuthManager() {
           "login_modal",
         ) as HTMLDialogElement;
         modal?.showModal();
+        (document.getElementById("login-email") as HTMLInputElement)?.focus();
       }
     },
     { signal },
