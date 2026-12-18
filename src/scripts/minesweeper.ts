@@ -31,11 +31,23 @@ export function initMinesweeper() {
   const { signal } = controller;
   const timers = new Set<ReturnType<typeof setTimeout>>();
 
+  const playAudio = (audio: HTMLAudioElement) => {
+    try {
+      const result = audio?.play();
+      result?.catch(() => {});
+    } catch (error) {
+      console.error("Failed to play audio", error);
+    }
+  };
+
   const init = () => {
     gameOver = false;
     checkedCtr = 0;
     bombs = new Array(0);
     table = new Array(boardSize * boardSize).fill(0);
+    timers.forEach((timer) => clearTimeout(timer));
+    timers.clear();
+    refresh.disabled = false;
     cells.forEach((cell) => {
       cell.replaceChildren();
       cell.removeAttribute("data-state");
@@ -86,7 +98,7 @@ export function initMinesweeper() {
       if (table[id] == "X") {
         cell.replaceChildren(mineTemplate.content.cloneNode(true));
         gameOver = true;
-        electrodeCry.play();
+        playAudio(electrodeCry);
         storeResult(false);
         window.dataLayerPush?.({ event: "game_lost" });
         showBombs(id);
@@ -128,9 +140,9 @@ export function initMinesweeper() {
   };
 
   const checkWin = () => {
-    if (checkedCtr == boardSize * boardSize - nBombs) {
+    if (checkedCtr >= boardSize * boardSize - nBombs) {
       gameOver = true;
-      itemFoundFanfare.play();
+      playAudio(itemFoundFanfare);
       storeResult(true);
       window.dataLayerPush?.({ event: "game_won" });
       fire(0.25, {
@@ -171,8 +183,8 @@ export function initMinesweeper() {
     (cell as HTMLElement).addEventListener(
       "click",
       (event: Event) => {
-        let et = event.target as HTMLElement;
-        if (et.tagName != "IMG") checkCell(Number(et.id));
+        const targetCell = event.currentTarget as HTMLElement;
+        checkCell(Number(targetCell.id));
       },
       { signal },
     );
@@ -180,15 +192,16 @@ export function initMinesweeper() {
       "contextmenu",
       (event: Event) => {
         event.preventDefault();
-        let et = event.target as HTMLElement;
-        if (!gameOver) {
-          if (et.innerHTML == "")
-            et.appendChild(flagTemplate.content.cloneNode(true));
-          if (et.tagName == "IMG" && et.dataset.kind == "flag")
-            et.parentElement?.replaceChildren(
-              unownTemplate.content.cloneNode(true),
-            );
-          if (et.tagName == "IMG" && et.dataset.kind == "unown") et.remove();
+        const targetCell = event.currentTarget as HTMLElement;
+        if (gameOver || targetCell.dataset.state === "revealed") return;
+
+        const marker = targetCell.querySelector<HTMLElement>("img[data-kind]");
+        if (marker?.dataset.kind === "unown") {
+          targetCell.replaceChildren();
+        } else if (marker?.dataset.kind === "flag") {
+          targetCell.replaceChildren(unownTemplate.content.cloneNode(true));
+        } else if (!marker && targetCell.innerHTML === "") {
+          targetCell.replaceChildren(flagTemplate.content.cloneNode(true));
         }
       },
       { signal },
