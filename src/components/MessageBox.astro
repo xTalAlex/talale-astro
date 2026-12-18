@@ -68,5 +68,9 @@ const { IUBENDA_POLICY_ID } = import.meta.env;
     </div>
   </form>
 
-  <script src="@src/scripts/messageBox.ts"></script>
+  <script>
+    import { initMessageBox } from "@src/scripts/messageBox";
+
+    initMessageBox();
+  </script>
 </div>

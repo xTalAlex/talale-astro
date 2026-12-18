@@ -80,4 +80,8 @@ import { Icon } from "astro-icon/components";
   </form>
 </dialog>
 
-<script src="@src/scripts/loginModal.ts"></script>
+<script>
+  import { initLoginModal } from "@src/scripts/loginModal";
+
+  initLoginModal();
+</script>

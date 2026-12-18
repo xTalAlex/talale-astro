@@ -72,4 +72,8 @@ const boardIndices = Array.from({ length: boardSize }, (_, i) => i);
   />
 </template>
 
-<script src="@src/scripts/minesweeper.ts"></script>
+<script>
+  import { initMinesweeper } from "@src/scripts/minesweeper";
+
+  initMinesweeper();
+</script>

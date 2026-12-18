@@ -4,11 +4,9 @@ import { addEnvironment } from "./pixiTrain/environment";
 import { addSmokes } from "./pixiTrain/smokes";
 import { addTrain } from "./pixiTrain/train";
 
-const app = new PIXI.Application();
-
-const trainContainer = new PIXI.Container();
-
-(async () => {
+export async function initPixiTrain() {
+  const app = new PIXI.Application();
+  const trainContainer = new PIXI.Container();
   const container = document.getElementById("train") as HTMLElement;
   const width = container.clientWidth;
   const height = container.clientHeight;
@@ -28,4 +26,10 @@ const trainContainer = new PIXI.Container();
   addEnvironment(app);
   addTrain(app, trainContainer);
   addSmokes(app, trainContainer);
-})();
+
+  return {
+    destroy() {
+      app.destroy?.();
+    },
+  };
+}

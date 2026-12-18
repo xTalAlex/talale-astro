@@ -104,7 +104,11 @@ const openGraph = {
       )
     }
 
-    <script src="@src/lib/authManager.ts"></script>
+    <script>
+      import { initAuthManager } from "@src/lib/authManager";
+
+      initAuthManager();
+    </script>
   </head>
   <body class="font-sans">
     <Navbar />

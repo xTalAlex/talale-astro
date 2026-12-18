@@ -63,4 +63,8 @@ import { Image } from "astro:assets";
   </a>
 </template>
 
-<script src="@src/scripts/gamesSearchbar.ts"></script>
+<script>
+  import { initGamesSearchbar } from "@src/scripts/gamesSearchbar";
+
+  await initGamesSearchbar();
+</script>
