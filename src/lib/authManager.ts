@@ -1,6 +1,7 @@
 import { authClient } from "@src/lib/authClient";
 import {
   isLogged,
+  isAuthLoading,
   setAuthenticatedUser,
   clearAuthenticatedUser,
 } from "@src/lib/authStore";
@@ -132,7 +133,12 @@ export function initAuthManager() {
     { signal },
   );
 
-  loadIdentity();
+  isAuthLoading.set(true);
+  loadIdentity().finally(() => {
+    if (!signal.aborted) {
+      isAuthLoading.set(false);
+    }
+  });
 
   return {
     destroy() {

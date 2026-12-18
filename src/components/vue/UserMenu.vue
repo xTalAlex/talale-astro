@@ -1,5 +1,13 @@
 <template>
-  <div class="dropdown dropdown-end">
+  <div
+    v-if="$isAuthLoading"
+    class="flex size-10 items-center justify-center"
+    role="status"
+    aria-label="Caricamento stato autenticazione"
+  >
+    <span class="loading loading-ring loading-xs size-6"></span>
+  </div>
+  <div v-else class="dropdown dropdown-end">
     <label tabindex="0" class="avatar btn btn-circle btn-ghost uppercase">
       <div v-if="$userInfo.avatar" class="h-8 w-8 rounded-full">
         <img :src="$userInfo.avatar" :alt="$userInfo.name" />
@@ -30,8 +38,9 @@
 
 <script setup>
 import { useStore } from "@nanostores/vue";
-import { isLogged, userInfo } from "@src/lib/authStore";
+import { isAuthLoading, isLogged, userInfo } from "@src/lib/authStore";
 
+const $isAuthLoading = useStore(isAuthLoading);
 const $isLogged = useStore(isLogged);
 const $userInfo = useStore(userInfo);
 

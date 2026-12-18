@@ -3,6 +3,8 @@ import { atom, map } from "nanostores";
 
 export const isLogged = atom(false);
 
+export const isAuthLoading = atom(true);
+
 export const userInfo = map({
   id: null,
   email: null,
