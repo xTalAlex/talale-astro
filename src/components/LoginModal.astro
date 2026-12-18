@@ -24,12 +24,14 @@ import { Icon } from "astro-icon/components";
     </div>
 
     <!-- Email & Password -->
-    <div class="mt-4 space-y-2">
+    <form id="login-form" class="mt-4 space-y-2">
       <label class="input input-primary flex w-full items-center gap-2">
         <Icon class="h-4 w-4 opacity-50" name="pixelarticons:mail" />
         <input
           id="login-email"
+          name="email"
           type="email"
+          autocomplete="username"
           class="grow"
           placeholder="Email"
           required
@@ -39,7 +41,9 @@ import { Icon } from "astro-icon/components";
         <Icon class="h-4 w-4 opacity-50" name="pixelarticons:lock" />
         <input
           id="login-password"
+          name="password"
           type="password"
+          autocomplete="current-password"
           class="grow"
           placeholder="Password"
           required
@@ -55,7 +59,7 @@ import { Icon } from "astro-icon/components";
           Accedi
         </button>
       </div>
-    </div>
+    </form>
 
     <div class="divider text-xs uppercase">oppure</div>
 

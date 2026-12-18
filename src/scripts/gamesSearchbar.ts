@@ -122,8 +122,8 @@ export async function initGamesSearchbar() {
   if (query) {
     searchInput.value = decodeURIComponent(query);
     search();
-  } else if (searchInput.value) {
-    search();
+  } else {
+    searchInput.value = "";
   }
 
   return {

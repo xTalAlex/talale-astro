@@ -6,6 +6,8 @@ export function initLoginModal() {
   ) as HTMLElement;
   const controller = new AbortController();
   const { signal } = controller;
+  const loginForm = document.getElementById("login-form") as HTMLFormElement;
+  const loginButton = document.getElementById("login-submit") as HTMLElement;
 
   function showAlert(message: string) {
     alertMessage.textContent = message;
@@ -19,6 +21,15 @@ export function initLoginModal() {
       { once: true, signal },
     );
   }
+
+  loginForm?.addEventListener(
+    "submit",
+    (e) => {
+      e.preventDefault();
+      loginButton?.click();
+    },
+    { signal },
+  );
 
   document.addEventListener(
     "loginError",
