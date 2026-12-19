@@ -23,11 +23,11 @@ export function initMinesweeper() {
   const electrodeCry = document.getElementById(
     "electrode-cry",
   ) as HTMLAudioElement;
-  const mineTemplate = document.getElementById(
-    "mine-template",
+  const electrodeTemplate = document.getElementById(
+    "electrode-template",
   ) as HTMLTemplateElement;
-  const flagTemplate = document.getElementById(
-    "flag-template",
+  const magnetTemplate = document.getElementById(
+    "magnet-template",
   ) as HTMLTemplateElement;
   const unownTemplate = document.getElementById(
     "unown-template",
@@ -61,7 +61,7 @@ export function initMinesweeper() {
     var cell = cells[id] as HTMLElement;
     if (!gameOver && cell && cell.innerHTML == "") {
       if (board.table[id] == "X") {
-        cell.replaceChildren(mineTemplate.content.cloneNode(true));
+        cell.replaceChildren(electrodeTemplate.content.cloneNode(true));
         gameOver = true;
         playAudio(electrodeCry);
         storeResult(false, signal);
@@ -97,7 +97,7 @@ export function initMinesweeper() {
       let cell = cells[id] as HTMLElement;
       const timer = setTimeout(() => {
         timers.delete(timer);
-        cell && cell.replaceChildren(mineTemplate.content.cloneNode(true));
+        cell && cell.replaceChildren(electrodeTemplate.content.cloneNode(true));
         if (i == remainingBombs.length - 1) refresh.disabled = false;
       }, i * 200);
       timers.add(timer);
@@ -129,7 +129,11 @@ export function initMinesweeper() {
       (event: Event) => {
         event.preventDefault();
         if (!gameOver) {
-          cycleMarker(event.target as HTMLElement, flagTemplate, unownTemplate);
+          cycleMarker(
+            event.target as HTMLElement,
+            magnetTemplate,
+            unownTemplate,
+          );
         }
       },
       { signal },
