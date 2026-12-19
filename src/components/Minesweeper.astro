@@ -49,19 +49,19 @@ const boardIndices = Array.from({ length: boardSize }, (_, i) => i);
   <MinesweeperRanking client:only="vue" />
 </div>
 
-<template id="mine-template">
+<template id="electrode-template">
   <img
     class="h-5 w-5 md:h-6 md:w-6"
     src="https://img.pokemondb.net/sprites/black-white/anim/normal/electrode.gif"
-    data-kind="mine"
+    data-kind="electrode"
   />
 </template>
 
-<template id="flag-template">
+<template id="magnet-template">
   <img
     class="h-8 w-8 md:h-10 md:w-10"
     src="https://raw.githubusercontent.com/msikma/pokesprite/master/items-outline/hold-item/magnet.png"
-    data-kind="flag"
+    data-kind="magnet"
   />
 </template>
 

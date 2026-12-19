@@ -15,33 +15,37 @@ export const getCoordinates = (id: number) => {
   };
 };
 
-export function createBoard(): Board {
-  const bombs: number[] = [];
+export function createBoardFromBombs(bombs: number[]): Board {
   const table: Array<number | string> = new Array(BOARD_SIZE * BOARD_SIZE).fill(
     0,
   );
 
-  while (bombs.length < BOMB_COUNT) {
-    var id = Math.floor(Math.random() * (BOARD_SIZE * BOARD_SIZE));
-    if (bombs.indexOf(id) === -1) {
-      bombs.push(id);
-      table[id] = "X";
-    }
+  for (const id of bombs) {
+    table[id] = "X";
   }
 
-  bombs.forEach((id) => {
-    var adjacent = adjacentCells(
-      getCoordinates(id).col,
-      getCoordinates(id).row,
-      BOARD_SIZE,
-    );
-    adjacent.forEach((cell) => {
+  for (const id of bombs) {
+    const { col, row } = getCoordinates(id);
+    for (const cell of adjacentCells(col, row, BOARD_SIZE)) {
       const idx = cell.col * BOARD_SIZE + cell.row;
       if (table[idx] !== "X") {
         table[idx] = (table[idx] as number) + 1;
       }
-    });
-  });
+    }
+  }
 
-  return { bombs, table };
+  return { bombs: [...bombs], table };
+}
+
+export function createBoard(): Board {
+  const bombs: number[] = [];
+
+  while (bombs.length < BOMB_COUNT) {
+    const id = Math.floor(Math.random() * (BOARD_SIZE * BOARD_SIZE));
+    if (!bombs.includes(id)) {
+      bombs.push(id);
+    }
+  }
+
+  return createBoardFromBombs(bombs);
 }
