@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
+
 import * as Utils from "@src/lib/utils";
 
 test("date is formatted", () => {

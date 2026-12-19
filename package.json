@@ -9,7 +9,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "test": "vitest",
-    "lint": "npx eslint src",
+    "lint": "npx eslint src test",
     "prettier": "npx prettier ./src --write --list-different",
     "check": "astro check",
     "prisma": "prisma",

@@ -1,15 +1,16 @@
 ---
+import { Image } from "astro:assets";
+
+import zightIcon from "@src/assets/images/zight-icon.png";
+import zightLogo from "@src/assets/images/zight-logo.svg";
+import Config from "@src/config/general.json";
+
 export interface Props {
   mode?: "recorder" | "request";
   class?: string;
   iconClass?: string;
   hiddenIcon?: boolean;
 }
-
-import zightIcon from "@src/assets/images/zight-icon.png";
-import zightLogo from "@src/assets/images/zight-logo.svg";
-import Config from "@src/config/general.json";
-import { Image } from "astro:assets";
 
 const zightRequestLink = Config.zight?.requestLink;
 

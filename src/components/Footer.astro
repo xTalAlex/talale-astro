@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+
 import mascotte from "@src/assets/images/mascotte.svg";
 import Biography from "@src/components/Biography.astro";
 import IubendaPolicy from "@src/components/IubendaPolicy.astro";
@@ -8,7 +10,6 @@ import Referrals from "@src/components/Referrals.astro";
 import ScreenSize from "@src/components/ScreenSize.astro";
 import FreelanceConfig from "@src/config/freelance.json";
 import GeneralConfig from "@src/config/general.json";
-import { Image } from "astro:assets";
 
 const { IUBENDA_POLICY_ID } = import.meta.env;
 ---

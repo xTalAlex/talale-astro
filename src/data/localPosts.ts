@@ -1,4 +1,5 @@
 import { getCollection } from "astro:content";
+
 import GeneralConfig from "@src/config/general.json";
 import type { Post } from "@src/types";
 

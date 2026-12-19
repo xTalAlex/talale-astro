@@ -1,5 +1,6 @@
-import { authClient } from "@src/lib/authClient";
 import { atom, map } from "nanostores";
+
+import { authClient } from "@src/lib/authClient";
 
 export const isLogged = atom(false);
 

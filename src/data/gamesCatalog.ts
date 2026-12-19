@@ -1,6 +1,3 @@
-import { getGames, getConsole } from "@src/lib/igdb";
-import { fromReleaseDate, toReleaseDate } from "@src/lib/utils";
-import Config from "@src/config/general.json";
 import type {
   Game as IgdbGame,
   Cover,
@@ -13,6 +10,10 @@ import type {
   CompanyLogo,
   CompanyWebsite,
 } from "igdb-api-types";
+
+import Config from "@src/config/general.json";
+import { getGames, getConsole } from "@src/lib/igdb";
+import { fromReleaseDate, toReleaseDate } from "@src/lib/utils";
 import type { NormalizedGame } from "@src/types";
 
 const platform = await getConsole(Config.igdb.console).catch((error) => {

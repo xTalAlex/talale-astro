@@ -29,9 +29,10 @@
 
 <script setup>
 import { useStore } from "@nanostores/vue";
+import { computed, onMounted } from "vue";
+
 import { fromReleaseDate, toReleaseDate } from "@src/lib/utils";
 import { wishlist, removeWishlistItem } from "@src/lib/wishlistStore";
-import { computed, onMounted } from "vue";
 
 const $wishlist = useStore(wishlist);
 //const $isWishlistOpen = useStore(isWishlistOpen);

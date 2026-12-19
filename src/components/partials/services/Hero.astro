@@ -1,11 +1,12 @@
 ---
+import { Image } from "astro:assets";
+
+import bgImage from "@src/assets/images/pixelshop.png";
+
 interface Props {
   title: string;
   description: string;
 }
-
-import bgImage from "@src/assets/images/pixelshop.png";
-import { Image } from "astro:assets";
 
 const { title, description } = Astro.props;
 ---

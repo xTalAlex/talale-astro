@@ -111,10 +111,11 @@
 </template>
 
 <script setup>
-import { stations } from "@src/data/radioStations";
-import { useStorage } from "@src/lib/useStorage";
 import Hls from "hls.js";
 import { ref, computed, onMounted } from "vue";
+
+import { stations } from "@src/data/radioStations";
+import { useStorage } from "@src/lib/useStorage";
 
 const lastRadioStation = useStorage("lastRadioStation", stations[0]);
 

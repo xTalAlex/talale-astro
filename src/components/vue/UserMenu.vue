@@ -38,6 +38,7 @@
 
 <script setup>
 import { useStore } from "@nanostores/vue";
+
 import { isAuthLoading, isLogged, userInfo } from "@src/lib/authStore";
 
 const $isAuthLoading = useStore(isAuthLoading);

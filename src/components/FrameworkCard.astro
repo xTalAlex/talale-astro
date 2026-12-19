@@ -1,11 +1,11 @@
 ---
+import { Image } from "astro:assets";
+
 export interface Props {
   name: string;
   logo: string;
   url: URL;
 }
-
-import { Image } from "astro:assets";
 
 const { name, logo, url } = Astro.props;
 

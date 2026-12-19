@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { test, expect } from "vitest";
+import { expect, test } from "vitest";
+
 import { getConsole } from "@src/lib/igdb";
 
 test("can fetch console from IGDB", async () => {

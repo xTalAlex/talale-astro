@@ -1,10 +1,11 @@
 import { i18n } from "@better-auth/i18n";
 import { PrismaPg } from "@prisma/adapter-pg";
-import Config from "@src/config/general.json";
-import { logMailError, sendMail } from "@src/lib/mailer";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { admin } from "better-auth/plugins";
+
+import Config from "@src/config/general.json";
+import { logMailError, sendMail } from "@src/lib/mailer";
 
 import { PrismaClient } from "../../prisma/generated/client";
 

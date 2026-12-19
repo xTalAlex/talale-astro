@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+
 import { auth } from "@src/lib/auth";
 import { getRankings, upsertRanking } from "@src/lib/database";
 

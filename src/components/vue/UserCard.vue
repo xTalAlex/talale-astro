@@ -81,13 +81,14 @@
 
 <script setup>
 import { useStore } from "@nanostores/vue";
+import { onMounted, ref } from "vue";
+
 import TabItem from "@src/components/vue/common/TabItem.vue";
 import TabsWrapper from "@src/components/vue/common/TabsWrapper.vue";
 import UserInfo from "@src/components/vue/UserInfo.vue";
 import UserUpdate from "@src/components/vue/UserUpdate.vue";
 import { isLogged, userInfo, loadUser } from "@src/lib/authStore";
 import { formatDate } from "@src/lib/utils";
-import { onMounted, ref } from "vue";
 
 const isLoading = ref(true);
 const $isLogged = useStore(isLogged);

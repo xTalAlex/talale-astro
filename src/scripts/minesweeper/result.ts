@@ -1,5 +1,6 @@
-import { isLogged } from "@src/lib/authStore";
 import confetti from "canvas-confetti";
+
+import { isLogged } from "@src/lib/authStore";
 
 const fire = (particleRatio: number, opts: object) => {
   confetti(

@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { expect, test, describe } from "vitest";
+import { describe, expect, test } from "vitest";
+
 import { audioUtils } from "@src/lib/audioUtils";
 
 describe("audioUtils.autoCorrelate", () => {

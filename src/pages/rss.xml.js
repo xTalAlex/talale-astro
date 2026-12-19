@@ -1,8 +1,9 @@
 import rss from "@astrojs/rss";
-import Config from "@src/config/general.json";
-import { posts } from "@src/data/posts";
 import { getCollection } from "astro:content";
 import { htmlToText } from "html-to-text";
+
+import Config from "@src/config/general.json";
+import { posts } from "@src/data/posts";
 
 export async function GET(context) {
   const projects = await getCollection("projects");

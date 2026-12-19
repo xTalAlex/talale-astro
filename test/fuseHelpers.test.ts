@@ -1,6 +1,11 @@
 // @vitest-environment node
-import { expect, test, describe } from "vitest";
-import { getBestMatch, highlightMatch, searchOptions } from "@src/lib/fuseHelpers";
+import { describe, expect, test } from "vitest";
+
+import {
+  getBestMatch,
+  highlightMatch,
+  searchOptions,
+} from "@src/lib/fuseHelpers";
 
 describe("getBestMatch", () => {
   test("returns the longest index from the first match", () => {

@@ -1,7 +1,8 @@
+import Fuse from "fuse.js";
+
 import Config from "@src/config/general.json";
 import { searchOptions } from "@src/lib/fuseHelpers";
 import { toTrimmedAlphanumeric } from "@src/lib/utils";
-import Fuse from "fuse.js";
 
 export async function initGamesSearchbar() {
   const searchInput = document.getElementById(

@@ -1,7 +1,8 @@
 // @vitest-environment node
-import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { useStorage } from '../src/lib/useStorage';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
+
+import { useStorage } from '../src/lib/useStorage';
 
 describe('useStorage', () => {
   let localStorageMock: Record<string, string>;

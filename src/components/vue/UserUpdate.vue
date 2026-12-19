@@ -117,13 +117,14 @@
 </template>
 
 <script setup>
+import { ref, computed } from "vue";
+
 import {
   updateUser,
   deleteUser,
   changePassword,
   changeEmail,
 } from "@src/lib/authClient";
-import { ref, computed } from "vue";
 
 const props = defineProps({
   defaultName: {

@@ -1,8 +1,9 @@
 ---
-import lighthouseImage from "@src/assets/images/lighthouse-test.png";
-import Config from "@src/config/freelance.json";
 import { Icon } from "astro-icon/components";
 import { Image } from "astro:assets";
+
+import lighthouseImage from "@src/assets/images/lighthouse-test.png";
+import Config from "@src/config/freelance.json";
 
 const tags = Config.features
   .filter((feature) => feature.highlightInRestyling)

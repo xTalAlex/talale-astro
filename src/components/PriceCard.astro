@@ -1,4 +1,9 @@
 ---
+import { Icon } from "astro-icon/components";
+
+import Config from "@src/config/freelance.json";
+import { slugify } from "@src/lib/utils";
+
 export interface Props {
   name: string;
   description: string;
@@ -11,10 +16,6 @@ export interface Props {
   supportMonthsIncluded?: number;
   background: string;
 }
-
-import Config from "@src/config/freelance.json";
-import { slugify } from "@src/lib/utils";
-import { Icon } from "astro-icon/components";
 
 const {
   name,

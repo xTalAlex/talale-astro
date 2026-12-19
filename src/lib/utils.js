@@ -1,5 +1,6 @@
-import Config from "@src/config/general.json";
 import { DateTime } from "luxon";
+
+import Config from "@src/config/general.json";
 
 const lastDeployDate = new Date();
 const fromReleaseDate = new Date().setMonth(

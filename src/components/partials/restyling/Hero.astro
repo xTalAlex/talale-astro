@@ -1,11 +1,12 @@
 ---
+import { Image } from "astro:assets";
+
+import heroImage from "@src/assets/images/mascotte-restyling.png";
+
 interface Props {
   title: string;
   description: string;
 }
-
-import heroImage from "@src/assets/images/mascotte-restyling.png";
-import { Image } from "astro:assets";
 
 const { title, description } = Astro.props;
 ---
