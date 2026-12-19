@@ -29,47 +29,93 @@ _Personal website & portfolio built with modern web technologies_
 
 ## 🛠️ Tech Stack
 
-- **Framework:** [Astro](https://astro.build)
-- **UI Components:** Vue.js
-- **Styling:** DaisyUI + Custom CSS
+- **Framework:** [Astro](https://astro.build) (with Vue integration, Markdoc; React is only used internally by Keystatic)
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS v4 + DaisyUI + Custom CSS
 - **Auth:** [Better Auth](https://better-auth.com) (Email/Password, Google OAuth)
-- **ORM:** [Prisma](https://www.prisma.io) (PostgreSQL)
-- **Email:** [Mailtrap](https://mailtrap.io)
-- **Analytics:** Google Analytics
-- **Deployment:** Netlify
-- **Testing:** Vitest, Cypress
+- **ORM:** [Prisma](https://www.prisma.io) (PostgreSQL, `@prisma/adapter-pg`)
+- **Email:** [Mailtrap](https://mailtrap.io) (HTTP API via `fetch`)
+- **Analytics:** Google Analytics / Google Tag Manager
+- **Interactive graphics:** Pixi.js, hls.js, canvas-confetti
+- **Deployment:** Netlify (`@astrojs/netlify`)
+- **Testing:** Vitest + happy-dom (SSR environment for Astro Container API tests)
 - **Headless CMS:** [Keystatic](https://keystatic.com) — local + GitHub-backed content editing via [`keystatic.config.tsx`](./keystatic.config.tsx), mounted at `/keystatic`
 
 ## ✨ Features
 
 - 📱 Fully responsive design
 - 🎨 Dark/Light theme switching
-- 📝 Blog with RSS feed
-- 🎮 Interactive mini-games (Minesweeper, Pitch Detection)
-- 📻 Web Radio integration
+- 📝 Blog with local posts collection and RSS feed
+- 🔎 Site search index (`/searchindex.json`)
+- 🎮 Interactive mini-games (Minesweeper with leaderboard, Pitch Detection, Pixi Train, Surprise fireworks)
+- 🎯 Nintendo Switch games catalog & wishlist (IGDB-backed)
+- 📻 Web Radio integration (HLS)
 - 🗺️ Interactive map
 - 👤 User authentication & profiles (email/password, Google OAuth)
 - 🔑 Password reset flow
 - 💬 Live chat integration (Tawkto)
 - 📧 Contact forms with Google Analytics tracking
-- 🎯 Nintendo Switch games wishlist & catalog
+- 🎥 Video recording integration (Zight)
+- 🚀 SEO setup (sitemap, JSON-LD structured data, `llms.txt`, `robots.txt`)
+- 💼 Business pages (`/services`, `/restyling`, `/cv`, `/iubenda-partner`)
 
 ## 💻 Development
+
+### Prerequisites
+
+- Node.js 20+ (ESM project, `"type": "module"`)
+- A PostgreSQL database (Supabase is used in production)
+
+### Getting Started
+
+```bash
+npm install                 # also runs `prisma generate` via postinstall
+cp .env.example .env        # then fill in the required values
+npx prisma migrate dev      # apply migrations in development
+npm run dev                 # start the dev server at http://localhost:4321
+```
+
+### Environment Variables
+
+All variables live in `.env` (see [`.env.example`](./.env.example)).
+
+| Variable                                                                                                                  | Purpose                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                                                                                            | PostgreSQL connection string (pooled) used by the app at runtime                            |
+| `DIRECT_URL`                                                                                                              | Direct PostgreSQL connection used by Prisma migrations (`prisma.config.ts`)                 |
+| `BETTER_AUTH_URL`                                                                                                         | Public base URL for Better Auth (e.g. `http://localhost:4321` in dev)                       |
+| `BETTER_AUTH_SECRET`                                                                                                      | Secret used by Better Auth to sign sessions/tokens                                          |
+| `GOOGLE_AUTH_CLIENT_ID` / `GOOGLE_AUTH_CLIENT_SECRET`                                                                     | Google OAuth credentials                                                                    |
+| `MAILTRAP_API_TOKEN` / `MAILTRAP_SENDER_EMAIL` / `MAILTRAP_SENDER_NAME`                                                   | Transactional email (verification, password reset)                                          |
+| `IGDB_CLIENT` / `IGDB_SECRET` / `IGDB_ENDPOINT`                                                                           | IGDB API credentials for the games catalog (endpoint defaults to `https://api.igdb.com/v4`) |
+| `GOOGLE_TAG_MANAGER_ID`                                                                                                   | GTM container ID (optional, analytics disabled when empty)                                  |
+| `IUBENDA_SITE_ID` / `IUBENDA_POLICY_ID`                                                                                   | Iubenda cookie/consent integration (optional)                                               |
+| `TAWKTO_WIDGET_URL` / `TAWKTO_SECRET_KEY`                                                                                 | Tawkto chat widget and HMAC hash endpoint (`TAWKTO_API_KEY` also listed in `.env.example`)  |
+| `ZIGHT_API_KEY`                                                                                                           | Zight video recorder API key                                                                |
+| `KEYSTATIC_GITHUB_CLIENT_ID` / `KEYSTATIC_GITHUB_CLIENT_SECRET` / `KEYSTATIC_SECRET` / `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` | GitHub storage for Keystatic in production                                                  |
+| `SENTRY_AUTH_TOKEN`                                                                                                       | Optional Sentry auth token (listed in `.env.example`)                                       |
+
+### Database (Prisma)
+
+- Schema: [`prisma/schema.prisma`](./prisma/schema.prisma); migrations in [`prisma/migrations`](./prisma/migrations).
+- The generated client is written to `prisma/generated` (regenerated on `postinstall`).
+- `DIRECT_URL` is used by [`prisma.config.ts`](./prisma.config.ts) for migration commands.
+- Common commands: `npx prisma migrate dev`, `npx prisma migrate deploy`, `npx prisma studio`, or via the `npm run prisma` wrapper.
 
 ### Available Scripts
 
 ```bash
 npm run dev          # Start development server
-npm run start        # Start development server (alias)
 npm run build        # Build for production (remote mode)
 npm run preview      # Preview production build
 npm run astro        # Run Astro CLI commands
-npm run decap        # Start Decap CMS server
-npm run test         # Run unit tests with Vitest
+npm run test         # Run unit tests with Vitest (watch mode)
 npm run lint         # Lint code with ESLint
 npm run prettier     # Format code with Prettier
 npm run check        # Check Astro project for errors
 npm run prisma       # Run Prisma CLI commands
+npm run test         # Vitest watch mode
+
 ```
 
 ### Project Structure
@@ -77,16 +123,27 @@ npm run prisma       # Run Prisma CLI commands
 ```
 ├── src/
 │   ├── components/     # Astro & Vue components
+│   │   └── vue/        # Vue islands (auth, radio, wishlist, minesweeper…)
 │   ├── layouts/        # Page layouts
-│   ├── pages/          # Route pages
+│   ├── pages/          # Route pages & API endpoints (src/pages/api)
+│   ├── scripts/        # Client-side scripts (minesweeper, pixiTrain, forms…)
+│   ├── content/        # Keystatic-managed content (projects, posts)
+│   ├── data/           # Static data, games catalog, radio stations, ads, LLM context
+│   ├── config/         # Site & freelance configuration (Keystatic singletons)
 │   ├── lib/            # Utilities & helpers
-│   ├── config/         # Configuration files
 │   └── assets/         # Static assets
-├── prisma/             # Prisma schema & migrations
-├── public/             # Public static files
-├── functions/          # Serverless functions
-└── test/               # Test files
+├── keystatic/          # Keystatic collections, singletons, navigation & shared fields
+├── prisma/             # Prisma schema, migrations & generated client
+├── public/             # Public static files (uploads, images, robots.txt)
+└── test/               # Vitest test files
 ```
+
+### Deployment
+
+- Deployed on **Netlify** with `@astrojs/netlify` (`astro build --remote`).
+- [`netlify.toml`](./netlify.toml) redirects `/admin` → `/keystatic` and `/nintendo-switch/` → `/nintendo-switch/1/`.
+- `sitemap` excludes admin/private routes (`/keystatic`, `/profile`, `/reset-password`, cookie/privacy policies, paginated Nintendo Switch pages).
+- In production Keystatic uses GitHub storage (`xTalAlex/talale-astro`).
 
 ## 📐 Coding Conventions
 
@@ -94,24 +151,25 @@ npm run prisma       # Run Prisma CLI commands
 | -------------------------------- | ----------------- | --------------- |
 | Variables, Functions, Properties | `camelCase`       | `getUserData()` |
 | Immutable Constants              | `SNAKE_UPPERCASE` | `API_BASE_URL`  |
-| Database Fields                  | `snake_case`      | `user_id`       |
+| Prisma / DB fields               | `camelCase`       | `emailVerified` |
+| DB table names (`@@map`)         | `snake_case`      | `wishlist_item` |
 | HTML IDs                         | `kebab-case`      | `user-profile`  |
 | JS Events                        | `camelCase`       | `requestLogin`  |
 
-## � Content Management
+## 📝 Content Management
 
-Long-form content (projects, site settings, ads, LLM context) is managed through [Keystatic](https://keystatic.com), mounted as an Astro integration and accessible at [`/keystatic`](http://localhost:4321/keystatic) during local development.
+Long-form content (projects, blog posts, site settings, ads, LLM context) is managed through [Keystatic](https://keystatic.com), mounted as an Astro integration and accessible at [`/keystatic`](http://localhost:4321/keystatic) during local development.
 
-- **Configuration:** [`keystatic.config.tsx`](./keystatic.config.tsx) defines collections (`projects`) and singletons (`general`, `freelance`, `llmsContext`, `ads`).
+- **Configuration:** [`keystatic.config.tsx`](./keystatic.config.tsx) wires modular schemas from [`keystatic/`](./keystatic): collections (`projects`, `posts`) and singletons (`general`, `freelance`, `llmsContext`, `ads`).
 - **Storage:**
-  - Local (`kind: "local"`) in development — edits write directly to files under `src/content/` and `src/config/`.
+  - Local (`kind: "local"`) in development — edits write directly to files under `src/content/` (projects, posts), `src/config/` (`general.json`, `freelance.json`) and `src/data/` (`ads.json`, `markdown/llms-context.md`).
   - GitHub (`kind: "github"`) in production — edits open commits/PRs against `xTalAlex/talale-astro`.
-- **Media:** uploads are written to `public/uploads/` and referenced via `/uploads/...` public paths.
-- **Authoring formats:** project bodies use Markdown (`format: { contentField: "content" }`); structured fields use Keystatic's typed fields API.
+- **Media:** uploads are written to `public/uploads/` (blog covers in `public/uploads/blog/`) and referenced via `/uploads/...` public paths.
+- **Authoring formats:** project and post bodies are authored with the Markdoc editor (`format: { contentField: "content" }`, saved as Markdown); structured fields use Keystatic's typed fields API.
 
 See [Known Issues → Keystatic Limitations](#keystatic-limitations) for current caveats.
 
-## �📊 Analytics Events
+## 📊 Analytics Events
 
 ### Google Analytics Events
 
@@ -130,11 +188,11 @@ See [Known Issues → Keystatic Limitations](#keystatic-limitations) for current
 
 1. **Data Layer Variables** — create one DLV per parameter key:
 
-   | Data Layer Variable Name | GTM Variable Name        |
-   | ------------------------ | ------------------------ |
-   | `form_name`              | `DLV - form_name`        |
-   | `contact_method`         | `DLV - contact_method`   |
-   | `radio_name`             | `DLV - radio_name`       |
+   | Data Layer Variable Name | GTM Variable Name      |
+   | ------------------------ | ---------------------- |
+   | `form_name`              | `DLV - form_name`      |
+   | `contact_method`         | `DLV - contact_method` |
+   | `radio_name`             | `DLV - radio_name`     |
 
 2. **Trigger** — Custom Event with regex matching enabled:
    ```
@@ -142,11 +200,11 @@ See [Known Issues → Keystatic Limitations](#keystatic-limitations) for current
    ```
 3. **GA4 Event Tag** — event name `{{Event}}`, parameters:
 
-   | Parameter name    | Value                      |
-   | ----------------- | -------------------------- |
-   | `form_name`       | `{{DLV - form_name}}`      |
-   | `contact_method`  | `{{DLV - contact_method}}` |
-   | `radio_name`      | `{{DLV - radio_name}}`     |
+   | Parameter name   | Value                      |
+   | ---------------- | -------------------------- |
+   | `form_name`      | `{{DLV - form_name}}`      |
+   | `contact_method` | `{{DLV - contact_method}}` |
+   | `radio_name`     | `{{DLV - radio_name}}`     |
 
    Triggered by the catch-all trigger above. Missing parameters resolve to `undefined` and are omitted by GA4 automatically.
 
@@ -167,32 +225,31 @@ See [Known Issues → Keystatic Limitations](#keystatic-limitations) for current
 
 ### JavaScript Events
 
-| Event                       | Description                    | Parameters                             |
-| --------------------------- | ------------------------------ | -------------------------------------- |
-| `requestLogin`              | Trigger login flow             | -                                      |
-| `attemptLogin`              | Attempt login with credentials | `method`, `email`, `password`          |
-| `loginError`                | Login failed                   | `message`                              |
-| `requestLogout`             | Trigger logout flow            | -                                      |
-| `loggedIn`                  | User logged in successfully    | -                                      |
-| `loggedOut`                 | User logged out successfully   | -                                      |
-| `requestPasswordReset`      | Request password reset email   | `email`                                |
-| `passwordResetError`        | Password reset failed          | `message`                              |
-| `openModal`                 | Open modal dialog              | `title`, `body`, `image`               |
-| `notify`                    | Show notification              | `title`, `message`, `style`            |
-| `tawktoLoaded`              | Tawkto script loaded           | -                                      |
-| `startVideoRecording`       | Trigger video recording        | -                                      |
-| `videoRecorded`             | Video recording completed      | `shareUrl`, `thumbnailUrl`, `embedUrl` |
-| `videoRecorderStatusChange` | Video recorder status changed  | `newStatus`                            |
+| Event                       | Description                         | Parameters                             |
+| --------------------------- | ----------------------------------- | -------------------------------------- |
+| `requestLogin`              | Trigger login flow                  | -                                      |
+| `attemptLogin`              | Attempt login with credentials      | `method`, `email`, `password`          |
+| `loginError`                | Login failed                        | `message`                              |
+| `requestLogout`             | Trigger logout flow                 | -                                      |
+| `loggedIn`                  | User logged in successfully         | -                                      |
+| `loggedOut`                 | User logged out successfully        | -                                      |
+| `requestPasswordReset`      | Request password reset email        | `email`                                |
+| `passwordResetError`        | Password reset failed               | `message`                              |
+| `openModal`                 | Open modal dialog                   | `title`, `body`, `image`               |
+| `notify`                    | Show notification                   | `title`, `message`, `style`            |
+| `quickSearch`               | Quick-search a game (from wishlist) | `slug` / search text                   |
+| `refreshRanking`            | Refresh Minesweeper leaderboard     | -                                      |
+| `tawktoLoaded`              | Tawkto script loaded                | -                                      |
+| `startVideoRecording`       | Trigger video recording             | -                                      |
+| `videoRecorded`             | Video recording completed           | `shareUrl`, `thumbnailUrl`, `embedUrl` |
+| `videoRecorderStatusChange` | Video recorder status changed       | `newStatus`                            |
 
 ## 🗺️ Roadmap
 
 - [ ] **eBay API Integration** - Display product listings
-- [ ] **Services CTA Upgrade** - Enhanced call-to-action components
 - [ ] **E-commerce Template** - Integration with Crystallize
-- [ ] **Test Coverage** - Improve npm test coverage
 - [ ] **Throttling wishlist DB operations** - Avoid DB calls spam
 - [ ] **IGDB backend API** - Handle operations via API endpoints
-- [ ] **AI chatbot** - For example for project estimates
 - [ ] **Digimon API** - For fun
 
 ## ⚠️ Known Issues
