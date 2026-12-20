@@ -54,14 +54,22 @@ function setSize(i: number) {
 ---
 
 <div
-  class="relative grid grid-cols-1 gap-2 overflow-hidden pt-64 sm:mt-64 lg:grid-cols-12"
+  class="relative grid grid-cols-1 gap-2 overflow-x-clip pt-64 sm:mt-64 lg:grid-cols-12"
   id="portfolio"
 >
-  <div
-    class="parallax-bg-title absolute -top-24 text-[32rem] font-bold tracking-tighter uppercase opacity-10 select-none"
+  <svg
+    aria-hidden="true"
+    class="portfolio-watermark portfolio-parallax pointer-events-none absolute -top-24 left-0 h-128 w-[180rem] max-w-none opacity-10 select-none"
+    viewBox="0 0 3000 600"
+    preserveAspectRatio="xMinYMid meet"
   >
-    Portfolio
-  </div>
+    <text
+      x="0"
+      y="520"
+      class="fill-current font-sans text-[560px] font-bold tracking-tighter uppercase"
+      >Portfolio</text
+    >
+  </svg>
   <div
     class="grid transform place-items-center text-center tracking-widest lg:col-span-3 lg:row-span-6"
   >
@@ -109,11 +117,3 @@ function setSize(i: number) {
       ))
   }
 </div>
-
-<script>
-  import simpleParallax from "simple-parallax-js/vanilla";
-  new simpleParallax(document.getElementsByClassName("parallax-bg-title"), {
-    overflow: true,
-    orientation: "left",
-  });
-</script>
