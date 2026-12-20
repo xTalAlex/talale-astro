@@ -38,7 +38,7 @@ _Personal website & portfolio built with modern web technologies_
 - **Analytics:** Google Analytics / Google Tag Manager
 - **Interactive graphics:** Pixi.js, hls.js, canvas-confetti
 - **Deployment:** Netlify (`@astrojs/netlify`)
-- **Testing:** Vitest + happy-dom (SSR environment for Astro Container API tests)
+- **Testing:** Vitest + happy-dom (SSR environment for Astro Container API tests, client environment for mounted Vue components)
 - **Headless CMS:** [Keystatic](https://keystatic.com) — local + GitHub-backed content editing via [`keystatic.config.tsx`](./keystatic.config.tsx), mounted at `/keystatic`
 
 ## ✨ Features
@@ -114,9 +114,16 @@ npm run lint         # Lint code with ESLint
 npm run prettier     # Format code with Prettier
 npm run check        # Check Astro project for errors
 npm run prisma       # Run Prisma CLI commands
-npm run test         # Vitest watch mode
-
 ```
+
+### Testing
+
+```bash
+npm run test -- --run   # Run tests once
+```
+
+- Astro components and client scripts are tested through `test/environments/happyDomSsr.ts` (Astro Container API SSR transform).
+- Tests that mount Vue components opt into the client transform with the `// @vitest-environment happy-dom` docblock.
 
 ### Project Structure
 
@@ -130,7 +137,7 @@ npm run test         # Vitest watch mode
 │   ├── content/        # Keystatic-managed content (projects, posts)
 │   ├── data/           # Static data, games catalog, radio stations, ads, LLM context
 │   ├── config/         # Site & freelance configuration (Keystatic singletons)
-│   ├── lib/            # Utilities & helpers
+│   ├── lib/            # Utilities, nanostores & client actions
 │   └── assets/         # Static assets
 ├── keystatic/          # Keystatic collections, singletons, navigation & shared fields
 ├── prisma/             # Prisma schema, migrations & generated client
@@ -147,14 +154,15 @@ npm run test         # Vitest watch mode
 
 ## 📐 Coding Conventions
 
-| Element                          | Convention        | Example         |
-| -------------------------------- | ----------------- | --------------- |
-| Variables, Functions, Properties | `camelCase`       | `getUserData()` |
-| Immutable Constants              | `SNAKE_UPPERCASE` | `API_BASE_URL`  |
-| Prisma / DB fields               | `camelCase`       | `emailVerified` |
-| DB table names (`@@map`)         | `snake_case`      | `wishlist_item` |
-| HTML IDs                         | `kebab-case`      | `user-profile`  |
-| JS Events                        | `camelCase`       | `requestLogin`  |
+| Element                          | Convention               | Example          |
+| -------------------------------- | ------------------------ | ---------------- |
+| Variables, Functions, Properties | `camelCase`              | `getUserData()`  |
+| Immutable Constants              | `SNAKE_UPPERCASE`        | `API_BASE_URL`   |
+| Prisma / DB fields               | `camelCase`              | `emailVerified`  |
+| DB table names (`@@map`)         | `snake_case`             | `wishlist_item`  |
+| HTML IDs                         | `kebab-case`             | `user-profile`   |
+| JS Events                        | `camelCase`              | `quickSearch`    |
+| Vue components                   | `PascalCase`, multi-word | `UserUpdateForm` |
 
 ## 📝 Content Management
 
@@ -223,26 +231,38 @@ See [Known Issues → Keystatic Limitations](#keystatic-limitations) for current
 
 ## 🎯 Custom Events
 
-### JavaScript Events
+### Typed DOM Events
 
-| Event                       | Description                         | Parameters                             |
-| --------------------------- | ----------------------------------- | -------------------------------------- |
-| `requestLogin`              | Trigger login flow                  | -                                      |
-| `attemptLogin`              | Attempt login with credentials      | `method`, `email`, `password`          |
-| `loginError`                | Login failed                        | `message`                              |
-| `requestLogout`             | Trigger logout flow                 | -                                      |
-| `loggedIn`                  | User logged in successfully         | -                                      |
-| `loggedOut`                 | User logged out successfully        | -                                      |
-| `requestPasswordReset`      | Request password reset email        | `email`                                |
-| `passwordResetError`        | Password reset failed               | `message`                              |
-| `openModal`                 | Open modal dialog                   | `title`, `body`, `image`               |
-| `notify`                    | Show notification                   | `title`, `message`, `style`            |
-| `quickSearch`               | Quick-search a game (from wishlist) | `slug` / search text                   |
-| `refreshRanking`            | Refresh Minesweeper leaderboard     | -                                      |
-| `tawktoLoaded`              | Tawkto script loaded                | -                                      |
-| `startVideoRecording`       | Trigger video recording             | -                                      |
-| `videoRecorded`             | Video recording completed           | `shareUrl`, `thumbnailUrl`, `embedUrl` |
-| `videoRecorderStatusChange` | Video recorder status changed       | `newStatus`                            |
+One-off events exchanged between islands and third-party scripts are defined in
+[`src/lib/appEvents.ts`](./src/lib/appEvents.ts) and use the `emitAppEvent` /
+`onAppEvent` helpers.
+
+| Event            | Description                           | Detail                                   | Producer / Consumer                                        |
+| ---------------- | ------------------------------------- | ---------------------------------------- | ---------------------------------------------------------- |
+| `quickSearch`    | Quick-search a game from the wishlist | `string` (slug / search text)            | `WishList.vue` → `scripts/gamesSearchbar.ts`               |
+| `refreshRanking` | Refresh Minesweeper leaderboard       | `undefined`                              | `scripts/minesweeper/result.ts` → `MinesweeperRanking.vue` |
+| `videoRecorded`  | Zight video recording completed       | `{ shareUrl, thumbnailUrl?, embedUrl? }` | `Zight.astro` → `scripts/messageBox.ts`                    |
+| `tawktoLoaded`   | Tawkto widget script loaded           | `undefined`                              | inline Tawkto script → `TawktoWidget.astro`                |
+
+`startVideoRecording` remains internal to `Zight.astro` and is not part of `AppEvents`.
+
+### Shared State & Actions
+
+State shared between components and islands lives in nanostores:
+
+| Store / Module                 | Exports                                                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `src/lib/notificationStore.ts` | `notification`, `notify()`, `clearNotification()`, `normalizeNotificationStyle()`                |
+| `src/lib/loginModalStore.ts`   | `loginModalOpen`, `openLoginModal()`, `closeLoginModal()`                                        |
+| `src/lib/authStore.js`         | `isLogged`, `isAuthLoading`, `userInfo`, `refreshSession()`                                      |
+| `src/lib/authActions.ts`       | `loginWithEmail()`, `loginWithGoogle()`, `requestPasswordReset()`, `resetPassword()`, `logout()` |
+| `src/lib/wishlistStore.js`     | `wishlist`, `addWishlistItem()`, `removeWishlistItem()`, `loadWishlist()`                        |
+
+Rules of thumb:
+
+- shared state → nanostores + actions in `src/lib`;
+- one-off commands between islands → `emitAppEvent` / `onAppEvent`;
+- avoid dispatching raw `CustomEvent`s: register events in `AppEvents` and use `emitAppEvent` / `onAppEvent`;
 
 ## 🗺️ Roadmap
 
