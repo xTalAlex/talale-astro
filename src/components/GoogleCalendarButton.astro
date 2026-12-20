@@ -3,8 +3,10 @@ import Config from "@src/config/general.json";
 ---
 
 <link
+  rel="preload"
+  as="style"
   href="https://calendar.google.com/calendar/scheduling-button-script.css"
-  rel="stylesheet"
+  onload="this.setAttribute('rel', 'stylesheet')"
 />
 <script
   is:inline
