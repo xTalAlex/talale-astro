@@ -51,7 +51,15 @@
               :class="{ 'bg-base-300': lastRadioStation.name == station.name }"
               @click="changeStation(station)"
             >
-              <img class="h-8 w-8" :src="station.imgSrc" />{{ station.name }}
+              <img
+                class="h-8 w-8"
+                :src="station.imgSrc"
+                alt=""
+                width="32"
+                height="32"
+                loading="lazy"
+                decoding="async"
+              />{{ station.name }}
             </a>
           </li>
         </ul>
@@ -111,7 +119,6 @@
 </template>
 
 <script setup>
-import Hls from "hls.js";
 import { ref, computed, onMounted } from "vue";
 
 import { stations } from "@src/data/radioStations";
@@ -120,7 +127,9 @@ import { useStorage } from "@src/lib/useStorage";
 const lastRadioStation = useStorage("lastRadioStation", stations[0]);
 
 let open = ref(false);
-let hls = ref(null);
+let hls = null;
+let loadedUrl = null;
+let playbackRequest = 0;
 let volume = ref(null);
 let isPlaying = ref(false);
 let supportsMediaSession = ref(false);
@@ -136,25 +145,57 @@ function isHlsUrl(url) {
   return url.includes(".m3u8");
 }
 
+async function prepareStation(station, request) {
+  if (request === playbackRequest && loadedUrl !== station.url) {
+    if (isHlsUrl(station.url)) {
+      const { default: Hls } = await import("hls.js");
+      if (request === playbackRequest) {
+        if (Hls.isSupported()) {
+          if (!hls) hls = new Hls();
+          hls.loadSource(station.url);
+          hls.attachMedia(radioPlayer.value);
+        } else if (
+          radioPlayer.value.canPlayType("application/vnd.apple.mpegurl")
+        ) {
+          radioPlayer.value.src = station.url;
+        }
+        loadedUrl = station.url;
+      }
+    } else {
+      radioPlayer.value.src = station.url;
+      loadedUrl = station.url;
+    }
+  }
+}
+
+async function play() {
+  const station = lastRadioStation.value;
+  const request = ++playbackRequest;
+  await prepareStation(station, request);
+  if (request === playbackRequest && radioPlayer.value.paused) {
+    radioPlayer.value
+      .play()
+      .then(() => {
+        if (request === playbackRequest) {
+          isPlaying.value = true;
+          lastRadioStation.value.isPlaying = true;
+          navigator.mediaSession.playbackState = "playing";
+          trackGoogleEvent();
+        }
+      })
+      .catch((error) => {
+        if (request === playbackRequest) {
+          console.debug("Radio playback failed", error);
+          radioPlayer.value.pause();
+          isPlaying.value = false;
+          lastRadioStation.value.isPlaying = false;
+        }
+      });
+  }
+}
+
 function changeStation(station, startPlaying = true) {
   pause();
-  if (isHlsUrl(station.url)) {
-    if (Hls.isSupported()) {
-      hls.value.loadSource(station.url);
-      hls.value.attachMedia(radioPlayer.value);
-      // hls.value.on(Hls.Events.MANIFEST_PARSED,function() {
-      //     radioPlayer.value.play();
-      // });
-    } else if (radioPlayer.value.canPlayType("application/vnd.apple.mpegurl")) {
-      radioPlayer.value.src = station.url;
-      // radioPlayer.value.addEventListener('canplay',function() {
-      //     radioPlayer.value.play();
-      // });
-    }
-  } else {
-    radioPlayer.value.src = station.url;
-    if (startPlaying) play();
-  }
   lastRadioStation.value = station;
 
   if (supportsMediaSession.value) {
@@ -171,7 +212,7 @@ function changeStation(station, startPlaying = true) {
   }
 
   setVolume();
-  if (startPlaying) play();
+  if (startPlaying) void play();
 }
 
 function previousStation() {
@@ -191,26 +232,8 @@ function nextStation() {
   );
 }
 
-function play() {
-  if (radioPlayer.value.paused) {
-    radioPlayer.value
-      .play()
-      .then(() => {
-        isPlaying.value = true;
-        lastRadioStation.value.isPlaying = true;
-        navigator.mediaSession.playbackState = "playing";
-        trackGoogleEvent();
-      })
-      .catch((error) => {
-        console.debug("Radio playback failed", error);
-        radioPlayer.value.pause();
-        isPlaying.value = false;
-        lastRadioStation.value.isPlaying = false;
-      });
-  }
-}
-
 function pause() {
+  playbackRequest++;
   if (!radioPlayer.value.paused) {
     radioPlayer.value.pause();
     isPlaying.value = false;
@@ -220,6 +243,7 @@ function pause() {
 }
 
 function stop() {
+  playbackRequest++;
   if (!radioPlayer.value.paused) {
     radioPlayer.value.pause();
     isPlaying.value = false;
@@ -229,7 +253,7 @@ function stop() {
 }
 
 function toggle() {
-  radioPlayer.value.paused ? play() : pause();
+  radioPlayer.value.paused ? void play() : pause();
 }
 
 function setVolume() {
@@ -246,18 +270,14 @@ function trackGoogleEvent() {
 
 onMounted(() => {
   supportsMediaSession.value = "mediaSession" in navigator;
-  if (Hls.isSupported()) hls.value = new Hls();
   volume.value = lastRadioStation.value?.volume
     ? lastRadioStation.value.volume * 100
     : 100;
-  changeStation(
-    lastRadioStation.value,
-    lastRadioStation.value.isPlaying ?? false,
-  );
+  changeStation(lastRadioStation.value, false);
 
   if (supportsMediaSession.value) {
     navigator.mediaSession.setActionHandler("play", function () {
-      play();
+      void play();
     });
     navigator.mediaSession.setActionHandler("pause", function () {
       pause();
