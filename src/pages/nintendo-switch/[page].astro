@@ -31,6 +31,7 @@ const wishlistCatalog = page.data.map((game) => ({
   title={`Catalogo Nintendo Switch 2 - Pagina ${page.currentPage}`}
   description="Catalogo con le informazioni messe a disposizione da IGDB.com sui giochi per Nintendo Switch 2 rilasciati nell'ultimo anno"
   noindex={page.currentPage != 1}
+  preconnect={["https://images.igdb.com"]}
 >
   <div class="container w-full max-w-5xl px-5 md:mx-auto">
     <h1 class="pt-12 text-center text-4xl font-bold">

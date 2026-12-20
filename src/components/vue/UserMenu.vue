@@ -10,7 +10,13 @@
   <div v-else class="dropdown dropdown-end">
     <label tabindex="0" class="avatar btn btn-circle btn-ghost uppercase">
       <div v-if="$userInfo.avatar" class="h-8 w-8 rounded-full">
-        <img :src="$userInfo.avatar" :alt="$userInfo.name" />
+        <img
+          :src="$userInfo.avatar"
+          :alt="$userInfo.name"
+          width="32"
+          height="32"
+          decoding="async"
+        />
       </div>
       <div v-else class="h-6 w-6">
         <slot />

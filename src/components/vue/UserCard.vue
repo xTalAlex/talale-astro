@@ -10,6 +10,7 @@
                 width="94"
                 height="94"
                 :alt="$userInfo.name"
+                decoding="async"
                 class="mask mask-squircle"
               />
             </div>

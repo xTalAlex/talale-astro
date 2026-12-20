@@ -14,6 +14,8 @@
           :src="item.imgSrc"
           :alt="item.name"
           class="rounded-box cursor-pointer"
+          loading="lazy"
+          decoding="async"
           @click="searchGame(item.id)"
         />
         <button

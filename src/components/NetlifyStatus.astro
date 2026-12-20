@@ -16,7 +16,12 @@ const { isClickable = true } = Astro.props;
       target="_blank"
       rel="nofollow noopener noreferrer"
     >
-      <img src={Config.netlifyStatusBadgeUrl} alt="Netlify Status" />
+      <img
+        src={Config.netlifyStatusBadgeUrl}
+        alt="Netlify Status"
+        loading="lazy"
+        decoding="async"
+      />
     </a>
   )
 }
