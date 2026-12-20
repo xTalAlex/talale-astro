@@ -123,6 +123,21 @@ describe("minesweeper", () => {
     ).toBe(false);
   });
 
+  it("does not replace revealed cells with markers", () => {
+    clickCell(15);
+    clickCell(99);
+
+    const hintEvent = rightClick(cell(15));
+    expect(hintEvent.defaultPrevented).toBe(true);
+    expect(cell(15).textContent).toBe("4");
+    expect(cell(15).querySelector("img")).toBeNull();
+    expect(cell(15).dataset.state).toBe("revealed");
+
+    rightClick(cell(99));
+    expect(cell(99).querySelector("img")).toBeNull();
+    expect(cell(99).dataset.state).toBe("revealed");
+  });
+
   it("cycles magnet and unown markers on right click and removes them", () => {
     rightClick(cell(50));
     expect(cell(50).querySelector('img[data-kind="magnet"]')).not.toBeNull();

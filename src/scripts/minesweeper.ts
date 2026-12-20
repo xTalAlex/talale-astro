@@ -128,12 +128,11 @@ export function initMinesweeper() {
       "contextmenu",
       (event: Event) => {
         event.preventDefault();
-        if (!gameOver) {
-          cycleMarker(
-            event.target as HTMLElement,
-            magnetTemplate,
-            unownTemplate,
-          );
+        const target = event.target as HTMLElement;
+        const targetCell =
+          target.tagName === "IMG" ? target.parentElement : target;
+        if (!gameOver && targetCell?.dataset.state !== "revealed") {
+          cycleMarker(target, magnetTemplate, unownTemplate);
         }
       },
       { signal },
