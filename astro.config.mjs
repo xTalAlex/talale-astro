@@ -8,6 +8,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@astrojs/react";
 import markdoc from "@astrojs/markdoc";
 import keystatic from "@keystatic/astro";
+import Icons from "unplugin-icons/vite";
 
 export default defineConfig({
   site: Config.url,
@@ -18,9 +19,7 @@ export default defineConfig({
   }),
 
   integrations: [
-    vue({
-      appEntrypoint: "/src/_app",
-    }),
+    vue(),
     icon(),
     sitemap({
       filter: (page) =>
@@ -40,6 +39,6 @@ export default defineConfig({
   ],
 
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), Icons({ compiler: "vue3" })],
   },
 });

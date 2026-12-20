@@ -12,17 +12,10 @@
         :class="{ 'text-accent': isPlaying }"
         @click="open = !open"
       >
-        <svg
+        <IconRadioTower
           class="h-6 w-6 stroke-current transition-transform delay-200"
           :class="{ 'rotate-90': !open, 'rotate-0': open }"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-        >
-          <path
-            fill="currentColor"
-            d="M22 2h-2v2h2v12h-2v2h2v-2h2V4h-2V2ZM2 4H0v12h2v2h2v-2H2V4Zm0 0V2h2v2H2Zm4 2H4v8h2V6Zm0 0V4h2v2H6Zm4 0h4v2h-4V6Zm0 6H8V8h2v4Zm4 0h-4v2H8v4H6v4h2v-4h2v-4h4v4h2v4h2v-4h-2v-4h-2v-2Zm0 0h2V8h-2v4Zm6-6h-2V4h-2v2h2v8h2V6Z"
-          />
-        </svg>
+        />
       </div>
     </li>
     <li class="z-10">
@@ -31,16 +24,7 @@
           class="flex h-full w-full cursor-pointer items-center justify-center p-2"
           tabindex="0"
         >
-          <svg
-            class="h-6 w-6 stroke-current"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-          >
-            <path
-              fill="currentColor"
-              d="M10 13h6V5h6v4h-4v10h-8v-6zm2 2v2h4v-2h-4zM2 17h6v2H2v-2zm6-4H2v2h6v-2zM2 9h12v2H2V9zm12-4H2v2h12V5z"
-            />
-          </svg>
+          <IconPlaylist class="h-6 w-6 stroke-current" />
         </div>
         <ul
           tabindex="0"
@@ -73,26 +57,15 @@
         >
           <div>
             <!-- Play -->
-            <svg
+            <IconPlay
               class="h-6 w-6 stroke-current"
               :class="{ hidden: isPlaying }"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-            >
-              <path
-                fill="currentColor"
-                d="M10 20H8V4h2v2h2v3h2v2h2v2h-2v2h-2v3h-2v2z"
-              />
-            </svg>
+            />
             <!-- Pause -->
-            <svg
+            <IconPause
               class="h-6 w-6 stroke-current"
               :class="{ hidden: !isPlaying }"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-            >
-              <path fill="currentColor" d="M10 4H5v16h5V4zm9 0h-5v16h5V4z" />
-            </svg>
+            />
           </div>
         </div>
         <ul
@@ -123,6 +96,11 @@ import { ref, computed, onMounted } from "vue";
 
 import { stations } from "@src/data/radioStations";
 import { useStorage } from "@src/lib/useStorage";
+
+import IconPause from "~icons/pixelarticons/pause";
+import IconPlay from "~icons/pixelarticons/play";
+import IconPlaylist from "~icons/pixelarticons/playlist";
+import IconRadioTower from "~icons/pixelarticons/radio-tower";
 
 const lastRadioStation = useStorage("lastRadioStation", stations[0]);
 

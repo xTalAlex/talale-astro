@@ -20,16 +20,7 @@
       @submit.prevent="handleSubmit"
     >
       <label class="input input-primary flex w-full items-center gap-2">
-        <svg
-          class="h-4 w-4 opacity-50"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-        >
-          <path
-            fill="currentColor"
-            d="M5 8h14v2H5zm0 12h14v2H5zM3 10h2v10H3zm16 0h2v10h-2zM7 4h2v4H7zm2-2h6v2H9zm6 2h2v4h-2z"
-          />
-        </svg>
+        <IconLock class="h-4 w-4 opacity-50" />
         <input
           id="reset-new-password"
           v-model="newPassword"
@@ -42,16 +33,7 @@
       </label>
 
       <label class="input input-primary flex w-full items-center gap-2">
-        <svg
-          class="h-4 w-4 opacity-50"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-        >
-          <path
-            fill="currentColor"
-            d="M5 8h14v2H5zm0 12h14v2H5zM3 10h2v10H3zm16 0h2v10h-2zM7 4h2v4H7zm2-2h6v2H9zm6 2h2v4h-2z"
-          />
-        </svg>
+        <IconLock class="h-4 w-4 opacity-50" />
         <input
           id="reset-confirm-password"
           v-model="confirmPassword"
@@ -81,6 +63,8 @@
 import { ref } from "vue";
 
 import { resetPassword } from "@src/lib/authActions";
+
+import IconLock from "~icons/pixelarticons/lock";
 
 const params = new URLSearchParams(window.location.search);
 const token = params.get("token");

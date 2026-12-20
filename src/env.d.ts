@@ -1,5 +1,6 @@
 /// <reference path="../.astro/types.d.ts" />
 /// <reference types="astro/client" />
+/// <reference types="unplugin-icons/types/vue" />
 
 // Global browser APIs extended by third-party scripts
 interface Window {

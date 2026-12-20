@@ -32,6 +32,7 @@ _Personal website & portfolio built with modern web technologies_
 - **Framework:** [Astro](https://astro.build) (with Vue integration, Markdoc; React is only used internally by Keystatic)
 - **Language:** TypeScript
 - **Styling:** Tailwind CSS v4 + DaisyUI + Custom CSS
+- **Icons:** `astro-icon` in Astro components, `unplugin-icons` in Vue islands (Pixelarticons icons available from `@iconify-json/pixelarticons` at build time)
 - **Auth:** [Better Auth](https://better-auth.com) (Email/Password, Google OAuth)
 - **ORM:** [Prisma](https://www.prisma.io) (PostgreSQL, `@prisma/adapter-pg`)
 - **Email:** [Mailtrap](https://mailtrap.io) (HTTP API via `fetch`)

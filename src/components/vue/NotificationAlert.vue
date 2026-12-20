@@ -15,16 +15,7 @@
     role="alert"
   >
     <div>
-      <svg
-        class="h-6 w-6 shrink-0 stroke-current"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-      >
-        <path
-          fill="currentColor"
-          d="M14 4V2h-4v2H5v2h14V4zm5 12H5v-4H3v6h5v4h2v-4h4v2h-4v2h6v-4h5v-6h-2V6h-2v8h2zM5 6v8h2V6z"
-        />
-      </svg>
+      <IconNotification class="h-6 w-6 shrink-0 stroke-current" />
     </div>
     <div class="mx-auto max-w-sm text-center">
       <h3 v-if="title" id="t-alert-title" class="text-base font-bold">
@@ -52,6 +43,8 @@ import { useStore } from "@nanostores/vue";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 
 import { clearNotification, notification } from "@src/lib/notificationStore";
+
+import IconNotification from "~icons/pixelarticons/notification";
 
 const $notification = useStore(notification);
 const visible = ref(false);
