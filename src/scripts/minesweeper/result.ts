@@ -1,5 +1,6 @@
 import confetti from "canvas-confetti";
 
+import { emitAppEvent } from "@src/lib/appEvents";
 import { isLogged } from "@src/lib/authStore";
 
 const fire = (particleRatio: number, opts: object) => {
@@ -49,7 +50,7 @@ export async function storeResult(victory: boolean, signal: AbortSignal) {
       .then((res) => {
         if (!signal.aborted) {
           if (!res.ok) console.error("Failed to store result", res.status);
-          document.dispatchEvent(new CustomEvent("refreshRanking"));
+          emitAppEvent("refreshRanking");
         }
       })
       .catch((error) => console.error("Failed to store result", error));

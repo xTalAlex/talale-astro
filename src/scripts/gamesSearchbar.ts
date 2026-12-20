@@ -1,6 +1,7 @@
 import Fuse from "fuse.js";
 
 import Config from "@src/config/general.json";
+import { onAppEvent } from "@src/lib/appEvents";
 import { searchOptions } from "@src/lib/fuseHelpers";
 import { toTrimmedAlphanumeric } from "@src/lib/utils";
 
@@ -106,9 +107,8 @@ export async function initGamesSearchbar() {
     }
   };
 
-  const handleQuickSearch = (event: Event) => {
-    const detail = (event as CustomEvent<string>).detail;
-    if (detail) quickSearch(detail);
+  const handleQuickSearch = (query: string) => {
+    if (query) void quickSearch(query);
   };
 
   searchInput.addEventListener("keyup", debouncedSearch);
@@ -116,7 +116,7 @@ export async function initGamesSearchbar() {
   clearButton.addEventListener("click", clear);
   document.addEventListener("keyup", focusSearch, { signal });
   document.addEventListener("keyup", clearShortcut, { signal });
-  document.addEventListener("quickSearch", handleQuickSearch, { signal });
+  onAppEvent("quickSearch", handleQuickSearch, { signal });
 
   const params = new URL(window.location.href).searchParams;
   const query = params.get("query");

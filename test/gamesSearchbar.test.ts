@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import GamesSearchbar from "@src/components/GamesSearchbar.astro";
+import { emitAppEvent } from "@src/lib/appEvents";
 import { initGamesSearchbar } from "@src/scripts/gamesSearchbar";
 
 import { cleanupAfterEach, renderAstroComponentToBody } from "./helpers";
@@ -170,9 +171,7 @@ describe("games searchbar", () => {
   it("navigates to the first result on quickSearch", async () => {
     await start();
 
-    document.dispatchEvent(
-      new CustomEvent("quickSearch", { detail: "Ace Attorney" }),
-    );
+    emitAppEvent("quickSearch", "Ace Attorney");
 
     expect(window.location.href).toContain("/nintendo-switch/1/#ace-attorney");
   });

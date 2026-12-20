@@ -3,6 +3,7 @@ const { class: className = "", ...dataAttrs } = Astro.props;
 ---
 
 <script>
+  import { onAppEvent } from "@src/lib/appEvents";
   import { isLogged, userInfo } from "@src/lib/authStore";
   import { setTawktoAttributes } from "@src/lib/tawktoUtils";
 
@@ -15,13 +16,11 @@ const { class: className = "", ...dataAttrs } = Astro.props;
     }
   };
 
-  document.addEventListener("loggedIn", () => {
-    setTawktoUserAttributes();
+  isLogged.subscribe((logged) => {
+    if (logged) setTawktoUserAttributes();
   });
 
-  document.addEventListener("tawktoLoaded", () => {
-    setTawktoUserAttributes();
-  });
+  onAppEvent("tawktoLoaded", setTawktoUserAttributes);
 </script>
 
 <script is:inline class:list={[className]} {...dataAttrs}>

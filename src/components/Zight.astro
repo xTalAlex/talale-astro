@@ -13,16 +13,6 @@ const ZIGHT_API_KEY = import.meta.env.ZIGHT_API_KEY;
         }),
       );
     },
-    /**
-     * @param {string} newStatus - The new status to set. Possible values: 'idle', 'restarting', 'countdown', or 'recording'
-     */
-    onStatusChange: function (newStatus) {
-      document.dispatchEvent(
-        new CustomEvent("videoRecorderStatusChange", {
-          detail: { newStatus },
-        }),
-      );
-    },
   };
 
   document.addEventListener("startVideoRecording", () => {

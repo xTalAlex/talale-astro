@@ -31,6 +31,7 @@
 import { useStore } from "@nanostores/vue";
 import { computed, onMounted } from "vue";
 
+import { emitAppEvent } from "@src/lib/appEvents";
 import { fromReleaseDate, toReleaseDate } from "@src/lib/utils";
 import { wishlist, removeWishlistItem } from "@src/lib/wishlistStore";
 
@@ -46,7 +47,7 @@ function slideId(gameId) {
 }
 
 function searchGame(slug) {
-  document.dispatchEvent(new CustomEvent("quickSearch", { detail: slug }));
+  emitAppEvent("quickSearch", slug);
 }
 
 function removeOutdatedGames() {
