@@ -29,17 +29,37 @@
 
 <script setup>
 import { useStore } from "@nanostores/vue";
-import { computed, onMounted } from "vue";
+import { computed, onMounted, onUnmounted, watch } from "vue";
 
 import { emitAppEvent } from "@src/lib/appEvents";
 import { fromReleaseDate, toReleaseDate } from "@src/lib/utils";
-import { wishlist, removeWishlistItem } from "@src/lib/wishlistStore";
+import {
+  addWishlistItem,
+  wishlist,
+  wishlistContains,
+  removeWishlistItem,
+} from "@src/lib/wishlistStore";
+
+const props = defineProps({
+  catalog: {
+    type: Array,
+    required: true,
+  },
+});
 
 const $wishlist = useStore(wishlist);
 //const $isWishlistOpen = useStore(isWishlistOpen);
 
 const items = computed(() => {
   return Object.values($wishlist.value["items"]);
+});
+
+const catalogById = computed(() => {
+  const map = new Map();
+  props.catalog.forEach((item) => {
+    map.set(item.id, item);
+  });
+  return map;
 });
 
 function slideId(gameId) {
@@ -50,7 +70,7 @@ function searchGame(slug) {
   emitAppEvent("quickSearch", slug);
 }
 
-function removeOutdatedGames() {
+function clearOutdatedGames() {
   items.value.forEach((item) =>
     !item.releaseDate ||
     item.releaseDate < Math.floor(fromReleaseDate / 1000) ||
@@ -60,7 +80,67 @@ function removeOutdatedGames() {
   );
 }
 
+function getCatalogItem(button) {
+  const id = button.getAttribute("data-wishlist-id");
+  let item = null;
+  if (id) {
+    item = catalogById.value.get(id) ?? null;
+  }
+  return item;
+}
+
+function updateButton(button, isWishlisted) {
+  button.textContent = isWishlisted ? "-" : "+";
+  button.setAttribute("aria-pressed", String(isWishlisted));
+  button.setAttribute(
+    "aria-label",
+    isWishlisted ? "Rimuovi dalla wishlist" : "Aggiungi alla wishlist",
+  );
+
+  const tooltip = button.closest(".tooltip");
+  if (tooltip) {
+    tooltip.setAttribute("data-tip", isWishlisted ? "Rimuovi" : "Salva");
+  }
+}
+
+function syncButtons() {
+  document.querySelectorAll("[data-wishlist-id]").forEach((element) => {
+    if (element instanceof HTMLButtonElement) {
+      const item = getCatalogItem(element);
+      if (item) {
+        updateButton(element, wishlistContains(item));
+      }
+    }
+  });
+}
+
+function handleClick(event) {
+  const target =
+    event.target instanceof Element
+      ? event.target.closest("[data-wishlist-id]")
+      : null;
+
+  if (target instanceof HTMLButtonElement) {
+    const item = getCatalogItem(target);
+    if (item) {
+      if (wishlistContains(item)) {
+        removeWishlistItem(item);
+      } else {
+        addWishlistItem(item);
+      }
+    }
+  }
+}
+
 onMounted(() => {
-  removeOutdatedGames();
+  clearOutdatedGames();
+  syncButtons();
+  document.addEventListener("click", handleClick);
 });
+
+onUnmounted(() => {
+  document.removeEventListener("click", handleClick);
+});
+
+watch($wishlist, syncButtons);
 </script>

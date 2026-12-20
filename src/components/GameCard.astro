@@ -1,5 +1,4 @@
 ---
-import AddToWishlist from "@src/components/vue/AddToWishlist.vue";
 import { formatDate } from "@src/lib/utils";
 import type { NormalizedGame } from "@src/types";
 
@@ -165,13 +164,15 @@ const { game } = Astro.props as { game: NormalizedGame };
       </div>
     </div>
     <div class="card-actions justify-end">
-      <AddToWishlist
-        client:only="vue"
-        id={game.slug}
-        name={game.name}
-        imgSrc={game.cover?.thumb ?? ""}
-        releaseDate={game.firstReleaseDate ?? 0}
-      />
+      <div class="tooltip tooltip-top" data-tip="Salva">
+        <button
+          type="button"
+          class="btn btn-accent btn-xs aria-pressed:btn-neutral w-6 font-bold uppercase"
+          data-wishlist-id={game.slug}
+          aria-label="Aggiungi alla wishlist"
+          aria-pressed="false">+</button
+        >
+      </div>
     </div>
   </div>
 </div>
