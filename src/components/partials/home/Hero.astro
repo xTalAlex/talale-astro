@@ -89,6 +89,8 @@ const defaultBackground = backgrounds.day;
             src={mascotte}
             class="animate-jack-in-the-box -z-10 -mr-16 mb-2 h-24 w-min place-self-start drop-shadow-2xl motion-reduce:animate-none md:h-32"
             alt={`${Config.title} | ${Config.subtitle}`}
+            loading="eager"
+            fetchpriority="high"
           />
           <div class="-ml-4 font-bold">
             {

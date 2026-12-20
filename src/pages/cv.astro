@@ -20,7 +20,13 @@ const title = "Alessandro Talamona - CV";
       >
         <div class="card bg-base-200 text-sm print:text-xs">
           <figure class="px-10 pt-10">
-            <Image src={cvPhoto} alt="Alessandro Talamona" class="rounded-xl" />
+            <Image
+              src={cvPhoto}
+              alt="Alessandro Talamona"
+              class="rounded-xl"
+              loading="eager"
+              fetchpriority="high"
+            />
           </figure>
           <div class="card-body items-center text-center">
             <h2 class="card-title">Alessandro Talamona</h2>
@@ -227,7 +233,7 @@ const title = "Alessandro Talamona - CV";
               <Image
                 src={sign}
                 alt="Firma"
-                class="mt-2 rounded-box mr-0 ml-auto h-16 w-32 bg-white object-center"
+                class="rounded-box mt-2 mr-0 ml-auto h-16 w-32 bg-white object-center"
               />
             </div>
           </div>

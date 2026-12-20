@@ -44,6 +44,8 @@ const { title, description } = Astro.props;
           class="h-full w-auto object-contain"
           src={heroImage}
           alt={title}
+          loading="eager"
+          fetchpriority="high"
         />
       </div>
     </div>

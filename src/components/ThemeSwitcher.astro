@@ -6,12 +6,18 @@ import { Icon } from "astro-icon/components";
   <input
     id="theme-toggle"
     type="checkbox"
+    role="switch"
+    aria-label="Cambia tema"
     data-toggle-theme="halloween,halloween-light"
   />
 
-  <Icon class="swap-on h-6 w-6" name="pixelarticons:sun-alt" />
+  <Icon
+    class="swap-on h-6 w-6"
+    name="pixelarticons:sun-alt"
+    aria-hidden="true"
+  />
 
-  <Icon class="swap-off h-6 w-6" name="pixelarticons:moon" />
+  <Icon class="swap-off h-6 w-6" name="pixelarticons:moon" aria-hidden="true" />
 </label>
 
 <script is:inline>

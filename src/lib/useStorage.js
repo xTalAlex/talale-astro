@@ -1,4 +1,4 @@
-import { ref, watch } from "vue";
+import { getCurrentInstance, onMounted, ref, watch } from "vue";
 
 /**
  * @template T
@@ -7,17 +7,25 @@ import { ref, watch } from "vue";
  * @returns {import('vue').Ref<T | null>}
  */
 export function useStorage(key, defaultVal = null) {
-  let storedVal = read();
-  let val;
+  const val = ref(defaultVal);
 
-  if (storedVal !== undefined && storedVal !== null) {
-    val = ref(storedVal);
-  } else {
-    val = ref(defaultVal);
-    write(); // Assuming we want to immediately save the default value
+  function hydrate() {
+    const storedVal = read();
+
+    if (storedVal !== undefined && storedVal !== null) {
+      val.value = storedVal;
+    } else {
+      write();
+    }
+
+    watch(val, write, { deep: true });
   }
 
-  watch(val, write, { deep: true });
+  if (getCurrentInstance()) {
+    onMounted(hydrate);
+  } else {
+    hydrate();
+  }
 
   function read() {
     let result = null;

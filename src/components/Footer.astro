@@ -24,15 +24,18 @@ const { IUBENDA_POLICY_ID } = import.meta.env;
   <div class="w-full max-w-2xl px-10 pb-12">
     <Referrals />
   </div>
-  <div class="grid grid-flow-col gap-4">
+  <div class="flex flex-wrap items-center justify-center gap-2">
     {IUBENDA_POLICY_ID && <IubendaPolicy policyId={IUBENDA_POLICY_ID} />}
-    <a href="/rss.xml"
+    <a
+      href="/rss.xml"
+      class="inline-flex size-6 items-center justify-center"
+      aria-label="Feed RSS"
       ><Image
         height="24"
         width="24"
         src="/images/icons/rss.svg"
-        class="h-6"
-        alt="rss"
+        class="size-5"
+        alt=""
       /></a
     >
   </div>

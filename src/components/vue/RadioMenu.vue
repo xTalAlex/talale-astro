@@ -31,7 +31,8 @@
           class="menu dropdown-content rounded-box bg-base-200 -mt-12 -mr-1 w-52 text-sm font-semibold shadow-xl"
         >
           <li v-for="(station, index) in stations" :key="index">
-            <a
+            <button
+              type="button"
               :class="{ 'bg-base-300': lastRadioStation.name == station.name }"
               @click="changeStation(station)"
             >
@@ -41,10 +42,9 @@
                 alt=""
                 width="32"
                 height="32"
-                loading="lazy"
                 decoding="async"
               />{{ station.name }}
-            </a>
+            </button>
           </li>
         </ul>
       </div>
