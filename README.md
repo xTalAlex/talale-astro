@@ -242,10 +242,8 @@ One-off events exchanged between islands and third-party scripts are defined in
 | ---------------- | ------------------------------------- | ---------------------------------------- | ---------------------------------------------------------- |
 | `quickSearch`    | Quick-search a game from the wishlist | `string` (slug / search text)            | `WishList.vue` → `scripts/gamesSearchbar.ts`               |
 | `refreshRanking` | Refresh Minesweeper leaderboard       | `undefined`                              | `scripts/minesweeper/result.ts` → `MinesweeperRanking.vue` |
-| `videoRecorded`  | Zight video recording completed       | `{ shareUrl, thumbnailUrl?, embedUrl? }` | `Zight.astro` → `scripts/messageBox.ts`                    |
+| `videoRecorded`  | Zight video recording completed       | `{ shareUrl, thumbnailUrl?, embedUrl? }` | `ZightRecorderButton.vue` → `scripts/messageBox.ts`        |
 | `tawktoLoaded`   | Tawkto widget script loaded           | `undefined`                              | inline Tawkto script → `TawktoWidget.astro`                |
-
-`startVideoRecording` remains internal to `Zight.astro` and is not part of `AppEvents`.
 
 ### Shared State & Actions
 
