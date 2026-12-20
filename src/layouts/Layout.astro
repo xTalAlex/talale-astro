@@ -5,7 +5,6 @@ import "@src/assets/css/main.css";
 import "animate.css";
 import { SEO } from "astro-seo";
 
-import Alert from "@src/components/Alert.astro";
 import BackToTop from "@src/components/BackToTop.astro";
 import Footer from "@src/components/Footer.astro";
 import GoogleTagManager from "@src/components/GoogleTagManager.astro";
@@ -13,7 +12,7 @@ import JsonLd from "@src/components/JsonLd.astro";
 import LoginModal from "@src/components/LoginModal.astro";
 import Navbar from "@src/components/Navbar.astro";
 import TawktoWidget from "@src/components/TawktoWidget.astro";
-import BaseModal from "@src/components/vue/BaseModal.vue";
+import NotificationAlert from "@src/components/vue/NotificationAlert.vue";
 import RadioMenu from "@src/components/vue/RadioMenu.vue";
 import Zight from "@src/components/Zight.astro";
 import Config from "@src/config/general.json";
@@ -114,7 +113,7 @@ const openGraph = {
   <body class="font-sans">
     <Navbar />
     <main class="mb-32 pt-16">
-      <Alert />
+      <NotificationAlert client:only="vue" />
       <slot />
     </main>
     <Footer />
@@ -122,8 +121,6 @@ const openGraph = {
     <RadioMenu client:only="vue" />
 
     <BackToTop />
-
-    <BaseModal client:only="vue" />
 
     <LoginModal />
 

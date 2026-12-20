@@ -1,10 +1,5 @@
 /**
  * Typed catalog of events exchanged between islands and third-party scripts.
- *
- * State shared between components should live in nanostores (see
- * `uiStore.ts`, `authStore.js`, `wishlistStore.js`). This module is only for
- * one-off commands and for events emitted by inline third-party adapters,
- * whose event names must match the strings used in those scripts.
  */
 export interface AppEvents {
   quickSearch: string;

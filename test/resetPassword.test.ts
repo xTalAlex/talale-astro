@@ -1,9 +1,10 @@
+// @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
 
-import ResetPasswordPage from "@src/pages/reset-password.astro";
-import { initResetPassword } from "@src/scripts/resetPassword";
+import ResetPasswordForm from "@src/components/vue/ResetPasswordForm.vue";
 
-import { cleanupAfterEach, renderAstroComponentToBody } from "./helpers";
+import { cleanupAfterEach, mountVueComponent } from "./helpers";
 
 cleanupAfterEach();
 
@@ -13,79 +14,87 @@ vi.mock("@src/lib/authClient", () => ({
   authClient: { resetPassword: resetPasswordMock },
 }));
 
-const getAlert = () => document.getElementById("reset-alert") as HTMLElement;
-const getForm = () => document.getElementById("reset-form") as HTMLFormElement;
+const getAlert = () =>
+  document.getElementById("reset-alert") as HTMLElement | null;
+const getForm = () =>
+  document.getElementById("reset-form") as HTMLFormElement | null;
 const getSubmit = () =>
-  document.getElementById("reset-submit") as HTMLButtonElement;
+  document.getElementById("reset-submit") as HTMLButtonElement | null;
 
-const fillPasswords = (password: string, confirmation = password) => {
-  (document.getElementById("reset-new-password") as HTMLInputElement).value =
-    password;
-  (
-    document.getElementById("reset-confirm-password") as HTMLInputElement
-  ).value = confirmation;
+const fillPasswords = async (password: string, confirmation = password) => {
+  const first = document.getElementById(
+    "reset-new-password",
+  ) as HTMLInputElement;
+  const second = document.getElementById(
+    "reset-confirm-password",
+  ) as HTMLInputElement;
+  first.value = password;
+  first.dispatchEvent(new Event("input", { bubbles: true }));
+  second.value = confirmation;
+  second.dispatchEvent(new Event("input", { bubbles: true }));
+  await nextTick();
 };
 
 const submitForm = () => {
-  getForm().dispatchEvent(
+  getForm()?.dispatchEvent(
     new Event("submit", { bubbles: true, cancelable: true }),
   );
 };
 
 describe("password reset page", () => {
-  let resetPasswordInstance: { destroy(): void } | undefined;
+  let app: Awaited<ReturnType<typeof mountVueComponent>> | undefined;
 
-  beforeEach(async () => {
-    await renderAstroComponentToBody(ResetPasswordPage);
+  beforeEach(() => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
   afterEach(() => {
-    resetPasswordInstance?.destroy();
-    resetPasswordInstance = undefined;
+    app?.unmount();
+    app = undefined;
   });
 
-  it("shows an invalid-link alert when the token is missing", () => {
+  it("shows an invalid-link alert when the token is missing", async () => {
     window.history.replaceState({}, "", "/reset-password");
 
-    resetPasswordInstance = initResetPassword();
+    app = await mountVueComponent(ResetPasswordForm);
 
-    expect(getAlert().hidden).toBe(false);
-    expect(getAlert().classList.contains("alert-error")).toBe(true);
+    expect(getAlert()?.hidden).toBe(false);
+    expect(getAlert()?.classList.contains("alert-error")).toBe(true);
     expect(document.getElementById("reset-alert-message")?.textContent).toBe(
       "Il link di reset non è valido o è scaduto.",
     );
-    expect(getForm().hidden).toBe(true);
+    expect(getForm()).toBeNull();
     expect(console.warn).toHaveBeenCalled();
   });
 
-  it("shows an invalid-link alert when an error is present", () => {
+  it("shows an invalid-link alert when an error is present", async () => {
     window.history.replaceState(
       {},
       "",
       "/reset-password?token=abc&error=INVALID_TOKEN",
     );
 
-    resetPasswordInstance = initResetPassword();
+    app = await mountVueComponent(ResetPasswordForm);
 
-    expect(getAlert().hidden).toBe(false);
-    expect(getAlert().classList.contains("alert-error")).toBe(true);
-    expect(getForm().hidden).toBe(true);
+    expect(getAlert()?.hidden).toBe(false);
+    expect(getAlert()?.classList.contains("alert-error")).toBe(true);
+    expect(getForm()).toBeNull();
   });
 
-  it("shows the form for a valid token and rejects mismatched passwords", () => {
+  it("shows the form for a valid token and rejects mismatched passwords", async () => {
     window.history.replaceState({}, "", "/reset-password?token=valid-token");
 
-    resetPasswordInstance = initResetPassword();
-    expect(getForm().hidden).toBe(false);
+    app = await mountVueComponent(ResetPasswordForm);
+    expect(getForm()?.hidden).toBe(false);
 
-    fillPasswords("new-password", "different-password");
+    await fillPasswords("new-password", "different-password");
     submitForm();
+    await nextTick();
 
     expect(resetPasswordMock).not.toHaveBeenCalled();
-    expect(getAlert().hidden).toBe(false);
-    expect(getAlert().classList.contains("alert-error")).toBe(true);
+    expect(getAlert()?.hidden).toBe(false);
+    expect(getAlert()?.classList.contains("alert-error")).toBe(true);
     expect(document.getElementById("reset-alert-message")?.textContent).toBe(
       "Le password non corrispondono.",
     );
@@ -94,19 +103,19 @@ describe("password reset page", () => {
   it("submits the new password and shows a success message", async () => {
     window.history.replaceState({}, "", "/reset-password?token=valid-token");
     resetPasswordMock.mockResolvedValue({ error: null });
-    resetPasswordInstance = initResetPassword();
+    app = await mountVueComponent(ResetPasswordForm);
 
-    fillPasswords("new-password");
+    await fillPasswords("new-password");
     submitForm();
 
-    await vi.waitFor(() => expect(getForm().hidden).toBe(true));
+    await vi.waitFor(() => expect(getForm()).toBeNull());
     expect(resetPasswordMock).toHaveBeenCalledTimes(1);
     expect(resetPasswordMock).toHaveBeenCalledWith({
       newPassword: "new-password",
       token: "valid-token",
     });
-    expect(getAlert().hidden).toBe(false);
-    expect(getAlert().classList.contains("alert-success")).toBe(true);
+    expect(getAlert()?.hidden).toBe(false);
+    expect(getAlert()?.classList.contains("alert-success")).toBe(true);
     expect(document.getElementById("reset-alert-message")?.textContent).toBe(
       "Password reimpostata con successo! Ora puoi effettuare il login.",
     );
@@ -117,9 +126,9 @@ describe("password reset page", () => {
     resetPasswordMock.mockResolvedValue({
       error: { message: "Token expired" },
     });
-    resetPasswordInstance = initResetPassword();
+    app = await mountVueComponent(ResetPasswordForm);
 
-    fillPasswords("new-password");
+    await fillPasswords("new-password");
     submitForm();
 
     await vi.waitFor(() =>
@@ -127,9 +136,9 @@ describe("password reset page", () => {
         "Errore durante il reset della password.",
       ),
     );
-    expect(getForm().hidden).toBe(false);
-    expect(getAlert().classList.contains("alert-error")).toBe(true);
-    expect(getSubmit().disabled).toBe(false);
+    expect(getForm()).not.toBeNull();
+    expect(getAlert()?.classList.contains("alert-error")).toBe(true);
+    expect(getSubmit()?.disabled).toBe(false);
     expect(console.error).toHaveBeenCalled();
   });
 });

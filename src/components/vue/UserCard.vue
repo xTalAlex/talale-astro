@@ -59,7 +59,7 @@
             <UserInfo />
           </TabItem>
           <TabItem title="Modifica">
-            <UserUpdate
+            <UserUpdateForm
               :default-name="$userInfo.name"
               :default-email="$userInfo.email"
               @user-updated="handleUpdate"
@@ -70,7 +70,7 @@
     </div>
   </div>
   <div v-else class="grid place-items-center">
-    <div v-if="isLoading" class="flex w-full justify-center">
+    <div v-if="$isAuthLoading" class="flex w-full justify-center">
       <div class="skeleton h-120 w-full max-w-full"></div>
     </div>
     <div v-else>
@@ -81,29 +81,28 @@
 
 <script setup>
 import { useStore } from "@nanostores/vue";
-import { onMounted, ref } from "vue";
 
 import TabItem from "@src/components/vue/common/TabItem.vue";
 import TabsWrapper from "@src/components/vue/common/TabsWrapper.vue";
 import UserInfo from "@src/components/vue/UserInfo.vue";
-import UserUpdate from "@src/components/vue/UserUpdate.vue";
-import { isLogged, userInfo, loadUser } from "@src/lib/authStore";
+import UserUpdateForm from "@src/components/vue/UserUpdateForm.vue";
+import {
+  isAuthLoading,
+  isLogged,
+  userInfo,
+  refreshSession,
+} from "@src/lib/authStore";
+import { openLoginModal } from "@src/lib/loginModalStore";
 import { formatDate } from "@src/lib/utils";
 
-const isLoading = ref(true);
+const $isAuthLoading = useStore(isAuthLoading);
 const $isLogged = useStore(isLogged);
 const $userInfo = useStore(userInfo);
 
 const handleLogin = () => {
-  document.dispatchEvent(new CustomEvent("requestLogin"));
+  openLoginModal();
 };
 const handleUpdate = async () => {
-  await loadUser();
+  await refreshSession();
 };
-
-onMounted(async () => {
-  document.addEventListener("loggedIn", handleUpdate);
-  await loadUser();
-  isLoading.value = false;
-});
 </script>

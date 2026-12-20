@@ -39,16 +39,18 @@
 <script setup>
 import { useStore } from "@nanostores/vue";
 
+import { logout } from "@src/lib/authActions";
 import { isAuthLoading, isLogged, userInfo } from "@src/lib/authStore";
+import { openLoginModal } from "@src/lib/loginModalStore";
 
 const $isAuthLoading = useStore(isAuthLoading);
 const $isLogged = useStore(isLogged);
 const $userInfo = useStore(userInfo);
 
 const handleLogin = () => {
-  document.dispatchEvent(new CustomEvent("requestLogin"));
+  openLoginModal();
 };
 const handleLogout = () => {
-  document.dispatchEvent(new CustomEvent("requestLogout"));
+  void logout();
 };
 </script>

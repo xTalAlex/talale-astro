@@ -1,106 +1,134 @@
+import {
+  loginWithEmail,
+  loginWithGoogle,
+  requestPasswordReset,
+} from "@src/lib/authActions";
+import { closeLoginModal, loginModalOpen } from "@src/lib/loginModalStore";
+import { notify } from "@src/lib/notificationStore";
+
 export function initLoginModal() {
-  const modal = document.getElementById("login_modal") as HTMLDialogElement;
-  const alertBox = document.getElementById("login-modal-alert") as HTMLElement;
+  const modal = document.getElementById(
+    "login_modal",
+  ) as HTMLDialogElement | null;
+  const alertBox = document.getElementById(
+    "login-modal-alert",
+  ) as HTMLElement | null;
   const alertMessage = document.getElementById(
     "login-modal-alert-message",
-  ) as HTMLElement;
-  const controller = new AbortController();
-  const { signal } = controller;
-  const loginForm = document.getElementById("login-form") as HTMLFormElement;
-  const loginButton = document.getElementById("login-submit") as HTMLElement;
-  const emailInput = document.getElementById("login-email") as HTMLInputElement;
+  ) as HTMLElement | null;
+  const loginForm = document.getElementById(
+    "login-form",
+  ) as HTMLFormElement | null;
+  const loginButton = document.getElementById(
+    "login-submit",
+  ) as HTMLElement | null;
+  const emailInput = document.getElementById(
+    "login-email",
+  ) as HTMLInputElement | null;
   const passwordInput = document.getElementById(
     "login-password",
-  ) as HTMLInputElement;
+  ) as HTMLInputElement | null;
+  const controller = new AbortController();
+  const { signal } = controller;
 
   function showAlert(message: string) {
-    alertMessage.textContent = message;
-    alertBox.hidden = false;
-    alertBox.classList.add("animate__animated", "animate__fadeIn");
-    alertBox.addEventListener(
-      "animationend",
-      () => {
-        alertBox.classList.remove("animate__animated", "animate__fadeIn");
-      },
-      { once: true, signal },
+    if (alertBox && alertMessage) {
+      alertMessage.textContent = message;
+      alertBox.hidden = false;
+    }
+  }
+
+  async function handleEmailLogin() {
+    const { error } = await loginWithEmail(
+      emailInput?.value ?? "",
+      passwordInput?.value ?? "",
     );
+
+    if (!signal.aborted) {
+      if (error) {
+        showAlert(error);
+      } else {
+        closeLoginModal();
+      }
+    }
+  }
+
+  async function handleGoogleLogin() {
+    const { error } = await loginWithGoogle();
+
+    if (!signal.aborted) {
+      if (error) {
+        showAlert(error);
+      } else {
+        closeLoginModal();
+      }
+    }
+  }
+
+  async function handlePasswordReset() {
+    const { error } = await requestPasswordReset(emailInput?.value ?? "");
+
+    if (!signal.aborted) {
+      if (error) {
+        showAlert(error);
+      } else {
+        closeLoginModal();
+        notify(
+          "Email di recupero password inviata. Controlla la tua casella.",
+          null,
+          "success",
+        );
+      }
+    }
   }
 
   loginForm?.addEventListener(
     "submit",
-    (e) => {
-      e.preventDefault();
+    (event) => {
+      event.preventDefault();
       loginButton?.click();
     },
     { signal },
   );
 
-  modal?.addEventListener(
-    "toggle",
-    (e) => {
-      if ((e as Event & { newState?: string }).newState === "open") {
-        emailInput?.focus();
+  controller.signal.addEventListener(
+    "abort",
+    loginModalOpen.subscribe((open) => {
+      if (modal) {
+        if (open && !modal.open) {
+          modal.showModal();
+          emailInput?.focus();
+        } else if (!open && modal.open) {
+          modal.close();
+        }
       }
-    },
-    { signal },
-  );
-
-  document.addEventListener(
-    "loginError",
-    (e: Event) => {
-      showAlert((e as CustomEvent).detail.message);
-    },
-    { signal },
-  );
-
-  document.addEventListener(
-    "passwordResetError",
-    (e: Event) => {
-      showAlert((e as CustomEvent).detail.message);
-    },
-    { signal },
+    }),
   );
 
   modal?.addEventListener(
     "close",
     () => {
-      alertBox.hidden = true;
+      if (alertBox) alertBox.hidden = true;
+      closeLoginModal();
     },
     { signal },
   );
 
   modal?.addEventListener(
     "click",
-    (e) => {
-      const target = (e.target as HTMLElement).closest(
+    (event) => {
+      const target = (event.target as HTMLElement).closest(
         "[data-action]",
       ) as HTMLElement | null;
+      const action = target?.dataset.action;
 
-      if (target) {
-        const email = (
-          document.getElementById("login-email") as HTMLInputElement
-        )?.value;
-
-        if (target.dataset.action === "login-email") {
-          e.preventDefault();
-          document.dispatchEvent(
-            new CustomEvent("attemptLogin", {
-              detail: {
-                method: "email",
-                email: emailInput?.value,
-                password: passwordInput?.value,
-              },
-            }),
-          );
-        } else if (target.dataset.action === "login-google") {
-          document.dispatchEvent(
-            new CustomEvent("attemptLogin", { detail: { method: "google" } }),
-          );
-        } else if (target.dataset.action === "password-reset") {
-          document.dispatchEvent(
-            new CustomEvent("requestPasswordReset", { detail: { email } }),
-          );
-        }
+      if (action === "login-email") {
+        event.preventDefault();
+        void handleEmailLogin();
+      } else if (action === "login-google") {
+        void handleGoogleLogin();
+      } else if (action === "password-reset") {
+        void handlePasswordReset();
       }
     },
     { signal },

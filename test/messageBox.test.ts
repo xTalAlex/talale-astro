@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import MessageBox from "@src/components/MessageBox.astro";
 import Config from "@src/config/general.json";
+import { emitAppEvent } from "@src/lib/appEvents";
+import { clearNotification, notification } from "@src/lib/notificationStore";
 import { initMessageBox } from "@src/scripts/messageBox";
 
 import { cleanupAfterEach, renderAstroComponentToBody } from "./helpers";
@@ -36,17 +38,15 @@ const submitForm = () => {
 
 describe("message box", () => {
   let messageBoxInstance: { destroy(): void };
-  let notify: ReturnType<typeof vi.fn>;
   let dataLayerPush: ReturnType<typeof vi.fn>;
   let fetchMock: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     await renderAstroComponentToBody(MessageBox);
 
-    notify = vi.fn();
+    clearNotification();
     dataLayerPush = vi.fn();
     fetchMock = vi.fn();
-    vi.stubGlobal("notify", notify);
     vi.stubGlobal("dataLayerPush", dataLayerPush);
     vi.stubGlobal("fetch", fetchMock);
 
@@ -55,6 +55,7 @@ describe("message box", () => {
 
   afterEach(() => {
     messageBoxInstance.destroy();
+    clearNotification();
   });
 
   it("enables submit only when message, email and privacy are valid", () => {
@@ -93,11 +94,11 @@ describe("message box", () => {
     expect(getSubmit().getAttribute("aria-busy")).toBe("true");
 
     await vi.waitFor(() =>
-      expect(notify).toHaveBeenCalledWith(
-        Config.messagebox.success,
-        null,
-        "success",
-      ),
+      expect(notification.get()).toEqual({
+        message: Config.messagebox.success,
+        title: null,
+        style: "success",
+      }),
     );
     expect(getMessage().value).toBe("");
     expect(getEmail().value).toBe("");
@@ -114,11 +115,11 @@ describe("message box", () => {
     submitForm();
 
     await vi.waitFor(() =>
-      expect(notify).toHaveBeenCalledWith(
-        Config.messagebox.error,
-        null,
-        "error",
-      ),
+      expect(notification.get()).toEqual({
+        message: Config.messagebox.error,
+        title: null,
+        style: "error",
+      }),
     );
     expect(getMessage().disabled).toBe(false);
     expect(getEmail().disabled).toBe(false);
@@ -134,11 +135,11 @@ describe("message box", () => {
     submitForm();
 
     await vi.waitFor(() =>
-      expect(notify).toHaveBeenCalledWith(
-        Config.messagebox.error,
-        null,
-        "error",
-      ),
+      expect(notification.get()).toEqual({
+        message: Config.messagebox.error,
+        title: null,
+        style: "error",
+      }),
     );
     expect(console.error).toHaveBeenCalled();
     expect(getMessage().disabled).toBe(false);
@@ -148,20 +149,12 @@ describe("message box", () => {
 
   it("appends the recorded video link to the message", () => {
     getMessage().value = "";
-    document.dispatchEvent(
-      new CustomEvent("videoRecorded", {
-        detail: { shareUrl: "https://share.zight.com/abc" },
-      }),
-    );
+    emitAppEvent("videoRecorded", { shareUrl: "https://share.zight.com/abc" });
     expect(getMessage().value).toBe(
       "Ho registrato un video messaggio: https://share.zight.com/abc",
     );
 
-    document.dispatchEvent(
-      new CustomEvent("videoRecorded", {
-        detail: { shareUrl: "https://share.zight.com/def" },
-      }),
-    );
+    emitAppEvent("videoRecorded", { shareUrl: "https://share.zight.com/def" });
     expect(getMessage().value).toBe(
       "Ho registrato un video messaggio: https://share.zight.com/abc\n" +
         "Ho registrato un video messaggio: https://share.zight.com/def",

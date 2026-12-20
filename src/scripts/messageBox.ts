@@ -1,4 +1,6 @@
 import Config from "@src/config/general.json";
+import { onAppEvent } from "@src/lib/appEvents";
+import { notify } from "@src/lib/notificationStore";
 
 export function initMessageBox() {
   const form = document.getElementById("messagebox") as HTMLFormElement;
@@ -31,7 +33,7 @@ export function initMessageBox() {
   };
 
   const handleError = () => {
-    window.notify?.(Config.messagebox.error, null, "error");
+    notify(Config.messagebox.error, null, "error");
     messageInput.disabled = false;
     emailInput.disabled = false;
     submitButton.disabled = false;
@@ -39,7 +41,7 @@ export function initMessageBox() {
   };
 
   const handleSuccess = () => {
-    window.notify?.(Config.messagebox.success, null, "success");
+    notify(Config.messagebox.success, null, "success");
     messageInput.value = "";
     emailInput.value = "";
     submitButton.removeAttribute("aria-busy");
@@ -82,10 +84,9 @@ export function initMessageBox() {
   );
   form.addEventListener("submit", handleSubmit, { signal });
 
-  document.addEventListener(
+  onAppEvent(
     "videoRecorded",
-    (event) => {
-      const { shareUrl } = (event as CustomEvent<{ shareUrl: string }>).detail;
+    ({ shareUrl }) => {
       if (messageInput.value.length > 0) {
         messageInput.value += "\n";
       }

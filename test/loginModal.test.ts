@@ -1,17 +1,29 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import LoginModal from "@src/components/LoginModal.astro";
+import { loginModalOpen, openLoginModal } from "@src/lib/loginModalStore";
+import { clearNotification, notification } from "@src/lib/notificationStore";
 import { initLoginModal } from "@src/scripts/loginModal";
 
 import { cleanupAfterEach, renderAstroComponentToBody } from "./helpers";
 
 cleanupAfterEach();
 
-const getModal = () => document.getElementById("login_modal") as HTMLElement;
+const authMocks = vi.hoisted(() => ({
+  loginWithEmail: vi.fn(),
+  loginWithGoogle: vi.fn(),
+  requestPasswordReset: vi.fn(),
+}));
+
+vi.mock("@src/lib/authActions", () => authMocks);
+
+const getModal = () =>
+  document.getElementById("login_modal") as HTMLDialogElement;
 const getAlert = () =>
   document.getElementById("login-modal-alert") as HTMLElement;
 const getAlertMessage = () =>
   document.getElementById("login-modal-alert-message") as HTMLElement;
+const getForm = () => document.getElementById("login-form") as HTMLFormElement;
 
 const click = (element: Element) => {
   element.dispatchEvent(
@@ -19,97 +31,107 @@ const click = (element: Element) => {
   );
 };
 
-const cleanupFns: Array<() => void> = [];
+const setInput = (id: string, value: string) => {
+  const input = document.getElementById(id) as HTMLInputElement;
+  input.value = value;
+};
 
-const listen = (type: string) => {
-  const listener = vi.fn();
-  document.addEventListener(type, listener, { once: true });
-  cleanupFns.push(() => document.removeEventListener(type, listener));
-  return listener;
+const setCredentials = (email = "ada@example.com", password = "secret") => {
+  setInput("login-email", email);
+  setInput("login-password", password);
+};
+
+const submitLoginForm = () => {
+  getForm().dispatchEvent(
+    new Event("submit", { bubbles: true, cancelable: true }),
+  );
 };
 
 describe("login modal", () => {
   let loginModalInstance: { destroy(): void };
 
   beforeEach(async () => {
+    authMocks.loginWithEmail.mockReset().mockResolvedValue({ error: null });
+    authMocks.loginWithGoogle.mockReset().mockResolvedValue({ error: null });
+    authMocks.requestPasswordReset
+      .mockReset()
+      .mockResolvedValue({ error: null });
+    loginModalOpen.set(false);
+    clearNotification();
+
     await renderAstroComponentToBody(LoginModal);
     loginModalInstance = initLoginModal();
   });
 
   afterEach(() => {
-    cleanupFns.splice(0).forEach((cleanup) => cleanup());
     loginModalInstance.destroy();
+    loginModalOpen.set(false);
+    clearNotification();
   });
 
-  it("shows messages from login and password-reset error events", () => {
-    document.dispatchEvent(
-      new CustomEvent("loginError", {
-        detail: { message: "Invalid credentials" },
-      }),
-    );
+  it("shows errors returned by login and password-reset actions", async () => {
+    authMocks.loginWithEmail.mockResolvedValue({
+      error: "Invalid credentials",
+    });
+    setCredentials();
 
+    click(document.querySelector('[data-action="login-email"]') as HTMLElement);
+
+    await vi.waitFor(() =>
+      expect(getAlertMessage().textContent).toBe("Invalid credentials"),
+    );
     expect(getAlert().hidden).toBe(false);
-    expect(getAlertMessage().textContent).toBe("Invalid credentials");
     expect(getAlert().classList.contains("animate__fadeIn")).toBe(true);
 
-    getAlert().dispatchEvent(new Event("animationend"));
-    expect(getAlert().classList.contains("animate__fadeIn")).toBe(false);
+    authMocks.requestPasswordReset.mockResolvedValue({
+      error: "Email not found",
+    });
 
-    document.dispatchEvent(
-      new CustomEvent("passwordResetError", {
-        detail: { message: "Email not found" },
-      }),
+    click(
+      document.querySelector('[data-action="password-reset"]') as HTMLElement,
     );
-    expect(getAlertMessage().textContent).toBe("Email not found");
+
+    await vi.waitFor(() =>
+      expect(getAlertMessage().textContent).toBe("Email not found"),
+    );
   });
 
-  it("hides the alert when the modal closes", () => {
-    document.dispatchEvent(
-      new CustomEvent("loginError", { detail: { message: "Error" } }),
-    );
-    expect(getAlert().hidden).toBe(false);
+  it("hides the alert when the modal closes", async () => {
+    authMocks.loginWithEmail.mockResolvedValue({ error: "Error" });
+    setCredentials();
+
+    click(document.querySelector('[data-action="login-email"]') as HTMLElement);
+    await vi.waitFor(() => expect(getAlert().hidden).toBe(false));
 
     getModal().dispatchEvent(new Event("close"));
 
     expect(getAlert().hidden).toBe(true);
   });
 
-  it("emits attemptLogin with email and password", () => {
-    const attemptLogin = listen("attemptLogin");
-    (document.getElementById("login-email") as HTMLInputElement).value =
-      "ada@example.com";
-    (document.getElementById("login-password") as HTMLInputElement).value =
-      "secret";
+  it("logs in with email and password", async () => {
+    setCredentials();
 
     click(document.querySelector('[data-action="login-email"]') as HTMLElement);
 
-    expect(attemptLogin).toHaveBeenCalledTimes(1);
-    expect((attemptLogin.mock.calls[0][0] as CustomEvent).detail).toEqual({
-      method: "email",
-      email: "ada@example.com",
-      password: "secret",
-    });
+    await vi.waitFor(() =>
+      expect(authMocks.loginWithEmail).toHaveBeenCalledWith(
+        "ada@example.com",
+        "secret",
+      ),
+    );
   });
 
-  it("submits login on the form submit event", () => {
-    const attemptLogin = listen("attemptLogin");
-    (document.getElementById("login-email") as HTMLInputElement).value =
-      "ada@example.com";
-    (document.getElementById("login-password") as HTMLInputElement).value =
-      "secret";
+  it("submits login on the form submit event", async () => {
+    setCredentials();
 
-    document.getElementById("login-form")!.dispatchEvent(
-      new Event("submit", {
-        bubbles: true,
-        cancelable: true,
-      }),
-    );
+    submitLoginForm();
 
-    expect(attemptLogin).toHaveBeenCalledTimes(1);
-    expect((attemptLogin.mock.calls[0][0] as CustomEvent).detail).toEqual({
-      method: "email",
-      email: "ada@example.com",
-      password: "secret",
+    await vi.waitFor(() => {
+      expect(authMocks.loginWithEmail).toHaveBeenCalledTimes(1);
+      expect(authMocks.loginWithEmail).toHaveBeenCalledWith(
+        "ada@example.com",
+        "secret",
+      );
     });
   });
 
@@ -121,41 +143,53 @@ describe("login modal", () => {
     expect(submit.type).toBe("submit");
   });
 
-  it("emits attemptLogin for Google from a nested element", () => {
-    const attemptLogin = listen("attemptLogin");
-
+  it("logs in with Google from a nested element", async () => {
     click(
       document.querySelector(
         '[data-action="login-google"] span',
       ) as HTMLElement,
     );
 
-    expect(attemptLogin).toHaveBeenCalledTimes(1);
-    expect((attemptLogin.mock.calls[0][0] as CustomEvent).detail).toEqual({
-      method: "google",
-    });
+    await vi.waitFor(() =>
+      expect(authMocks.loginWithGoogle).toHaveBeenCalledTimes(1),
+    );
   });
 
-  it("emits requestPasswordReset with the current email", () => {
-    const requestPasswordReset = listen("requestPasswordReset");
-    (document.getElementById("login-email") as HTMLInputElement).value =
-      "ada@example.com";
+  it("requests a password reset with the current email", async () => {
+    setCredentials("ada@example.com", "");
 
     click(
       document.querySelector('[data-action="password-reset"]') as HTMLElement,
     );
 
-    expect(requestPasswordReset).toHaveBeenCalledTimes(1);
-    expect(
-      (requestPasswordReset.mock.calls[0][0] as CustomEvent).detail,
-    ).toEqual({ email: "ada@example.com" });
+    await vi.waitFor(() =>
+      expect(authMocks.requestPasswordReset).toHaveBeenCalledWith(
+        "ada@example.com",
+      ),
+    );
+    expect(notification.get()).toEqual({
+      message: "Email di recupero password inviata. Controlla la tua casella.",
+      title: null,
+      style: "success",
+    });
   });
 
   it("ignores clicks outside an action", () => {
-    const attemptLogin = listen("attemptLogin");
-
     click(getModal());
 
-    expect(attemptLogin).not.toHaveBeenCalled();
+    expect(authMocks.loginWithEmail).not.toHaveBeenCalled();
+    expect(authMocks.loginWithGoogle).not.toHaveBeenCalled();
+    expect(authMocks.requestPasswordReset).not.toHaveBeenCalled();
+  });
+
+  it("opens and closes the dialog through the shared store", () => {
+    openLoginModal();
+
+    expect(getModal().open).toBe(true);
+    expect(document.activeElement).toBe(document.getElementById("login-email"));
+
+    loginModalOpen.set(false);
+
+    expect(getModal().open).toBe(false);
   });
 });

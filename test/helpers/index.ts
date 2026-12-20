@@ -1,7 +1,9 @@
 import type { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { afterEach, vi } from "vitest";
+import { createApp, nextTick } from "vue";
 
 type AstroComponent = Parameters<AstroContainer["renderToString"]>[0];
+type VueComponent = Parameters<typeof createApp>[0];
 
 let container: Promise<AstroContainer> | undefined;
 
@@ -41,6 +43,19 @@ export async function renderAstroComponentToBody(
   document.body.replaceChildren(
     document.createRange().createContextualFragment(html),
   );
+}
+
+/**
+ * Mounts a Vue component into a new container appended to `document.body`
+ * and waits for the first render to complete.
+ */
+export async function mountVueComponent(component: VueComponent) {
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const app = createApp(component);
+  app.mount(container);
+  await nextTick();
+  return app;
 }
 
 /**

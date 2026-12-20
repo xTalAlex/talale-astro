@@ -119,6 +119,7 @@
 <script setup>
 import { ref, computed } from "vue";
 
+import { logout } from "@src/lib/authActions";
 import {
   updateUser,
   deleteUser,
@@ -245,7 +246,7 @@ function submit() {
           .then(({ error }) => {
             if (!error) {
               successMessage.value = successMessages[choice.value];
-              document.dispatchEvent(new CustomEvent("requestLogout"));
+              void logout();
             } else {
               console.error("Failed to delete user", error);
               errorBag.value[choice.value] = "Errore durante l'eliminazione";
