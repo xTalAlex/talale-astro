@@ -1,6 +1,7 @@
 <div
-  class="diff mx-auto hidden aspect-[16/9] h-min w-full lg:max-w-md"
+  class="diff mx-auto aspect-[16/9] h-min w-full lg:max-w-md"
   id="performance-diff"
+  hidden
 >
   <div class="diff-item-1">
     <div
@@ -99,6 +100,5 @@
 
 <script is:inline>
   var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-  if (!isIOS)
-    document.getElementById("performance-diff").classList.remove("hidden");
+  if (!isIOS) document.getElementById("performance-diff").hidden = false;
 </script>

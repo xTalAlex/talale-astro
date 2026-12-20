@@ -244,7 +244,7 @@ const title = "Alessandro Talamona - CV";
   const handlePrint = () => {
     const cvContent = document.getElementById("cv-content").innerHTML;
     document.body.innerHTML = cvContent;
-    document.getElementById("print").classList.add("hidden");
+    document.getElementById("print").hidden = true;
     window.print();
     location.reload();
   };
