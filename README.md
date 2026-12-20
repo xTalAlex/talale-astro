@@ -165,6 +165,15 @@ npm run test -- --run   # Run tests once
 | JS Events                        | `camelCase`              | `quickSearch`    |
 | Vue components                   | `PascalCase`, multi-word | `UserUpdateForm` |
 
+### Astro vs Vue
+
+- **Astro is the default** for content, layout, sections and simple interactions.
+- **Vue islands are leaves** for stateful widgets (reactive UI, async data, forms, modals); Astro composes the page and decides hydration (`client:visible` / `client:idle` by default, `client:load` only when needed immediately).
+- **Business/sponsored pages** (`/services`, `/restyling`, `/cv`, `/iubenda-partner`) must stay lightweight for Core Web Vitals, Lighthouse and Google Ads scores: avoid heavy client-side JS (Vue islands or large Astro scripts); only tiny, lazy leaf islands when strictly necessary.
+- **Vue runtime cost is accepted**: the shared runtime (~30 KB gzip, loaded once per page and lazily by islands) is not a reason to convert Vue UI components or Layout chrome to Astro/vanilla/Alpine for bundle or CWV reasons; optimize real client-side weight (third-party, oversized chunks, hydration) instead.
+- **Refactors are welcome when concrete**: existing components may be proposed for refactoring when it improves simplicity, state correctness or real performance; state the benefit once and don't repeat a declined proposal.
+- See [`AGENTS.md`](./AGENTS.md#framework-choice-astro-vs-vue) for the full decision guide.
+
 ## 📝 Content Management
 
 Long-form content (projects, blog posts, site settings, ads, LLM context) is managed through [Keystatic](https://keystatic.com), mounted as an Astro integration and accessible at [`/keystatic`](http://localhost:4321/keystatic) during local development.
