@@ -6,10 +6,6 @@
 
 @import "./animations.css";
 
-@import "swiper/css";
-@import "swiper/css/navigation";
-@import "swiper/css/pagination";
-
 @theme {
   --font-sans: "Chakra Petch", sans-serif;
   --font-mono: "VT323", monospace;

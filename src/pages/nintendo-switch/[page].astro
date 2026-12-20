@@ -1,5 +1,8 @@
 ---
 import type { GetStaticPathsOptions, Page } from "astro";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
 
 import GameCard from "@src/components/GameCard.astro";
 import GamesSearchbar from "@src/components/GamesSearchbar.astro";
@@ -83,6 +86,7 @@ const wishlistCatalog = page.data.map((game) => ({
 <script>
   import Swiper from "swiper";
   import { Navigation, Pagination } from "swiper/modules";
+
   new Swiper(".swiper", {
     modules: [Navigation, Pagination],
     loop: true,
