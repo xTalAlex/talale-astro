@@ -6,8 +6,8 @@
       role="alert"
       class="alert alert-soft mx-auto w-fit"
       :class="{
-        'alert-error text-error-content': alert.status === 'error',
-        'alert-success text-success-content': alert.status === 'success',
+        'alert-error': alert.status === 'error',
+        'alert-success': alert.status === 'success',
       }"
     >
       <span id="reset-alert-message">{{ alert.message }}</span>
