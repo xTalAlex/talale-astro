@@ -125,12 +125,12 @@ const openGraph = {
   <body class="font-sans">
     <Navbar />
     <main class="mb-32 pt-16">
-      <NotificationAlert client:only="vue" />
+      <NotificationAlert client:idle />
       <slot />
     </main>
     <Footer />
 
-    <RadioMenu client:only="vue" />
+    <RadioMenu client:idle />
 
     <BackToTop />
 
