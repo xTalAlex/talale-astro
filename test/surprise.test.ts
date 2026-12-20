@@ -14,7 +14,7 @@ const fireworksMocks = vi.hoisted(() => ({
   updateScene: vi.fn(),
 }));
 
-vi.mock("@src/lib/fireworks", () => fireworksMocks);
+vi.mock("@src/lib/surprise/fireworks", () => fireworksMocks);
 
 describe("surprise page", () => {
   const scene = { id: "scene" };

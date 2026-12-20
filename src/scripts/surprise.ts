@@ -3,7 +3,7 @@ import {
   createScene,
   resizeScene,
   updateScene,
-} from "@src/lib/fireworks";
+} from "@src/lib/surprise/fireworks";
 
 export function initSurprise() {
   const controller = new AbortController();

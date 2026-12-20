@@ -10,7 +10,7 @@ import {
   updateScene,
   type Firework,
   type Scene,
-} from "@src/lib/fireworks";
+} from "@src/lib/surprise/fireworks";
 
 const createMockContext = () =>
   ({
