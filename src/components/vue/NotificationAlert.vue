@@ -2,7 +2,7 @@
   <div
     v-if="visible"
     id="t-alert"
-    class="alert animate__animated animate__fadeIn fixed inset-x-0 top-16 z-40 place-content-evenly rounded-none shadow-lg backdrop-blur-2xl"
+    class="alert animate-fade-in fixed inset-x-0 top-16 z-40 place-content-evenly rounded-none shadow-lg backdrop-blur-2xl motion-reduce:animate-none"
     :class="{
       'alert-info text-info-content': currentStyle === 'info',
       'alert-success text-success-content': currentStyle === 'success',

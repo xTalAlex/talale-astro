@@ -1,8 +1,8 @@
 ---
-import "@fontsource/chakra-petch";
-import "@fontsource/vt323";
+import "@fontsource/chakra-petch/latin-400.css";
+import "@fontsource/vt323/latin-400.css";
+import chakraPetchLatin from "@fontsource/chakra-petch/files/chakra-petch-latin-400-normal.woff2?url";
 import "@src/assets/css/main.css";
-import "animate.css";
 import { SEO } from "astro-seo";
 
 import BackToTop from "@src/components/BackToTop.astro";
@@ -90,6 +90,14 @@ const openGraph = {
     />
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+
+    <link
+      rel="preload"
+      href={chakraPetchLatin}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
 
     <link
       rel="alternate"

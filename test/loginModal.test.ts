@@ -81,7 +81,7 @@ describe("login modal", () => {
       expect(getAlertMessage().textContent).toBe("Invalid credentials"),
     );
     expect(getAlert().hidden).toBe(false);
-    expect(getAlert().classList.contains("animate__fadeIn")).toBe(true);
+    expect(getAlert().classList.contains("animate-fade-in")).toBe(true);
 
     authMocks.requestPasswordReset.mockResolvedValue({
       error: "Email not found",
