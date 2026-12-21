@@ -33,7 +33,7 @@ describe("game card", () => {
     expect(button).not.toBeNull();
     expect(button?.getAttribute("aria-label")).toBe("Aggiungi alla wishlist");
     expect(button?.getAttribute("aria-pressed")).toBe("false");
-    expect(button?.textContent).toBe("+");
+    expect(button?.textContent?.trim()).toBe("+");
     expect(button?.closest(".tooltip")?.getAttribute("data-tip")).toBe("Salva");
   });
 });

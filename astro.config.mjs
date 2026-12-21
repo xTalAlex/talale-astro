@@ -1,5 +1,6 @@
 import { defineConfig } from "astro/config";
 import Config from "./src/config/general.json";
+import { sitemapFilter } from "./src/config/sitemap.js";
 import vue from "@astrojs/vue";
 import sitemap from "@astrojs/sitemap";
 import icon from "astro-icon";
@@ -22,16 +23,7 @@ export default defineConfig({
     vue(),
     icon(),
     sitemap({
-      filter: (page) =>
-        !/^https:\/\/talale\.it\/admin/.test(page) &&
-        !/^https:\/\/talale\.it\/keystatic/.test(page) &&
-        !/^https:\/\/talale\.it\/privacy-policy/.test(page) &&
-        !/^https:\/\/talale\.it\/cookie-policy/.test(page) &&
-        !/^https:\/\/talale\.it\/profile/.test(page) &&
-        !/^https:\/\/talale\.it\/reset-password/.test(page) &&
-        !/https:\/\/talale\.it\/nintendo-switch\/([2-9](\d*)|1(\d+))\//.test(
-          page,
-        ),
+      filter: sitemapFilter,
     }),
     react(),
     markdoc(),

@@ -1,4 +1,4 @@
-import { i18n } from "@better-auth/i18n";
+import { i18n, locales } from "@better-auth/i18n";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
@@ -68,24 +68,7 @@ export const auth = betterAuth({
     admin(),
     i18n({
       defaultLocale: "it",
-      translations: {
-        it: {
-          USER_NOT_FOUND: "Utente non trovato",
-          INVALID_EMAIL_OR_PASSWORD: "Email o password non validi",
-          INVALID_EMAIL: "Email non valida",
-          INVALID_PASSWORD: "Password non valida",
-          CREDENTIAL_ACCOUNT_NOT_FOUND: "Account non trovato",
-          EMAIL_NOT_VERIFIED: "Email non verificata",
-          SESSION_EXPIRED: "Sessione scaduta",
-          INTERNAL_SERVER_ERROR: "Errore interno del server",
-          UNABLE_TO_CREATE_USER: "Impossibile creare l'utente",
-          UNABLE_TO_CREATE_SESSION: "Impossibile creare la sessione",
-          ACCOUNT_ALREADY_LINKED_TO_DIFFERENT_USER:
-            "Account già collegato a un altro utente",
-          UNABLE_TO_LINK_ACCOUNT: "Impossibile collegare l'account",
-          ACCOUNT_NOT_LINKED: "Account non collegato",
-        },
-      },
+      translations: { it: locales.it },
     }),
   ],
 });

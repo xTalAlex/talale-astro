@@ -11,6 +11,10 @@ Do not use **early returns**, not even as guard clauses.
 - Avoid `return` inside loops or conditional branches: assign the result to a variable and return it at the end.
 - This applies to functions, methods, callbacks, and components.
 
+### No classes in scripts
+
+Never declare `class` in scripts, including tests and build scripts. Model behavior with plain functions, objects, closures or factory functions instead.
+
 ## Framework choice (Astro vs Vue)
 
 Astro is the default; use Vue only for interactive islands. Existing components may be proposed for refactoring (including Astro↔Vue) when there is a concrete improvement in code simplicity, state correctness, maintainability or real client-side weight. State each proposal once with its concrete benefit.
@@ -26,6 +30,14 @@ Astro is the default; use Vue only for interactive islands. Existing components 
 Business/sponsored pages (`/services`, `/restyling`, `/cv`, `/iubenda-partner`) are optimized for Core Web Vitals, Lighthouse and Google Ads quality score. Judge client-side weight, not framework: keep content static/server-rendered, prefer HTML/CSS over JS, add no heavy client-side code (Vue islands or large Astro scripts), defer third-party scripts. If an island is strictly required, keep it tiny, leaf, lazily hydrated and outside critical/LCP content. Shared Layout chrome (navbar, notifications, radio, analytics/widgets) counts toward every page's budget.
 
 **Accepted trade-off**: the shared Vue runtime (~30 KB gzip, loaded once per page and lazily via `client:idle`/`client:visible`) is intentional. Never cite Vue runtime/bundle size or CWV/Lighthouse to propose converting existing Vue UI components or Layout chrome to Astro/vanilla/Alpine; that is a settled trade-off, not a finding. Optimize real client-side weight beyond it (third-party scripts, oversized chunks/HLS, unnecessary hydration); propose Astro↔Vue only for concrete code/state benefits.
+
+### New pages and sitemap
+
+When adding a new page or route under `src/pages`, decide whether it must be included in or excluded from the sitemap.
+
+- Private, admin or utility pages that should not be indexed must be added to the exclusion patterns in `src/config/sitemap.js`.
+- Update `test/sitemapFilter.test.ts` in the same change so the new page is explicitly covered as included or excluded.
+- Keep the sitemap section of `README.md` in sync when exclusions change.
 
 ## Documentation
 
