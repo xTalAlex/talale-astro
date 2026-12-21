@@ -72,23 +72,3 @@
     transform: scale(1);
   }
 }
-
-@keyframes portfolio-parallax {
-  from {
-    transform: translateX(4.8rem);
-  }
-
-  to {
-    transform: translateX(-4.8rem);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .portfolio-parallax {
-      animation: portfolio-parallax linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 100%;
-    }
-  }
-}

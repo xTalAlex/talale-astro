@@ -12,10 +12,10 @@ import Config from "@src/config/freelance.json";
   <h2 class="mt-6 text-3xl font-bold uppercase md:text-4xl">
     Domande frequenti
   </h2>
-  <div class="join join-vertical mt-10 w-full space-y-2">
+  <div class="mt-10 w-full space-y-2">
     {
       Config.faq.map((faqItem) => (
-        <div class="join-item collapse-plus bg-base-200 collapse">
+        <div class="collapse-plus bg-base-200 collapse">
           <input type="radio" name="restyling-faq" />
           <div class="collapse-title text-lg font-bold">{faqItem.question}</div>
           <div class="collapse-content">

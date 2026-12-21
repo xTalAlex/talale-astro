@@ -76,6 +76,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "reading-time": "^1.5.0",
+    "simple-parallax-js": "^8.0.1",
     "swiper": "^12.2.0",
     "tailwindcss": "^4.3.5",
     "theme-change": "^3.0.4",
