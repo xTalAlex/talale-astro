@@ -15,7 +15,7 @@ const getStationButton = (name: string) =>
   );
 
 const getMenuHeaderLoadingSpinner = () =>
-  document.querySelector("ul.menu > li:first-child .loading-spinner");
+  document.querySelector("ul.menu > li:first-child .loading");
 
 const getMenuHeaderRadioIcon = () =>
   document.querySelector("ul.menu > li:first-child svg");
@@ -88,7 +88,7 @@ describe("radio menu", () => {
 
     expect(getMenuHeaderLoadingSpinner()).not.toBeNull();
     expect(
-      getMenuHeaderLoadingSpinner()?.classList.contains("text-base-content"),
+      getMenuHeaderLoadingSpinner()?.classList.contains("loading-bars"),
     ).toBe(true);
     expect(
       getMenuHeaderLoadingSpinner()?.classList.contains("text-accent"),

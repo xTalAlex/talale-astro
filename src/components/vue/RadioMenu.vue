@@ -15,7 +15,7 @@
       >
         <span
           v-if="isLoading"
-          class="loading loading-spinner loading-md text-base-content"
+          class="loading loading-bars loading-md"
           aria-hidden="true"
         />
         <IconRadioTower
@@ -30,8 +30,26 @@
         <div
           class="flex h-full w-full cursor-pointer items-center justify-center p-2"
           tabindex="0"
+          :title="`Cambia radio: ${lastRadioStation?.name ?? ''}`"
         >
-          <IconPlaylist class="h-6 w-6 stroke-current" />
+          <span class="relative flex size-6 items-center justify-center">
+            <template v-if="lastRadioStation?.imgSrc">
+              <img
+                :src="lastRadioStation.imgSrc"
+                alt=""
+                width="32"
+                height="32"
+                decoding="async"
+                class="absolute -inset-1 size-8 max-w-none rounded-md object-cover"
+              />
+              <span
+                class="badge badge-neutral badge-xs absolute -right-2 -bottom-2 size-4 p-0"
+              >
+                <IconPlaylist class="size-3 stroke-current" />
+              </span>
+            </template>
+            <IconPlaylist v-else class="size-full stroke-current" />
+          </span>
         </div>
         <ul
           tabindex="0"
@@ -63,12 +81,10 @@
           @click="toggle"
         >
           <div>
-            <!-- Play -->
             <IconPlay
               class="h-6 w-6 stroke-current"
               :class="{ hidden: isPlaying || isLoading }"
             />
-            <!-- Pause -->
             <IconPause
               class="h-6 w-6 stroke-current"
               :class="{ hidden: !isPlaying && !isLoading }"
