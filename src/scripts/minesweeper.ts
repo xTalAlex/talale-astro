@@ -13,7 +13,7 @@ import { celebrateWin, storeResult } from "./minesweeper/result";
 export function initMinesweeper() {
   let gameOver = false;
   let checkedCtr = 0;
-  let board: Board;
+  let board: Board | undefined;
 
   const cells = Array.from(document.getElementsByClassName("minesweeper-cell"));
   const refresh = document.getElementById("refresh") as HTMLButtonElement;
@@ -39,7 +39,7 @@ export function initMinesweeper() {
   const init = () => {
     gameOver = false;
     checkedCtr = 0;
-    board = createBoard();
+    board = undefined;
     cells.forEach((cell) => {
       cell.replaceChildren();
       cell.removeAttribute("data-state");
@@ -60,7 +60,9 @@ export function initMinesweeper() {
   const checkCell = (id: number) => {
     var cell = cells[id] as HTMLElement;
     if (!gameOver && cell && cell.innerHTML == "") {
-      if (board.table[id] == "X") {
+      const activeBoard = board ?? createBoard([id]);
+      board = activeBoard;
+      if (activeBoard.table[id] == "X") {
         cell.replaceChildren(electrodeTemplate.content.cloneNode(true));
         gameOver = true;
         playAudio(electrodeCry);
@@ -68,19 +70,24 @@ export function initMinesweeper() {
         window.dataLayerPush?.({ event: "game_lost" });
         showBombs(id);
       } else {
-        cell.textContent = String(board.table[id]);
-        if ((board.table[id] as number) > 0) {
-          cell.dataset.value = String(Math.min(board.table[id] as number, 3));
+        cell.textContent = String(activeBoard.table[id]);
+        if ((activeBoard.table[id] as number) > 0) {
+          cell.dataset.value = String(
+            Math.min(activeBoard.table[id] as number, 3),
+          );
         }
         checkedCtr++;
         cell.dataset.state = "revealed";
         checkWin();
-        if (board.table[id] == 0) {
+        if (activeBoard.table[id] == 0) {
           var coordinates = getCoordinates(id);
           adjacentCells(coordinates.col, coordinates.row, BOARD_SIZE).forEach(
-            (cell) => {
-              const adjId = cell.col * BOARD_SIZE + cell.row;
-              if (cells[adjId]?.innerHTML == "" && board.table[adjId] != "X") {
+            (neighbor) => {
+              const adjId = neighbor.col * BOARD_SIZE + neighbor.row;
+              if (
+                cells[adjId]?.innerHTML == "" &&
+                activeBoard.table[adjId] != "X"
+              ) {
                 checkCell(adjId);
               }
             },
@@ -92,7 +99,8 @@ export function initMinesweeper() {
 
   const showBombs = (excludeId: number) => {
     refresh.disabled = true;
-    var remainingBombs = board.bombs.filter((id) => id != excludeId);
+    const bombs = board ? board.bombs : [];
+    var remainingBombs = bombs.filter((id) => id != excludeId);
     remainingBombs.forEach((id, i) => {
       let cell = cells[id] as HTMLElement;
       const timer = setTimeout(() => {

@@ -88,10 +88,26 @@ describe("minesweeper", () => {
     expect(cell(0).dataset.state).toBeUndefined();
   });
 
+  it("does not create the board before the first left click", () => {
+    expect(createBoardMock).not.toHaveBeenCalled();
+
+    rightClick(cell(50));
+    expect(createBoardMock).not.toHaveBeenCalled();
+
+    (document.getElementById("refresh") as HTMLButtonElement).click();
+    expect(createBoardMock).not.toHaveBeenCalled();
+
+    clickCell(15);
+    expect(createBoardMock).toHaveBeenCalledTimes(1);
+    expect(createBoardMock).toHaveBeenCalledWith([15]);
+    expect(cell(15).dataset.state).toBe("revealed");
+  });
+
   it("reveals an electrode on a bomb, shows the other bombs and stores the loss", () => {
     authStore.isLogged.set(true);
     vi.useFakeTimers();
 
+    clickCell(15);
     clickCell(0);
 
     expect(cell(0).querySelector('img[data-kind="electrode"]')).not.toBeNull();
@@ -185,6 +201,7 @@ describe("minesweeper", () => {
       throw new Error("audio blocked");
     });
 
+    clickCell(15);
     expect(() => clickCell(0)).not.toThrow();
     expect(
       (document.getElementById("refresh") as HTMLButtonElement).disabled,
@@ -213,20 +230,25 @@ describe("minesweeper", () => {
     );
   });
 
-  it("resets revealed and marked cells and regenerates the board on refresh", () => {
-    expect(createBoardMock).toHaveBeenCalledTimes(1);
+  it("resets revealed and marked cells and regenerates the board on next click", () => {
+    expect(createBoardMock).not.toHaveBeenCalled();
 
     clickCell(15);
+    expect(createBoardMock).toHaveBeenCalledTimes(1);
     rightClick(cell(20));
     expect(cell(15).dataset.state).toBe("revealed");
     expect(cell(20).children).toHaveLength(1);
 
     (document.getElementById("refresh") as HTMLButtonElement).click();
 
-    expect(createBoardMock).toHaveBeenCalledTimes(2);
+    expect(createBoardMock).toHaveBeenCalledTimes(1);
     expect(cell(15).textContent).toBe("");
     expect(cell(15).children).toHaveLength(0);
     expect(cell(15).dataset.state).toBeUndefined();
     expect(cell(20).children).toHaveLength(0);
+
+    clickCell(20);
+    expect(createBoardMock).toHaveBeenCalledTimes(2);
+    expect(createBoardMock).toHaveBeenLastCalledWith([20]);
   });
 });

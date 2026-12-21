@@ -37,11 +37,20 @@ export function createBoardFromBombs(bombs: number[]): Board {
   return { bombs: [...bombs], table };
 }
 
-export function createBoard(): Board {
+export function createBoard(excludedIds: number[] = []): Board {
+  const excluded = new Set(excludedIds);
+  const candidates = Array.from(
+    { length: BOARD_SIZE * BOARD_SIZE },
+    (_, id) => id,
+  ).filter((id) => !excluded.has(id));
   const bombs: number[] = [];
 
+  if (candidates.length < BOMB_COUNT) {
+    throw new Error("Not enough cells to place bombs");
+  }
+
   while (bombs.length < BOMB_COUNT) {
-    const id = Math.floor(Math.random() * (BOARD_SIZE * BOARD_SIZE));
+    const id = candidates[Math.floor(Math.random() * candidates.length)];
     if (!bombs.includes(id)) {
       bombs.push(id);
     }
