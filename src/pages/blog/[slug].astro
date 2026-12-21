@@ -43,6 +43,8 @@ export async function getStaticPaths() {
 }
 
 const { post, readingTime, previousPost, nextPost } = Astro.props;
+const readingMinutes = Math.round(readingTime.minutes);
+const readingTimeLabel = `${readingMinutes} ${readingMinutes === 1 ? "minuto" : "minuti"}`;
 ---
 
 <ProseLayout
@@ -69,8 +71,7 @@ const { post, readingTime, previousPost, nextPost } = Astro.props;
     <h1 class="w-full">{post.title}</h1>
     <div class="flex justify-end space-x-2">
       <div class="badge badge-accent badge-outline flex-none cursor-default">
-        {Math.round(readingTime.minutes)}
-        {Math.round(readingTime.minutes) == 1 ? "minuto" : "minuti"}
+        {readingTimeLabel}
       </div>
       <div class="badge badge-primary badge-outline flex-none cursor-default">
         {formatDate(post.date)}

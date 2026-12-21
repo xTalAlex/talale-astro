@@ -19,24 +19,24 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
-    "@astrojs/netlify": "^7.0.13",
+    "@astrojs/netlify": "^8.2.15",
     "@better-auth/i18n": "^1.7.31",
     "@keystatic/astro": "^6.0.0",
     "@keystatic/core": "^0.6.10",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
-    "astro": "^6.4.8",
+    "astro": "^7.5.2",
     "better-auth": "^1.7.31",
     "crypto-js": "^4.2.0",
     "mailtrap": "^6.3.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/markdoc": "^1.0.6",
-    "@astrojs/react": "^5.0.7",
+    "@astrojs/markdoc": "^2.1.7",
+    "@astrojs/react": "^7.1.10",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
-    "@astrojs/vue": "^6.0.1",
+    "@astrojs/vue": "^7.1.7",
     "@fontsource/chakra-petch": "^5.3.1",
     "@fontsource/vt323": "^5.3.1",
     "@iconify-json/pixelarticons": "^1.2.10",
@@ -85,5 +85,10 @@
     "unplugin-icons": "^24.0.1",
     "vitest": "^5.1.2",
     "vue": "^3.5.48"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true,
+    "@prisma/engines@7.10.1": true,
+    "prisma@7.10.1": true
   }
 }

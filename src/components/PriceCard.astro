@@ -87,11 +87,11 @@ function colorGradients(background: string) {
               class="mt-1 mr-2 h-4 w-4 stroke-current"
               name="pixelarticons:checkbox"
             />
-            <div>
+            <div class="flex flex-wrap items-baseline gap-x-1">
               <a class="link" href="/services/#included-services">
                 Servizi base
-              </a>{" "}
-              inclusi
+              </a>
+              <span>inclusi</span>
             </div>
           </div>
         )
@@ -103,11 +103,16 @@ function colorGradients(background: string) {
               class="mt-1 mr-2 h-4 w-4 stroke-current"
               name="pixelarticons:checkbox"
             />
-            <div>
-              {supportMonthsIncluded}{" "}
-              {supportMonthsIncluded == 1 ? "mese" : "mesi"} di
-              <strong>{supportPrice.name}</strong>{" "}
-              {supportMonthsIncluded == 1 ? "incluso" : "inclusi"}
+            <div class="flex flex-wrap items-baseline gap-x-1">
+              <span>{supportMonthsIncluded}</span>
+              <span
+                >{supportMonthsIncluded == 1 ? "mese" : "mesi"}</span
+              >
+              <span>di</span>
+              <strong>{supportPrice.name}</strong>
+              <span
+                >{supportMonthsIncluded == 1 ? "incluso" : "inclusi"}</span
+              >
             </div>
           </div>
         )
@@ -115,7 +120,7 @@ function colorGradients(background: string) {
     </div>
   </div>
   <div class="divider"></div>
-  <div class="mt-auto mb-0 pb-6">
+  <div class="mt-auto mb-0 flex flex-wrap gap-1 pb-6">
     <a href="#contacts" class="btn btn-neutral uppercase">Contattami</a>
     <a
       href={`/services/${supportPrice.name == name ? "#support" : ""}`}

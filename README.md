@@ -64,7 +64,7 @@ _Personal website & portfolio built with modern web technologies_
 
 ### Prerequisites
 
-- Node.js 20+ (ESM project, `"type": "module"`)
+- Node.js 22.23.4+ (ESM project, `"type": "module"`)
 - A PostgreSQL database (Supabase is used in production)
 
 ### Getting Started
@@ -148,7 +148,7 @@ npm run test -- --run   # Run tests once
 
 ### Deployment
 
-- Deployed on **Netlify** with `@astrojs/netlify` (`astro build --remote`).
+- Deployed on **Netlify** with `@astrojs/netlify` (`astro build --remote`); the build environment requires Node.js 22.23.4+.
 - [`netlify.toml`](./netlify.toml) redirects `/admin` → `/keystatic` and `/nintendo-switch/` → `/nintendo-switch/1/`.
 - `sitemap` excludes admin/private routes (`/keystatic`, `/profile`, `/reset-password`, cookie/privacy policies, paginated Nintendo Switch pages).
 - In production Keystatic uses GitHub storage (`xTalAlex/talale-astro`).
