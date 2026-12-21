@@ -251,7 +251,10 @@ onMounted(() => {
   volume.value = lastRadioStation.value?.volume
     ? lastRadioStation.value.volume * 100
     : 100;
-  changeStation(lastRadioStation.value, false);
+  changeStation(
+    lastRadioStation.value,
+    lastRadioStation.value.isPlaying ?? false,
+  );
 
   if (supportsMediaSession.value) {
     navigator.mediaSession.setActionHandler("play", function () {

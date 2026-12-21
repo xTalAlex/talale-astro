@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 
 import RadioMenu from "@src/components/vue/RadioMenu.vue";
@@ -32,7 +32,28 @@ const getStationButton = (name: string) =>
 
 const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
 
+const createStorageMock = () => {
+  const values = new Map<string, string>();
+
+  return {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      values.set(key, String(value));
+    },
+    removeItem: (key: string) => {
+      values.delete(key);
+    },
+    clear: () => {
+      values.clear();
+    },
+  };
+};
+
 describe("radio menu", () => {
+  beforeEach(() => {
+    vi.stubGlobal("localStorage", createStorageMock());
+  });
+
   it("uses hls.js for HLS stations", async () => {
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
     vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
@@ -78,6 +99,36 @@ describe("radio menu", () => {
       directStation!.url,
     );
     expect(hlsMock.loadSource).not.toHaveBeenCalled();
+
+    await flushPromises();
+    app.unmount();
+  });
+
+  it("restores playback from the stored radio station", async () => {
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, "play")
+      .mockResolvedValue();
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+
+    const storedStation = stations.find(
+      (station) => !station.url.includes(".m3u8"),
+    );
+    expect(storedStation).toBeDefined();
+
+    window.localStorage.setItem(
+      "lastRadioStation",
+      JSON.stringify({ ...storedStation, isPlaying: true }),
+    );
+
+    const app = await mountVueComponent(RadioMenu);
+    await nextTick();
+
+    expect(document.querySelector("audio")?.getAttribute("src")).toBe(
+      storedStation!.url,
+    );
+    await vi.waitFor(() => {
+      expect(play).toHaveBeenCalledTimes(1);
+    });
 
     await flushPromises();
     app.unmount();
