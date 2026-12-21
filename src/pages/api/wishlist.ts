@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+
 import { auth } from "@src/lib/auth";
 import { getUserWishlist, updateUserWishlist } from "@src/lib/database";
 
@@ -21,8 +22,9 @@ export const GET: APIRoute = async ({ request }) => {
         data = wishlist;
         error = "";
       })
-      .catch((e) => {
-        error = e instanceof Error ? e.message : "Failed to fetch wishlist";
+      .catch((err) => {
+        console.error("Failed to fetch wishlist", err);
+        error = "Failed to fetch wishlist";
       });
   }
 
@@ -52,8 +54,9 @@ export const POST: APIRoute = async ({ request }) => {
           status = 200;
           error = "";
         })
-        .catch((e) => {
-          error = e instanceof Error ? e.message : "Failed to save wishlist";
+        .catch((err) => {
+          console.error("Failed to save wishlist", err);
+          error = "Failed to save wishlist";
         });
     }
   }

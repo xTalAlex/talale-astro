@@ -1,15 +1,13 @@
 ---
+import { Image } from "astro:assets";
+
 import AmazonPrimeLogo from "@src/assets/images/amazon-prime-logo.png";
 import IubendaLogo from "@src/assets/images/iubenda-logo.png";
-import { Image } from "astro:assets";
 ---
 
-<div class="collapse-plus bg-base-300 collapse w-full cursor-pointer">
-  <input type="checkbox" />
-  <div class="collapse-title text-left font-semibold">Referral</div>
-  <div
-    class="collapse-content flex flex-col items-center justify-center space-y-2 sm:flex-row sm:space-y-0 sm:space-x-2"
-  >
+<details class="collapse-plus bg-base-300 collapse w-full cursor-pointer">
+  <summary class="collapse-title text-left font-semibold">Referral</summary>
+  <div class="collapse-content flex flex-col items-center justify-center space-y-2 sm:flex-row sm:space-y-0 sm:space-x-2">
     <a
       href="https://www.digitalocean.com/?refcode=4c50de6f8f9f&utm_campaign=Referral_Invite&utm_medium=Referral_Program&utm_source=badge"
       target="_blank"
@@ -21,6 +19,8 @@ import { Image } from "astro:assets";
         alt="DigitalOcean Referral Badge"
         height="64"
         width="208"
+        loading="lazy"
+        decoding="async"
       />
     </a>
     <a
@@ -46,4 +46,4 @@ import { Image } from "astro:assets";
       />
     </a>
   </div>
-</div>
+</details>

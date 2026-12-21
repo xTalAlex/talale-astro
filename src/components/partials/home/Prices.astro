@@ -9,22 +9,22 @@ import Config from "@src/config/freelance.json";
   </h2>
 
   <div class="flex flex-wrap justify-center gap-12">
-    {
-      Config.prices.map((price, i) => (
-        <PriceCard
-          {...price}
-          background={["secondary", "primary", "accent"][i]}
-        />
-      ))
-    }
+    {Config.prices.map((price, i) => (
+      <PriceCard
+        {...price}
+        background={["secondary", "primary", "accent"][i]}
+      />
+    ))}
   </div>
 
   <div class="mt-10 text-center">
     <div class="divider mx-auto max-w-md">Hai già un sito?</div>
     <a
       class="btn btn-secondary h-auto py-3 font-bold whitespace-normal uppercase"
-      href="/restyling">Scopri il servizio restyling</a
+      href="/restyling/"
     >
+      Scopri il servizio restyling
+    </a>
   </div>
 
   <div class="pt-10 text-center opacity-80">

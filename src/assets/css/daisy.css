@@ -43,3 +43,10 @@
   --depth: 1;
   --noise: 0;
 }
+
+/* DaisyUI sets menu active colors from the theme's neutral palette. */
+[data-theme="halloween-light"] .menu,
+:root:has(input.theme-controller[value="halloween-light"]:checked) .menu {
+  --menu-active-bg: var(--color-base-300);
+  --menu-active-fg: var(--color-base-content);
+}

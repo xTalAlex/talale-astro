@@ -1,5 +1,6 @@
 import { defineConfig } from "astro/config";
 import Config from "./src/config/general.json";
+import { sitemapFilter } from "./src/config/sitemap.js";
 import vue from "@astrojs/vue";
 import sitemap from "@astrojs/sitemap";
 import icon from "astro-icon";
@@ -8,6 +9,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@astrojs/react";
 import markdoc from "@astrojs/markdoc";
 import keystatic from "@keystatic/astro";
+import Icons from "unplugin-icons/vite";
 
 export default defineConfig({
   site: Config.url,
@@ -18,20 +20,10 @@ export default defineConfig({
   }),
 
   integrations: [
-    vue({
-      appEntrypoint: "/src/_app",
-    }),
+    vue(),
     icon(),
     sitemap({
-      filter: (page) =>
-        !/^https:\/\/talale\.it\/admin/.test(page) &&
-        !/^https:\/\/talale\.it\/keystatic/.test(page) &&
-        !/^https:\/\/talale\.it\/privacy-policy/.test(page) &&
-        !/^https:\/\/talale\.it\/cookie-policy/.test(page) &&
-        !/^https:\/\/talale\.it\/profile/.test(page) &&
-        !/https:\/\/talale\.it\/nintendo-switch\/([2-9](\d*)|1(\d+))\//.test(
-          page,
-        ),
+      filter: sitemapFilter,
     }),
     react(),
     markdoc(),
@@ -39,6 +31,6 @@ export default defineConfig({
   ],
 
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), Icons({ compiler: "vue3" })],
   },
 });

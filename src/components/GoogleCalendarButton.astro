@@ -3,13 +3,16 @@ import Config from "@src/config/general.json";
 ---
 
 <link
+  rel="preload"
+  as="style"
   href="https://calendar.google.com/calendar/scheduling-button-script.css"
-  rel="stylesheet"
+  onload="this.setAttribute('rel', 'stylesheet')"
 />
 <script
   is:inline
   src="https://calendar.google.com/calendar/scheduling-button-script.js"
-  async></script>
+  async
+></script>
 <script
   is:inline
   data-gc-url={Config.googleCalendar.url}
@@ -30,11 +33,17 @@ import Config from "@src/config/general.json";
       parent?.addEventListener("click", function (e) {
         var el =
           e.target && e.target.closest ? e.target.closest("button, a") : null;
-        if (el && window.gtag) {
-          window.gtag("event", "calendar_open", {});
+        if (el) {
+          window.dataLayerPush?.({ event: "calendar_open" });
         }
       });
     });
   })();
   window.calendar = window.calendar || {};
 </script>
+<style is:global>
+  :root {
+    --gm3-sys-color-surface: #fff;
+    --gm3-sys-color-on-primary: var(--color-primary-content, #1f1f1f);
+  }
+</style>

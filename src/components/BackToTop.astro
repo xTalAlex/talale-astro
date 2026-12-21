@@ -3,9 +3,10 @@ import { Icon } from "astro-icon/components";
 ---
 
 <button
-  class="btn btn-circle btn-ghost fixed bottom-4 left-4 z-50 hidden uppercase md:bottom-6 md:left-6"
+  class="btn btn-circle btn-ghost fixed bottom-4 left-4 z-50 uppercase md:bottom-6 md:left-6"
   id="back-to-top"
   title="Torna in cima"
+  hidden
 >
   <Icon class="h-6 w-6 stroke-current" name="pixelarticons:corner-right-up" />
 </button>
@@ -16,12 +17,7 @@ import { Icon } from "astro-icon/components";
 
   function checkScroll() {
     if (htmlElement && backToTopButton) {
-      if (htmlElement.scrollTop > 100) {
-        if (backToTopButton.classList.contains("hidden"))
-          backToTopButton.classList.remove("hidden");
-      } else {
-        backToTopButton.classList.add("hidden");
-      }
+      backToTopButton.hidden = htmlElement.scrollTop <= 100;
     }
   }
 
@@ -30,7 +26,7 @@ import { Icon } from "astro-icon/components";
   }
 
   if (htmlElement && backToTopButton) {
-    document.addEventListener("scroll", checkScroll);
+    document.addEventListener("scroll", checkScroll, { passive: true });
     backToTopButton.onclick = goTop;
   }
 </script>

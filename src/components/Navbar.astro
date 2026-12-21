@@ -1,10 +1,11 @@
 ---
+import { Icon } from "astro-icon/components";
+import { Image } from "astro:assets";
+
 import mascotte from "@src/assets/images/mascotte.svg";
 import ThemeSwitcher from "@src/components/ThemeSwitcher.astro";
 import UserMenu from "@src/components/vue/UserMenu.vue";
 import Config from "@src/config/general.json";
-import { Icon } from "astro-icon/components";
-import { Image } from "astro:assets";
 
 const portfolioLinks = [
   {
@@ -13,59 +14,59 @@ const portfolioLinks = [
   },
   {
     label: "Campo Minato",
-    href: "/electrode-minesweeper",
+    href: "/electrode-minesweeper/",
   },
   {
     label: "Pitch Detection",
-    href: "/pitch-detection",
+    href: "/pitch-detection/",
   },
   {
     label: "PixiJS Train",
-    href: "/train",
+    href: "/train/",
   },
   {
     label: "Catalogo Nintendo Switch",
-    href: "/nintendo-switch/1",
+    href: "/nintendo-switch/1/",
   },
   {
     label: "Blog",
-    href: "#latest-posts",
+    href: "/blog/",
   },
 ];
 ---
 
-<div
-  class="navbar bg-base-300/50 fixed z-50 h-16 font-semibold backdrop-blur-2xl"
->
+<div class="navbar bg-base-300/50 fixed z-50 h-16 font-semibold backdrop-blur-2xl">
   <div class="navbar-start">
     <div class="dropdown">
       <label class="btn btn-ghost uppercase lg:hidden" tabindex="0">
         <Icon class="h-5 w-5 stroke-current" name="pixelarticons:menu" />
       </label>
       <ul
-        class="menu dropdown-content rounded-box bg-base-300 mt-3 w-52 p-2 shadow-sm"
+        class="menu dropdown-content rounded-box bg-base-300 mt-3 w-max min-w-64 max-w-[calc(100vw-1rem)] p-2 whitespace-nowrap shadow-sm"
         tabindex="0"
       >
-        <li><a href="/">Home</a></li>
         <li>
-          <a href="/#contacts" class="text-primary uppercase">{Config.cta}</a>
+          <a href="/">Home</a>
+        </li>
+        <li>
+          <a href="/#contacts" class="text-primary uppercase">
+            {Config.cta}
+          </a>
         </li>
         <li>
           <details>
             <summary>Portfolio</summary>
             <ul class="">
-              {
-                portfolioLinks.map((link) => (
-                  <li>
-                    <a href={link.href}>{link.label}</a>
-                  </li>
-                ))
-              }
+              {portfolioLinks.map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
             </ul>
           </details>
         </li>
         <li>
-          <a href="/restyling">Restyling</a>
+          <a href="/restyling/">Restyling</a>
         </li>
         <li>
           <a href="/#prices">Prezzi</a>
@@ -88,9 +89,9 @@ const portfolioLinks = [
     <ul class="menu menu-horizontal px-1 text-base">
       <li>
         <div class="mx-4 my-auto px-0 py-0">
-          <a href="/#contacts" class="btn btn-primary btn-sm uppercase"
-            >{Config.cta}</a
-          >
+          <a href="/#contacts" class="btn btn-primary btn-sm uppercase">
+            {Config.cta}
+          </a>
         </div>
       </li>
       <li class="dropdown">
@@ -105,17 +106,19 @@ const portfolioLinks = [
           tabindex="0"
           class="menu dropdown-content rounded-box bg-base-300 mt-px min-w-max text-base"
         >
-          {
-            portfolioLinks.map((link) => (
-              <li>
-                <a href={link.href}>{link.label}</a>
-              </li>
-            ))
-          }
+          {portfolioLinks.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
         </ul>
       </li>
-      <li><a href="/restyling">Restyling</a></li>
-      <li><a href="/#prices">Prezzi</a></li>
+      <li>
+        <a href="/restyling/">Restyling</a>
+      </li>
+      <li>
+        <a href="/#prices">Prezzi</a>
+      </li>
     </ul>
   </div>
 

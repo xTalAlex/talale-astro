@@ -4,16 +4,23 @@ import { userInfo, isLogged } from "./authStore";
 
 export const isWishlistOpen = atom(false);
 
-const localStoredWishlist = localStorage.getItem("wishlist");
+const fallbackWishlist = { items: [], updatedAt: null };
 
-export const wishlist = map(
-  localStoredWishlist
-    ? JSON.parse(localStoredWishlist)
-    : {
-        items: [],
-        updatedAt: null,
-      },
-);
+const getStoredWishlist = () => {
+  const stored =
+    typeof localStorage === "undefined"
+      ? null
+      : localStorage.getItem("wishlist");
+
+  try {
+    return stored ? JSON.parse(stored) : fallbackWishlist;
+  } catch (error) {
+    console.warn("Invalid wishlist in localStorage, resetting", error);
+    return fallbackWishlist;
+  }
+};
+
+export const wishlist = map(getStoredWishlist());
 
 /**
  * @param {*} item Requires to have an id
@@ -53,54 +60,53 @@ export function wishlistContains(item) {
 /**
  * Load wishlist from DB, merging with localStorage
  */
-export const loadWishlist = async () => {
-  const user = userInfo.get();
-  if (!user.id) {
-    return;
-  }
+export const loadWishlist = () => {
+  const { id } = userInfo.get();
 
-  fetch("/api/wishlist")
-    .then((res) => res.json())
-    .then(async ({ data: dbWishlist, error }) => {
-      if (error) {
-        console.error(error);
-        return;
-      }
-      const localWishlist = wishlist.get();
-      const dbUpdatedAt = dbWishlist?.updatedAt
-        ? new Date(dbWishlist.updatedAt).getTime()
-        : 0;
-      const localUpdatedAt = localWishlist.updatedAt
-        ? new Date(localWishlist.updatedAt).getTime()
-        : 0;
+  return id
+    ? fetch("/api/wishlist")
+        .then((res) => res.json())
+        .then(({ data: dbWishlist, error }) => {
+          if (error) {
+            console.error("Failed to load wishlist", error);
+          } else {
+            const localWishlist = wishlist.get();
+            const dbUpdatedAt = dbWishlist?.updatedAt
+              ? new Date(dbWishlist.updatedAt).getTime()
+              : 0;
+            const localUpdatedAt = localWishlist.updatedAt
+              ? new Date(localWishlist.updatedAt).getTime()
+              : 0;
 
-      if (dbWishlist?.items?.length && dbUpdatedAt >= localUpdatedAt) {
-        wishlist.set(dbWishlist);
-        localStorage.setItem("wishlist", JSON.stringify(dbWishlist));
-      } else {
-        localStorage.setItem("wishlist", JSON.stringify(wishlist.get()));
-        await saveWishlist();
-      }
-    })
-    .catch((error) => {
-      console.error(error);
-      localStorage.setItem("wishlist", JSON.stringify(wishlist.get()));
-    });
+            if (dbWishlist?.items?.length && dbUpdatedAt >= localUpdatedAt) {
+              wishlist.set(dbWishlist);
+              localStorage.setItem("wishlist", JSON.stringify(dbWishlist));
+            } else {
+              localStorage.setItem("wishlist", JSON.stringify(wishlist.get()));
+              return saveWishlist();
+            }
+          }
+        })
+        .catch((error) => {
+          console.error("Failed to load wishlist", error);
+          localStorage.setItem("wishlist", JSON.stringify(wishlist.get()));
+        })
+    : Promise.resolve();
 };
 
 /**
  * Save wishlist to DB
  */
-async function saveWishlist() {
-  if (isLogged.get()) {
-    await fetch("/api/wishlist", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(wishlist.get()),
-    }).catch((error) => {
-      console.error(error);
-    });
-  }
+function saveWishlist() {
+  return isLogged.get()
+    ? fetch("/api/wishlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(wishlist.get()),
+      }).catch((error) => {
+        console.error("Failed to save wishlist", error);
+      })
+    : Promise.resolve();
 }
 
 isLogged.subscribe((logged) => {

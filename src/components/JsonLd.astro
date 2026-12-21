@@ -1,6 +1,16 @@
 ---
 import FreelanceConfig from "@src/config/freelance.json";
 import GeneralConfig from "@src/config/general.json";
+import { addPhonePrefix } from "@src/lib/utils";
+import type { SeoLayoutProps } from "@src/types";
+
+export interface Props {
+  faq?: SeoLayoutProps["faq"];
+  service?: NonNullable<SeoLayoutProps["service"]> & { url: string };
+  breadcrumbs?: SeoLayoutProps["breadcrumbs"];
+}
+
+const { faq, service, breadcrumbs } = Astro.props;
 
 const siteUrl = GeneralConfig.url;
 const personId = `${siteUrl}/#person`;
@@ -20,6 +30,8 @@ const person = {
 
 const offers = FreelanceConfig.prices.map((p) => ({
   "@type": "Offer",
+  price: p.amount,
+  priceCurrency: "EUR",
   itemOffered: {
     "@type": "Service",
     name: p.name,
@@ -36,6 +48,9 @@ const business = {
   description: GeneralConfig.description,
   slogan: GeneralConfig.motto,
   email: `mailto:${GeneralConfig.email}`,
+  telephone: addPhonePrefix(GeneralConfig.phone),
+  priceRange: GeneralConfig.priceRange,
+  image: `${siteUrl}/images/sharepreview.png`,
   taxID: FreelanceConfig.piva,
   vatID: `IT${FreelanceConfig.piva}`,
   founder: { "@id": personId },
@@ -74,22 +89,54 @@ const website = {
   publisher: { "@id": personId },
 };
 
-const faqPage = {
-  "@type": "FAQPage",
-  mainEntity: FreelanceConfig.faq.map((entry) => ({
-    "@type": "Question",
-    name: entry.question,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: entry.answer,
-    },
-  })),
-};
+const graph: object[] = [person, business, website];
 
-const graph = {
-  "@context": "https://schema.org",
-  "@graph": [person, business, website, faqPage],
-};
+if (faq?.length) {
+  graph.push({
+    "@type": "FAQPage",
+    mainEntity: faq.map((entry) => ({
+      "@type": "Question",
+      name: entry.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: entry.answer,
+      },
+    })),
+  });
+}
+
+if (service) {
+  graph.push({
+    "@type": "Service",
+    name: service.name,
+    description: service.description,
+    url: service.url,
+    provider: { "@id": businessId },
+    areaServed: GeneralConfig.areaServed.map((name) => ({
+      "@type": "AdministrativeArea",
+      name,
+    })),
+  });
+}
+
+if (breadcrumbs?.length) {
+  graph.push({
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbs.map((crumb, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: crumb.name,
+      item: crumb.url,
+    })),
+  });
+}
 ---
 
-<script type="application/ld+json" is:inline set:html={JSON.stringify(graph)} />
+<script
+  type="application/ld+json"
+  is:inline
+  set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": graph,
+  })}
+/>

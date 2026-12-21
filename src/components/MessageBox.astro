@@ -1,10 +1,10 @@
 ---
-import Config from "@src/config/general.json";
 import { Icon } from "astro-icon/components";
 
-import ZightButton from "./ZightButton.astro";
+import ZightRecorderButton from "@src/components/vue/ZightRecorderButton.vue";
+import Config from "@src/config/general.json";
 
-const { IUBENDA_POLICY_ID } = import.meta.env;
+const { IUBENDA_POLICY_ID, ZIGHT_API_KEY } = import.meta.env;
 ---
 
 <div class="h-full w-full">
@@ -17,18 +17,14 @@ const { IUBENDA_POLICY_ID } = import.meta.env;
         name="message"
         maxlength="300"
         placeholder={Config.messagebox.placeholder}
-        required></textarea>
-      <div class="mx-auto mb-4">
-        <ZightButton mode="recorder">
-          <button type="button" class="btn btn-xs btn-ghost btn-secondary">
-            <Icon class="h-4 w-4 opacity-50" name="pixelarticons:camera-add" />
-            <span>Allega registrazione</span>
-          </button>
-        </ZightButton>
-      </div>
-      <label
-        class="input input-primary flex w-full items-center gap-2 bg-transparent"
-      >
+        required
+      ></textarea>
+      {ZIGHT_API_KEY && (
+        <div class="mx-auto mb-4">
+          <ZightRecorderButton client:idle apiKey={ZIGHT_API_KEY} />
+        </div>
+      )}
+      <label class="input input-primary flex w-full items-center gap-2 bg-transparent">
         <Icon class="h-4 w-4 opacity-50" name="pixelarticons:mail" />
         <input
           type="email"
@@ -46,111 +42,36 @@ const { IUBENDA_POLICY_ID } = import.meta.env;
             class="checkbox-primary checkbox checkbox-sm"
             id="privacy-check"
           />
-          <span class="label-text text-neutral"
-            >Ho letto e accetto la <a
+          <span class="label-text text-neutral">
+            Ho letto e accetto la{" "}
+            <a
               class="link"
               target="_blank"
               rel="noopener noreferrer"
               href={`https://www.iubenda.com/privacy-policy/${IUBENDA_POLICY_ID}`}
-              >Privacy Policy</a
-            >.</span
-          >
+            >
+              Privacy Policy
+            </a>
+            .
+          </span>
         </label>
       </fieldset>
       <div class="card-actions mt-2 justify-center">
         <button
           id="submit-button"
           type="submit"
-          class="btn btn-primary disabled:text-primary-content/50 uppercase"
-          disabled>Invia</button
+          class="btn btn-primary disabled:text-primary-content/50 aria-busy:loading uppercase"
+          disabled
         >
+          Invia
+        </button>
       </div>
     </div>
   </form>
 
   <script>
-    import Config from "@src/config/general.json";
+    import { initMessageBox } from "@src/scripts/messageBox";
 
-    const form = document.getElementById("messagebox") as HTMLFormElement;
-    const messageInput = document.getElementById(
-      "message",
-    ) as HTMLTextAreaElement;
-    const emailInput = document.getElementById("email") as HTMLInputElement;
-    const privacyCheckbox = document.getElementById(
-      "privacy-check",
-    ) as HTMLInputElement;
-    const submitButton = document.getElementById(
-      "submit-button",
-    ) as HTMLButtonElement;
-
-    const isFormFilled = () => {
-      return (
-        messageInput.value.trim() != "" &&
-        emailInput.value.trim() != "" &&
-        privacyCheckbox.checked
-      );
-    };
-
-    const trackGoogleEvent = () => {
-      window.gtag &&
-        window.gtag("event", "generate_lead", {
-          form_name: "messagebox",
-        });
-    };
-
-    const handleError = () => {
-      window.notify?.(Config.messagebox.error, null, "error");
-      messageInput.disabled = false;
-      emailInput.disabled = false;
-      submitButton.disabled = false;
-      submitButton.classList.remove("loading");
-    };
-
-    const handleSuccess = () => {
-      window.notify?.(Config.messagebox.success, null, "success");
-      messageInput.value = "";
-      emailInput.value = "";
-      submitButton.classList.remove("loading");
-      trackGoogleEvent();
-    };
-
-    const handleSubmit = (event: SubmitEvent) => {
-      event.preventDefault();
-      if (isFormFilled()) {
-        const data = new FormData(form);
-        data.set("message", messageInput.value.trim());
-        messageInput.disabled = true;
-        emailInput.disabled = true;
-        submitButton.disabled = true;
-        submitButton.classList.add("loading");
-        fetch("/", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded",
-          },
-          body: new URLSearchParams(data as any).toString(),
-        })
-          .then((res) => {
-            if (res.status == 200) handleSuccess();
-            else handleError();
-          })
-          .catch((_error) => {
-            handleError();
-          });
-      }
-    };
-
-    form.addEventListener("input", () => {
-      submitButton.disabled = !isFormFilled();
-    });
-    form.addEventListener("submit", handleSubmit);
-
-    document.addEventListener("videoRecorded", (event) => {
-      const { shareUrl } = (event as CustomEvent<{ shareUrl: string }>).detail;
-      if (messageInput.value.length > 0) {
-        messageInput.value += "\n";
-      }
-      messageInput.value += `Ho registrato un video messaggio: ${shareUrl}`;
-    });
+    initMessageBox();
   </script>
 </div>

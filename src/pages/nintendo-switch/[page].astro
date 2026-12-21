@@ -1,4 +1,9 @@
 ---
+import type { GetStaticPathsOptions, Page } from "astro";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
+
 import GameCard from "@src/components/GameCard.astro";
 import GamesSearchbar from "@src/components/GamesSearchbar.astro";
 import Pagination from "@src/components/Pagination.astro";
@@ -7,7 +12,6 @@ import Config from "@src/config/general.json";
 import { games } from "@src/data/gamesCatalog";
 import Layout from "@src/layouts/Layout.astro";
 import type { NormalizedGame } from "@src/types";
-import type { GetStaticPathsOptions, Page } from "astro";
 
 interface Props {
   page: Page<NormalizedGame>;
@@ -17,12 +21,20 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
   return paginate(games, { pageSize: Config.igdb.gamesPerPage });
 }
 const { page } = Astro.props;
+
+const wishlistCatalog = page.data.map((game) => ({
+  id: game.slug,
+  name: game.name,
+  imgSrc: game.cover?.thumb ?? "",
+  releaseDate: game.firstReleaseDate ?? 0,
+}));
 ---
 
 <Layout
   title={`Catalogo Nintendo Switch 2 - Pagina ${page.currentPage}`}
   description="Catalogo con le informazioni messe a disposizione da IGDB.com sui giochi per Nintendo Switch 2 rilasciati nell'ultimo anno"
   noindex={page.currentPage != 1}
+  preconnect={["https://images.igdb.com"]}
 >
   <div class="container w-full max-w-5xl px-5 md:mx-auto">
     <h1 class="pt-12 text-center text-4xl font-bold">
@@ -37,43 +49,42 @@ const { page } = Astro.props;
       <GamesSearchbar />
     </div>
 
-    <WishList client:only="vue" />
+    <WishList client:idle catalog={wishlistCatalog} />
 
-    {
-      page.data.length > 0 && (
-        <>
-          <div class="divider" />
+    {page.data.length > 0 && (
+      <>
+        <div class="divider" />
 
-          <div class="mx-auto mt-12 grid h-max place-items-center gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3">
-            {page.data.map((game) => (
-              <GameCard game={game} />
-            ))}
-          </div>
+        <div class="mx-auto mt-12 grid h-max place-items-center gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3">
+          {page.data.map((game) => (
+            <GameCard game={game} />
+          ))}
+        </div>
 
-          <div class="divider" />
+        <div class="divider" />
 
-          <div class="mx-auto mb-6 flex justify-center">
-            <button id="random-page-button" class="btn btn-accent uppercase">
-              Pagina a caso
-            </button>
-          </div>
+        <div class="mx-auto mb-6 flex justify-center">
+          <button id="random-page-button" class="btn btn-accent uppercase">
+            Pagina a caso
+          </button>
+        </div>
 
-          <div class="mx-auto flex justify-center">
-            <Pagination
-              currentPage={page.currentPage}
-              lastPage={page.lastPage}
-              url="/nintendo-switch"
-            />
-          </div>
-        </>
-      )
-    }
+        <div class="mx-auto flex justify-center">
+          <Pagination
+            currentPage={page.currentPage}
+            lastPage={page.lastPage}
+            url="/nintendo-switch"
+          />
+        </div>
+      </>
+    )}
   </div>
 </Layout>
 
 <script>
   import Swiper from "swiper";
   import { Navigation, Pagination } from "swiper/modules";
+
   new Swiper(".swiper", {
     modules: [Navigation, Pagination],
     loop: true,
@@ -91,6 +102,6 @@ const { page } = Astro.props;
   const randomPageButton = document.getElementById("random-page-button");
   randomPageButton.onclick = () => {
     window.location.href =
-      "/nintendo-switch/" + Math.ceil(Math.random() * lastPage);
+      "/nintendo-switch/" + Math.ceil(Math.random() * lastPage) + "/";
   };
 </script>

@@ -1,7 +1,9 @@
-import { expect, test } from "vitest";
+// @vitest-environment node
+import { expect, it } from "vitest";
+
 import * as Utils from "@src/lib/utils";
 
-test("date is formatted", () => {
+it("date is formatted", () => {
   expect(Utils.formatDate("2024-03-05T18:27:37.043Z", "short")).toBe(
     "05/03/2024",
   );
@@ -13,16 +15,25 @@ test("date is formatted", () => {
   );
 });
 
-test("adjacent cells calculated", () => {
+it("adjacent cells calculated", () => {
   expect(Utils.adjacentCells(1, 1, 5, 5).length).toBe(8);
   expect(Utils.adjacentCells(0, 0, 5, 5).length).toBe(3);
   expect(Utils.adjacentCells(4, 4, 5, 5).length).toBe(3);
 });
 
-test("strings are trimmed", () => {
+it("strings are trimmed", () => {
   expect(Utils.toTrimmedAlphanumeric("ciao3-é soCos")).toBe("ciao3 soCos");
 });
 
-test("strings are slugified", () => {
+it("strings are slugified", () => {
   expect(Utils.slugify("ciao3-é soCos")).toBe("ciao3-e-socos");
+});
+
+it("phone gets international prefix", () => {
+  expect(Utils.addPhonePrefix("3485650564")).toBe("+393485650564");
+  expect(Utils.addPhonePrefix("348 565 0564")).toBe("+393485650564");
+  expect(Utils.addPhonePrefix("+393485650564")).toBe("+393485650564");
+  expect(Utils.addPhonePrefix("00393485650564")).toBe("+393485650564");
+  expect(Utils.addPhonePrefix("3485650564", "+1")).toBe("+13485650564");
+  expect(Utils.addPhonePrefix("")).toBe("");
 });

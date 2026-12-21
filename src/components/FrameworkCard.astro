@@ -1,11 +1,11 @@
 ---
+import { Image } from "astro:assets";
+
 export interface Props {
   name: string;
   logo: string;
   url: URL;
 }
-
-import { Image } from "astro:assets";
 
 const { name, logo, url } = Astro.props;
 
@@ -27,7 +27,9 @@ const altAttribute = name + " logo";
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      class="link-hover link">{name}</a
+      class="link-hover link"
     >
+      {name}
+    </a>
   </div>
 </div>

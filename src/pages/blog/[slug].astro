@@ -1,12 +1,13 @@
 ---
-import { posts } from "@src/data/posts";
-import ProseLayout from "@src/layouts/ProseLayout.astro";
-import { formatDate } from "@src/lib/utils";
-import type { Post } from "@src/types";
 import { Icon } from "astro-icon/components";
 import { Image } from "astro:assets";
 import { htmlToText } from "html-to-text";
 import getReadingTime from "reading-time";
+
+import { posts } from "@src/data/posts";
+import ProseLayout from "@src/layouts/ProseLayout.astro";
+import { formatDate } from "@src/lib/utils";
+import type { Post } from "@src/types";
 
 interface Props {
   post: Post;
@@ -42,24 +43,30 @@ export async function getStaticPaths() {
 }
 
 const { post, readingTime, previousPost, nextPost } = Astro.props;
+const readingMinutes = Math.round(readingTime.minutes);
+const readingTimeLabel = `${readingMinutes} ${readingMinutes === 1 ? "minuto" : "minuti"}`;
 ---
 
 <ProseLayout
   title={post.title}
-  description={htmlToText(post.excerpt)}
+  description={htmlToText(post.excerpt, { wordwrap: false }).trim()}
   ogType="article"
   ogImage={post.featuredImage.sourceUrl}
-  ogImageAlt={post.featuredImage.altText?.length
-    ? post.featuredImage.altText
-    : post.featuredImage.title}
+  ogImageAlt={
+    post.featuredImage.altText?.length
+      ? post.featuredImage.altText
+      : post.featuredImage.title
+  }
 >
   <div class="h-96 overflow-hidden bg-white">
     <Image
       class="mx-auto mt-auto mb-auto h-full w-auto object-contain"
       src={post.featuredImage.sourceUrl}
-      alt={post.featuredImage.altText?.length
-        ? post.featuredImage.altText
-        : post.featuredImage.title}
+      alt={
+        post.featuredImage.altText?.length
+          ? post.featuredImage.altText
+          : post.featuredImage.title
+      }
       height="384"
       width="458"
     />
@@ -68,8 +75,7 @@ const { post, readingTime, previousPost, nextPost } = Astro.props;
     <h1 class="w-full">{post.title}</h1>
     <div class="flex justify-end space-x-2">
       <div class="badge badge-accent badge-outline flex-none cursor-default">
-        {Math.round(readingTime.minutes)}
-        {Math.round(readingTime.minutes) == 1 ? "minuto" : "minuti"}
+        {readingTimeLabel}
       </div>
       <div class="badge badge-primary badge-outline flex-none cursor-default">
         {formatDate(post.date)}
@@ -78,47 +84,41 @@ const { post, readingTime, previousPost, nextPost } = Astro.props;
   </div>
   <div set:html={post.content} />
   <div class="divider"></div>
-  <div
-    class="flex flex-col space-y-4 sm:flex-row sm:justify-between sm:space-y-0"
-  >
-    {
-      previousPost ? (
-        <a
-          href={`/blog/${previousPost.slug}`}
-          title={previousPost.title}
-          class="btn btn-ghost w-full justify-start uppercase sm:w-auto sm:space-x-2"
-        >
-          <Icon
-            class="h-6 w-6 stroke-current"
-            name="pixelarticons:chevron-left"
-          />
-          <span class="w-48 overflow-hidden text-ellipsis whitespace-nowrap sm:w-32 lg:w-64">
-            {previousPost.title}
-          </span>
-        </a>
-      ) : (
-        <div />
-      )
-    }
-    {
-      nextPost ? (
-        <a
-          href={`/blog/${nextPost.slug}`}
-          title={nextPost.title}
-          class="btn btn-ghost w-full justify-end uppercase sm:w-auto sm:space-x-2"
-        >
-          <span class="w-48 overflow-hidden text-ellipsis whitespace-nowrap sm:w-32 lg:w-64">
-            {nextPost.title}
-          </span>
-          <Icon
-            class="h-6 w-6 stroke-current"
-            name="pixelarticons:chevron-right"
-          />
-        </a>
-      ) : (
-        <div />
-      )
-    }
+  <div class="flex flex-col space-y-4 sm:flex-row sm:justify-between sm:space-y-0">
+    {previousPost ? (
+      <a
+        href={`/blog/${previousPost.slug}/`}
+        title={previousPost.title}
+        class="btn btn-ghost w-full justify-start uppercase sm:w-auto sm:space-x-2"
+      >
+        <Icon
+          class="h-6 w-6 stroke-current"
+          name="pixelarticons:chevron-left"
+        />
+        <span class="w-48 overflow-hidden text-ellipsis whitespace-nowrap sm:w-32 lg:w-64">
+          {previousPost.title}
+        </span>
+      </a>
+    ) : (
+      <div />
+    )}
+    {nextPost ? (
+      <a
+        href={`/blog/${nextPost.slug}/`}
+        title={nextPost.title}
+        class="btn btn-ghost w-full justify-end uppercase sm:w-auto sm:space-x-2"
+      >
+        <span class="w-48 overflow-hidden text-ellipsis whitespace-nowrap sm:w-32 lg:w-64">
+          {nextPost.title}
+        </span>
+        <Icon
+          class="h-6 w-6 stroke-current"
+          name="pixelarticons:chevron-right"
+        />
+      </a>
+    ) : (
+      <div />
+    )}
   </div>
 </ProseLayout>
 

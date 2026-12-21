@@ -4,38 +4,39 @@ import CryptoJS from "crypto-js";
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request }) => {
+  let status = 200;
+  let payload: { hash?: string; error?: string } = {};
+
   try {
     const body = await request.json();
+    const { email } = body ?? {};
 
-    if (!body || !body.email) {
-      return new Response(JSON.stringify({ error: "Missing email" }), {
-        status: 400,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+    if (typeof email !== "string" || !email) {
+      status = 400;
+      payload = { error: "Missing email" };
+    } else {
+      const key = import.meta.env.TAWKTO_SECRET_KEY;
+
+      if (!key) {
+        console.error("TAWKTO_SECRET_KEY is not configured");
+        status = 500;
+        payload = { error: "Internal server error" };
+      } else {
+        payload = {
+          hash: CryptoJS.enc.Base64.stringify(CryptoJS.HmacSHA256(email, key)),
+        };
+      }
     }
-
-    const { email } = body;
-
-    const key = import.meta.env.TAWKTO_SECRET_KEY;
-
-    const hash = CryptoJS.enc.Base64.stringify(CryptoJS.HmacSHA256(email, key));
-
-    console.log(email, "-", hash);
-
-    return new Response(JSON.stringify({ hash }), {
-      status: 200,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
   } catch (error) {
-    return new Response(JSON.stringify({ error: "Internal server error" }), {
-      status: 500,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
+    console.error("tawkto-hash error:", error);
+    status = 500;
+    payload = { error: "Internal server error" };
   }
+
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
 };

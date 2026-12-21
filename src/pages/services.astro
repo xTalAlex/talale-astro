@@ -7,15 +7,24 @@ import Support from "@src/components/partials/services/Support.astro";
 import Timeline from "@src/components/partials/services/Timeline.astro";
 import Layout from "@src/layouts/Layout.astro";
 
-const title = "Servizi di sviluppo web";
+const title = "Servizi di Sviluppo Web";
 const description =
   "Scegli il pacchetto di sviluppo web su misura per te e scopri i servizi base inclusi.";
 ---
 
-<Layout title={title} description={description}>
-  <div
-    class="container w-full max-w-5xl overflow-hidden px-5 md:mx-auto lg:overflow-visible"
-  >
+<Layout
+  {title}
+  {description}
+  service={{
+    name: title,
+    description,
+  }}
+  breadcrumbs={[
+    { name: "Home", url: "https://talale.it/" },
+    { name: "Servizi", url: "https://talale.it/services/" },
+  ]}
+>
+  <div class="container w-full max-w-5xl overflow-hidden px-5 md:mx-auto lg:overflow-visible">
     <Hero {title} {description} />
 
     <IncludedServices />

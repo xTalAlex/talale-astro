@@ -8,9 +8,15 @@ export async function getTawktoHash(email) {
       email: email,
     }),
   })
-    .then((response) => response.json())
+    .then((response) =>
+      response.ok
+        ? response.json()
+        : Promise.reject(
+            new Error(`Tawk.to hash request failed [${response.status}]`),
+          ),
+    )
     .catch((error) => {
-      console.error(error);
+      console.error("Failed to fetch Tawk.to hash", error);
       return null;
     });
 }

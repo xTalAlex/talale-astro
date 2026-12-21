@@ -1,65 +1,67 @@
 ---
-export interface Props {
-  title?: string;
-  description?: string;
-  ogType?: string;
-  ogImage?: string;
-  ogImageAlt?: string;
-  noindex?: boolean;
-  frontmatter?: Props;
-}
-
-import "@fontsource/chakra-petch";
-import "@fontsource/vt323";
+import "@fontsource/chakra-petch/latin-400.css";
+import "@fontsource/vt323/latin-400.css";
+import chakraPetchLatin from "@fontsource/chakra-petch/files/chakra-petch-latin-400-normal.woff2?url";
 import "@src/assets/css/main.css";
-import "animate.css";
-import Alert from "@src/components/Alert.astro";
+import { SEO } from "astro-seo";
+
 import BackToTop from "@src/components/BackToTop.astro";
 import Footer from "@src/components/Footer.astro";
-import IubendaCookieSolution from "@src/components/IubendaCookieSolution.astro";
+import GoogleTagManager from "@src/components/GoogleTagManager.astro";
 import JsonLd from "@src/components/JsonLd.astro";
 import LoginModal from "@src/components/LoginModal.astro";
 import Navbar from "@src/components/Navbar.astro";
 import TawktoWidget from "@src/components/TawktoWidget.astro";
-import BaseModal from "@src/components/vue/BaseModal.vue";
+import NotificationAlert from "@src/components/vue/NotificationAlert.vue";
 import RadioMenu from "@src/components/vue/RadioMenu.vue";
-import Zight from "@src/components/Zight.astro";
 import Config from "@src/config/general.json";
-import { SEO } from "astro-seo";
+import type { SeoLayoutProps } from "@src/types";
+
+export type Props = SeoLayoutProps & {
+  preconnect?: string[];
+};
 
 const {
   title = null,
+  fullTitle = null,
   description = Config.description,
   ogType = "website",
   ogImage = Config.url + "/images/sharepreview.png",
   ogImageAlt = "Website Header",
   noindex = false,
-} = Astro.props.frontmatter || Astro.props;
+  faq,
+  service,
+  breadcrumbs,
+  preconnect = [],
+} = Astro.props;
 
 const {
   IUBENDA_SITE_ID,
   IUBENDA_POLICY_ID,
-  GOOGLE_SEARCH_CONSOLE_ID,
-  GOOGLE_ANALYTICS_ID,
+  GOOGLE_TAG_MANAGER_ID,
   TAWKTO_WIDGET_URL,
 } = import.meta.env;
 
 const canonical = Astro.url.href;
 
+const resolvedOgImage = ogImage.startsWith("/")
+  ? new URL(ogImage, Config.url).href
+  : ogImage;
+
 const typeOptinScript =
   IUBENDA_POLICY_ID && IUBENDA_SITE_ID ? "text/plain" : "text/javascript";
 
-const fullTitle = title
-  ? ogType == "article"
+const resolvedTitle =
+  fullTitle ??
+  (title
     ? title + " | " + Config.title
-    : Config.title + " | " + title
-  : Config.title + " | " + Config.motto;
+    : Config.subtitle + " | " + Config.title);
 
 const openGraph = {
   basic: {
-    title: title ?? Config.title,
+    title: resolvedTitle,
     type: ogType,
-    image: ogImage,
+    image: resolvedOgImage,
     url: canonical,
   },
   image: {
@@ -76,16 +78,32 @@ const openGraph = {
     <meta name="generator" content={Astro.generator} />
 
     <SEO
-      title={fullTitle}
+      title={resolvedTitle}
       description={description}
       canonical={canonical}
       openGraph={openGraph}
       noindex={noindex}
     />
 
-    <JsonLd />
+    <JsonLd
+      faq={faq}
+      service={service ? { ...service, url: canonical } : undefined}
+      breadcrumbs={breadcrumbs}
+    />
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+
+    <link
+      rel="preload"
+      href={chakraPetchLatin}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    {preconnect.map((href) => (
+      <link rel="preconnect" href={href} />
+    ))}
 
     <link
       rel="alternate"
@@ -94,78 +112,38 @@ const openGraph = {
       href={`${Config.url}/rss.xml`}
     />
 
-    {
-      IUBENDA_SITE_ID && IUBENDA_POLICY_ID && (
-        <IubendaCookieSolution
-          siteId={IUBENDA_SITE_ID}
-          policyId={IUBENDA_POLICY_ID}
-        />
-      )
-    }
+    {GOOGLE_TAG_MANAGER_ID && (
+      <GoogleTagManager gtmId={GOOGLE_TAG_MANAGER_ID} />
+    )}
 
-    {
-      GOOGLE_SEARCH_CONSOLE_ID && (
-        <meta
-          name="google-site-verification"
-          content={GOOGLE_SEARCH_CONSOLE_ID}
-        />
-      )
-    }
+    <script>
+      import { initAuthManager } from "@src/lib/authManager";
 
-    {
-      GOOGLE_ANALYTICS_ID && (
-        <>
-          <script
-            is:inline
-            async
-            src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ANALYTICS_ID}`}
-          />
-          <script
-            is:inline
-            data-gaid={GOOGLE_ANALYTICS_ID}
-            set:html={`
-              window.dataLayer = window.dataLayer || [];
-              function gtag() {
-                dataLayer.push(arguments);
-              }
-              gtag("js", new Date());
-              gtag("config", document.currentScript.dataset.gaid);
-            `}
-          />
-        </>
-      )
-    }
-
-    <script src="@src/lib/authManager.ts"></script>
+      initAuthManager();
+    </script>
   </head>
   <body class="font-sans">
     <Navbar />
     <main class="mb-32 pt-16">
-      <Alert />
+      <NotificationAlert client:idle />
       <slot />
     </main>
     <Footer />
 
-    <RadioMenu client:only="vue" />
+    <RadioMenu client:idle />
 
     <BackToTop />
 
-    <BaseModal client:only="vue" />
-
     <LoginModal />
 
-    <Zight />
-
-    {
-      TAWKTO_WIDGET_URL && (
-        <TawktoWidget
-          class="_iub_cs_activate-inline"
-          type={typeOptinScript}
-          data-cookieconsent="preferences, statistics"
-          data-iub-purposes="2,4"
-          data-widget={TAWKTO_WIDGET_URL}
-        />
-      )
-    }
+    {TAWKTO_WIDGET_URL && (
+      <TawktoWidget
+        class="_iub_cs_activate-inline"
+        type={typeOptinScript}
+        data-cookieconsent="preferences, statistics"
+        data-iub-purposes="2,4"
+        data-widget={TAWKTO_WIDGET_URL}
+      />
+    )}
   </body>
 </html>

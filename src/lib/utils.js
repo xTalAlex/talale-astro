@@ -1,5 +1,6 @@
-import Config from "@src/config/general.json";
 import { DateTime } from "luxon";
+
+import Config from "@src/config/general.json";
 
 const lastDeployDate = new Date();
 const fromReleaseDate = new Date().setMonth(
@@ -71,16 +72,30 @@ const slugify = (text) => {
 };
 
 const stripHtml = (input) => {
-  if (!input) return "";
-  return String(input)
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  return input
+    ? String(input)
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+    : "";
 };
 
 const formatPrice = (price) => {
   const suffix = price?.amountInfo ? price.amountInfo : "";
   return `${price?.amount ?? 0}€${suffix}`;
+};
+
+const addPhonePrefix = (phone, prefix = "+39") => {
+  const value = String(phone ?? "")
+    .trim()
+    .replace(/[\s.-]/g, "");
+  return value.startsWith("+")
+    ? value
+    : value.startsWith("00")
+      ? `+${value.slice(2)}`
+      : value
+        ? `${prefix}${value}`
+        : "";
 };
 
 export {
@@ -94,4 +109,5 @@ export {
   slugify,
   stripHtml,
   formatPrice,
+  addPhonePrefix,
 };

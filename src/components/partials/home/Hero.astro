@@ -1,70 +1,144 @@
 ---
+import { Icon } from "astro-icon/components";
+import { Image, getImage } from "astro:assets";
+
+import dayBackground from "@src/assets/images/castelia-city-day.jpg";
+import eveningBackground from "@src/assets/images/castelia-city-evening.jpg";
+import morningBackground from "@src/assets/images/castelia-city-morning.jpg";
+import nightBackground from "@src/assets/images/castelia-city-night.jpg";
 import mascotte from "@src/assets/images/mascotte.svg";
 import Config from "@src/config/general.json";
-import { Icon } from "astro-icon/components";
-import { Image } from "astro:assets";
 
-const fullTitle = Config.title + " | " + Config.motto;
+interface Props {
+  eyebrow?: string | null;
+  title?: string;
+  subtitle?: string;
+}
+
+const {
+  eyebrow = null,
+  title = Config.title,
+  subtitle = Config.subtitle,
+} = Astro.props;
+
+const imageOptions = {
+  widths: [640, 960, 1280],
+  sizes: "100vw",
+  format: "webp",
+  quality: 75,
+};
+
+const backgrounds = {
+  morning: await getImage({ src: morningBackground, ...imageOptions }),
+  day: await getImage({ src: dayBackground, ...imageOptions }),
+  evening: await getImage({ src: eveningBackground, ...imageOptions }),
+  night: await getImage({ src: nightBackground, ...imageOptions }),
+};
+
+const heroBackgrounds = {
+  morning: {
+    src: backgrounds.morning.src,
+    srcSet: backgrounds.morning.srcSet.attribute,
+  },
+  day: {
+    src: backgrounds.day.src,
+    srcSet: backgrounds.day.srcSet.attribute,
+  },
+  evening: {
+    src: backgrounds.evening.src,
+    srcSet: backgrounds.evening.srcSet.attribute,
+  },
+  night: {
+    src: backgrounds.night.src,
+    srcSet: backgrounds.night.srcSet.attribute,
+  },
+};
+
+const defaultBackground = backgrounds.day;
 ---
 
 <div
   id="hero-container"
-  class="hero relative -mt-16 min-h-screen max-w-none"
-  style={"background-image: url(images/castelia-city-day.jfif);"}
+  class="hero relative -mt-16 min-h-screen max-w-none overflow-hidden"
 >
-  <div id="hero-overlay" class="hero-overlay bg-neutral/60"></div>
-  <div class="hero-content text-neutral-content text-left">
+  <Image
+    id="hero-background"
+    class="absolute inset-0 z-0 h-full w-full object-cover"
+    src={dayBackground}
+    alt=""
+    widths={imageOptions.widths}
+    sizes={imageOptions.sizes}
+    format={imageOptions.format}
+    quality={imageOptions.quality}
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+  />
+  <div
+    id="hero-overlay"
+    class="hero-overlay bg-neutral/60 absolute inset-0 z-10"
+  ></div>
+  <div class="hero-content text-neutral-content relative z-20 text-left">
     <div class="max-w-full pl-5 md:pl-0">
       <div class="max-w-max md:pt-0">
-        <div
-          class="group mb-2 flex flex-col select-none md:flex-row md:justify-start"
-        >
+        <div class="group mb-2 flex flex-col select-none md:flex-row md:justify-start">
           <Image
             src={mascotte}
-            class="animate__animated animate__jackInTheBox -z-10 -mr-16 mb-2 h-24 w-min place-self-start drop-shadow-2xl md:h-32"
+            class="animate-jack-in-the-box -z-10 -mr-16 mb-2 h-24 w-min place-self-start drop-shadow-2xl motion-reduce:animate-none md:h-32"
             alt={`${Config.title} | ${Config.subtitle}`}
+            loading="eager"
+            fetchpriority="high"
           />
           <div class="-ml-4 font-bold">
-            <h1 class="ml-4 max-w-xs text-5xl md:ml-4 md:text-6xl">
-              {Config.title}
-            </h1>
+            {eyebrow && (
+              <div class="mb-2 ml-4 text-xl uppercase md:text-2xl">
+                {eyebrow}
+              </div>
+            )}
+            <h1 class="ml-4 max-w-md text-4xl md:ml-4 md:text-5xl">{title}</h1>
           </div>
         </div>
-        <h1 class="mb-5 text-2xl font-semibold md:text-center">
-          {Config.subtitle}
-        </h1>
       </div>
-      <h2 class="hidden">{fullTitle}</h2>
-      <h3 class="mb-5">
-        {Config.motto}
-      </h3>
-      <a href="#contacts" class="btn btn-primary uppercase">{Config.cta}</a>
-      <a href="#prices" class="btn btn-secondary ml-2 uppercase">Prezzi</a>
+      <p class="mt-4 mb-8 text-lg">{subtitle}</p>
+      <div class="flex flex-wrap gap-3">
+        <a href="#contacts" class="btn btn-primary uppercase">
+          {Config.cta}
+        </a>
+        <a href="#prices" class="btn btn-secondary uppercase">
+          Prezzi
+        </a>
+      </div>
     </div>
-    <div
-      class="tooltip tooltip-right absolute bottom-4 left-4 cursor-help md:bottom-6 md:left-6"
-      data-tip="Lo sfondo cambia durante la giornata"
-    >
-      <Icon class="h-6 w-6 stroke-current" name="pixelarticons:android" />
-    </div>
+  </div>
+  <div
+    class="tooltip tooltip-right absolute bottom-4 left-4 z-20 cursor-help md:bottom-6 md:left-6"
+    data-tip="Lo sfondo cambia durante la giornata"
+  >
+    <Icon class="h-6 w-6 stroke-current" name="pixelarticons:android" />
   </div>
 </div>
 
-<script>
-  const morningBG = "images/castelia-city-morning.jfif";
-  const dayBG = "images/castelia-city-day.jfif";
-  const eveningBG = "images/castelia-city-evening.jfif";
-  const nightBG = "images/castelia-city-night.jfif";
-
-  const container = document.getElementById("hero-container") as HTMLElement;
+<script
+  is:inline
+  define:vars={{
+    heroBackgrounds,
+    defaultBackgroundSrc: defaultBackground.src,
+    defaultBackgroundSrcSet: defaultBackground.srcSet.attribute,
+  }}
+>
+  const heroImage = document.getElementById("hero-background");
   const currentTime = new Date().getHours();
+  let selectedBackground = heroBackgrounds.night;
 
   if (currentTime >= 6 && currentTime < 12)
-    container.style.backgroundImage = `url(${morningBG})`;
+    selectedBackground = heroBackgrounds.morning;
   else if (currentTime >= 12 && currentTime < 17)
-    container.style.backgroundImage = `url(${dayBG})`;
+    selectedBackground = heroBackgrounds.day;
   else if (currentTime >= 17 && currentTime < 20)
-    container.style.backgroundImage = `url(${eveningBG})`;
-  else if (currentTime >= 20 || currentTime < 6)
-    container.style.backgroundImage = `url(${nightBG})`;
+    selectedBackground = heroBackgrounds.evening;
+
+  if (heroImage && selectedBackground.src !== defaultBackgroundSrc) {
+    heroImage.src = selectedBackground.src;
+    heroImage.srcset = selectedBackground.srcSet;
+  }
 </script>

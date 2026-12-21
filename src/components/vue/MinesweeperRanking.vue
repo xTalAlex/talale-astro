@@ -58,13 +58,17 @@
 
 <script setup>
 import { useStore } from "@nanostores/vue";
+import { ref, onMounted, onUnmounted } from "vue";
+
+import { onAppEvent } from "@src/lib/appEvents";
 import { isLogged } from "@src/lib/authStore";
+import { openLoginModal } from "@src/lib/loginModalStore";
 import { formatDate } from "@src/lib/utils";
-import { ref, onMounted } from "vue";
 
 let players = ref(null);
 let open = ref(false);
 const toggle = ref(null);
+const controller = new AbortController();
 
 const $isLogged = useStore(isLogged);
 
@@ -74,7 +78,7 @@ function collapse() {
 }
 
 function handleLogin() {
-  document.dispatchEvent(new CustomEvent("requestLogin"));
+  openLoginModal();
 }
 
 function lastUpdateLabel(date) {
@@ -94,8 +98,10 @@ function refreshRanking() {
 }
 
 onMounted(() => {
-  document.addEventListener("refreshRanking", () => {
-    refreshRanking();
-  });
+  onAppEvent("refreshRanking", refreshRanking, { signal: controller.signal });
+});
+
+onUnmounted(() => {
+  controller.abort();
 });
 </script>

@@ -1,8 +1,14 @@
-import { expect, test, describe } from "vitest";
-import { getBestMatch, highlightMatch, searchOptions } from "@src/lib/fuseHelpers";
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+
+import {
+  getBestMatch,
+  highlightMatch,
+  searchOptions,
+} from "@src/lib/fuseHelpers";
 
 describe("getBestMatch", () => {
-  test("returns the longest index from the first match", () => {
+  it("returns the longest index from the first match", () => {
     const matches = [
       {
         indices: [
@@ -15,7 +21,7 @@ describe("getBestMatch", () => {
     expect(getBestMatch(matches)).toEqual([5, 10]);
   });
 
-  test("returns the first longest index when there are multiple", () => {
+  it("returns the first longest index when there are multiple", () => {
     const matches = [
       {
         indices: [
@@ -27,30 +33,30 @@ describe("getBestMatch", () => {
     expect(getBestMatch(matches)).toEqual([0, 5]);
   });
 
-  test("returns undefined for empty matches", () => {
+  it("returns undefined for empty matches", () => {
     expect(getBestMatch([])).toBeUndefined();
   });
 
-  test("returns undefined if no indices in first match", () => {
+  it("returns undefined if no indices in first match", () => {
     expect(getBestMatch([{}])).toBeUndefined();
   });
 });
 
 describe("highlightMatch", () => {
-  test("returns array with text and range if match is provided", () => {
+  it("returns array with text and range if match is provided", () => {
     const text = "Hello World";
     const match = [0, 5];
     expect(highlightMatch(text, match)).toEqual(["Hello World", 0, 5]);
   });
 
-  test("returns original text if match is undefined", () => {
+  it("returns original text if match is undefined", () => {
     const text = "Hello World";
     expect(highlightMatch(text, undefined)).toBe("Hello World");
   });
 });
 
 describe("searchOptions", () => {
-  test("has expected properties", () => {
+  it("has expected properties", () => {
     expect(searchOptions.includeScore).toBe(true);
     expect(searchOptions.includeMatches).toBe(true);
     expect(searchOptions.keys).toContainEqual({ name: "name", weight: 4 });

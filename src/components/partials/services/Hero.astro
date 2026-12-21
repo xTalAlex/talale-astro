@@ -1,11 +1,12 @@
 ---
+import { Image } from "astro:assets";
+
+import bgImage from "@src/assets/images/pixelshop.png";
+
 interface Props {
   title: string;
   description: string;
 }
-
-import bgImage from "@src/assets/images/pixelshop.png";
-import { Image } from "astro:assets";
 
 const { title, description } = Astro.props;
 ---
@@ -16,9 +17,7 @@ const { title, description } = Astro.props;
       <h1 class="py-12 text-4xl font-bold sm:text-5xl">
         Fai crescere la tua attività online con un sito web personalizzato
       </h1>
-      <h2 class="max-w-sm text-2xl">
-        {description}
-      </h2>
+      <h2 class="max-w-sm text-2xl">{description}</h2>
 
       <div class="mt-10 flex flex-wrap gap-3">
         <a
@@ -31,15 +30,16 @@ const { title, description } = Astro.props;
       </div>
     </div>
 
-    <div
-      class="absolute -right-10 -bottom-80 -z-10 md:right-0 md:-bottom-64 lg:-bottom-16"
-    >
+    <div class="absolute -right-10 -bottom-80 -z-10 md:right-0 md:-bottom-64 lg:-bottom-16">
       <div class="relative h-64 md:h-80">
-        <div
-          class="from-primary to-secondary absolute inset-0 -z-10 animate-pulse bg-linear-to-br opacity-40 blur-3xl"
-        >
-        </div>
-        <Image class="h-full object-cover" src={bgImage} alt={title} />
+        <div class="from-primary to-secondary absolute inset-0 -z-10 animate-pulse bg-linear-to-br opacity-40 blur-3xl"></div>
+        <Image
+          class="h-full object-cover"
+          src={bgImage}
+          alt={title}
+          loading="eager"
+          fetchpriority="high"
+        />
       </div>
     </div>
   </div>

@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
-import GeneralConfig from "@src/config/general.json";
+
 import FreelanceConfig from "@src/config/freelance.json";
+import GeneralConfig from "@src/config/general.json";
 import { rawContent as llmsContextMarkdown } from "@src/data/markdown/llms-context.md";
 import { stripHtml, formatPrice } from "@src/lib/utils.js";
 
@@ -77,7 +78,7 @@ ${faq}
 ## Risorse
 
 - [Sito web](${siteUrl})
-- [Blog](${siteUrl}${GeneralConfig.blog.url})
+- [Blog](${siteUrl}/blog/)
 `;
 
   return new Response(body, {

@@ -1,7 +1,10 @@
-import { authClient } from "@src/lib/authClient";
 import { atom, map } from "nanostores";
 
+import { authClient } from "@src/lib/authClient";
+
 export const isLogged = atom(false);
+
+export const isAuthLoading = atom(true);
 
 export const userInfo = map({
   id: null,
@@ -38,13 +41,21 @@ export function clearAuthenticatedUser() {
   userInfo.setKey("isAdmin", false);
 }
 
-export async function loadUser() {
+export async function refreshSession(signal) {
   const session = await authClient.getSession().catch((error) => {
     console.error("Failed to load authenticated user", error);
     return null;
   });
-  const user = session?.data?.user ?? null;
-  if (user) {
-    setAuthenticatedUser(user);
+
+  let user = null;
+  if (!signal?.aborted) {
+    user = session?.data?.user ?? null;
+    if (user) {
+      setAuthenticatedUser(user);
+    } else {
+      clearAuthenticatedUser();
+    }
   }
+
+  return user;
 }

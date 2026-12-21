@@ -5,12 +5,21 @@ import Hero from "@src/components/partials/home/Hero.astro";
 import Introduction from "@src/components/partials/home/Introduction.astro";
 import Prices from "@src/components/partials/home/Prices.astro";
 import ProjectsGallery from "@src/components/partials/home/ProjectsGallery.astro";
-import VantaBirds from "@src/components/VantaBirds.astro";
+import VantaBirds from "@src/components/vue/VantaBirds.vue";
+import Config from "@src/config/general.json";
 import Layout from "@src/layouts/Layout.astro";
+
+const fullTitle =
+  "Creazione Siti Web e ECommerce a Varese | Alessandro Talamona";
+const description = Config.description;
 ---
 
-<Layout>
-  <Hero />
+<Layout {fullTitle} {description}>
+  <Hero
+    eyebrow={Config.title}
+    title={Config.subtitle}
+    subtitle={Config.motto}
+  />
 
   <div class="container mx-auto space-y-24 px-5 pt-32">
     <Introduction />
@@ -22,8 +31,8 @@ import Layout from "@src/layouts/Layout.astro";
     <ProjectsGallery />
   </div>
 
-  <div id="birds-container" class="h-64 md:-mb-52 md:h-[60vh]">
-    <VantaBirds elID="birds-container" />
+  <div class="h-64 md:-mb-52 md:h-[60vh]">
+    <VantaBirds client:visible />
   </div>
 
   <Contacts />

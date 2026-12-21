@@ -1,24 +1,30 @@
 ---
-import cvPhoto from "@src/assets/images/cv-photo.jpg";
-import sign from "@src/assets/images/sign.png";
-import Layout from "@src/layouts/Layout.astro";
 import { Icon } from "astro-icon/components";
 import { Image } from "astro:assets";
+
+import cvPhoto from "@src/assets/images/cv-photo.jpg";
+import sign from "@src/assets/images/sign.png";
+import Config from "@src/config/general.json";
+import Layout from "@src/layouts/Layout.astro";
 
 const title = "Alessandro Talamona - CV";
 ---
 
-<Layout title={title}>
+<Layout title={title} fullTitle="Curriculum Vitae | Alessandro Talamona">
   <div class="container w-full max-w-5xl px-5 md:mx-auto">
     <h1 class="py-12 text-center text-4xl font-bold">{title}</h1>
 
     <div id="cv-content">
-      <div
-        class="grid sm:grid-cols-2 md:grid-cols-3 print:grid-cols-3 print:text-xs"
-      >
+      <div class="grid sm:grid-cols-2 md:grid-cols-3 print:grid-cols-3 print:px-5 print:text-xs">
         <div class="card bg-base-200 text-sm print:text-xs">
           <figure class="px-10 pt-10">
-            <Image src={cvPhoto} alt="Alessandro Talamona" class="rounded-xl" />
+            <Image
+              src={cvPhoto}
+              alt="Alessandro Talamona"
+              class="rounded-xl"
+              loading="eager"
+              fetchpriority="high"
+            />
           </figure>
           <div class="card-body items-center text-center">
             <h2 class="card-title">Alessandro Talamona</h2>
@@ -29,37 +35,43 @@ const title = "Alessandro Talamona - CV";
                 <Icon
                   class="mr-2 inline-block h-4 w-4 stroke-current"
                   name="pixelarticons:user"
-                />Nato il 9/8/1993 a Varese
+                />
+                Nato il 9/8/1993 a Varese
               </div>
               <div>
                 <Icon
                   class="mr-2 inline-block h-4 w-4 stroke-current"
                   name="pixelarticons:pin"
-                />Via Nino Bixio, 2 - Vedano Olona (VA)
+                />
+                Via Nino Bixio, 2 - Vedano Olona (VA)
               </div>
               <div>
                 <Icon
                   class="mr-2 inline-block h-4 w-4 stroke-current"
                   name="pixelarticons:mail"
-                />talale93@hotmail.it
+                />
+                talale93@hotmail.it
               </div>
               <div>
                 <Icon
                   class="mr-2 inline-block h-4 w-4 stroke-current"
                   name="pixelarticons:device-phone"
-                />3485650564
+                />
+                {Config.phone}
               </div>
               <div>
                 <Icon
                   class="mr-2 inline-block h-4 w-4 stroke-current"
                   name="pixelarticons:external-link"
-                />https://talale.it
+                />
+                https://talale.it
               </div>
               <div>
                 <Icon
                   class="mr-2 inline-block h-4 w-4 stroke-current"
                   name="pixelarticons:git-branch"
-                />https://github.com/xTalAlex
+                />
+                https://github.com/xTalAlex
               </div>
             </div>
 
@@ -75,7 +87,8 @@ const title = "Alessandro Talamona - CV";
               <div>
                 <h3 class="text-sm font-semibold">Framework</h3>
                 <div>
-                  Laravel | Livewire | TailwindCSS <br /> Alpine | Vuejs | Astrojs
+                  Laravel | Livewire | TailwindCSS <br /> Alpine | Vuejs |
+                  Astrojs
                 </div>
               </div>
               <div>
@@ -85,12 +98,13 @@ const title = "Alessandro Talamona - CV";
             </div>
 
             <div class="card-actions mt-6">
-              <button class="btn btn-primary uppercase" id="print"
-                >Stampa <Icon
+              <button class="btn btn-primary uppercase" id="print">
+                Stampa{" "}
+                <Icon
                   class="ml-1 h-5 w-4 stroke-current"
                   name="pixelarticons:print"
-                /></button
-              >
+                />
+              </button>
             </div>
           </div>
         </div>
@@ -103,8 +117,8 @@ const title = "Alessandro Talamona - CV";
                 Programmatore specializzato nello sviluppo web full stack e
                 perito informatico. In costante aggiornamento sia per
                 approfondire framework e linguaggi già conosciuti, che per
-                sperimentare nuove soluzioni. <br />Predisposto al problem
-                solving e lavorare in team.
+                sperimentare nuove soluzioni. <br />
+                Predisposto al problem solving e lavorare in team.
               </p>
               <p class="mt-2">
                 Possibilità di lavorare come Partita IVA e da remoto.
@@ -208,9 +222,7 @@ const title = "Alessandro Talamona - CV";
           </div>
         </div>
 
-        <div
-          class="mt-12 text-sm italic sm:col-span-3 print:col-span-3 print:text-xs"
-        >
+        <div class="mt-12 text-sm italic sm:col-span-3 print:col-span-3 print:text-xs">
           <p class="sm:px-12">
             "Autorizzo il trattamento dei miei dati personali presenti nel cv ai
             sensi del Decreto Legislativo 30 giugno 2003, n. 196 “Codice in
@@ -218,14 +230,14 @@ const title = "Alessandro Talamona - CV";
             (Regolamento UE 2016/679)."
           </p>
           <div class="text-right">
-            <p class="mt-2">
+            <p class="mt-10">
               Vedano Olona, <span id="cur-date"></span>
             </p>
             <div>
               <Image
                 src={sign}
                 alt="Firma"
-                class="mr-0 ml-auto h-16 w-32 object-center dark:bg-white"
+                class="rounded-box mt-2 mr-0 ml-auto h-16 w-32 bg-white object-center"
               />
             </div>
           </div>
@@ -242,7 +254,7 @@ const title = "Alessandro Talamona - CV";
   const handlePrint = () => {
     const cvContent = document.getElementById("cv-content").innerHTML;
     document.body.innerHTML = cvContent;
-    document.getElementById("print").classList.add("hidden");
+    document.getElementById("print").hidden = true;
     window.print();
     location.reload();
   };
