@@ -15,7 +15,8 @@
       >
         <span
           v-if="isLoading"
-          class="loading loading-bars loading-md"
+          class="loading loading-bars loading-md transition-transform delay-200"
+          :class="{ 'rotate-90': !open, 'rotate-0': open }"
           aria-hidden="true"
         />
         <IconRadioTower
