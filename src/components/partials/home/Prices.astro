@@ -1,6 +1,8 @@
 ---
-import PriceCard from "@src/components/PriceCard.astro";
+import PriceCard, { type Color } from "@src/components/PriceCard.astro";
 import Config from "@src/config/freelance.json";
+
+const colors: Color[] = ["secondary", "primary", "accent"];
 ---
 
 <div class="space-y-10">
@@ -10,14 +12,11 @@ import Config from "@src/config/freelance.json";
 
   <div class="flex flex-wrap justify-center gap-12">
     {Config.prices.map((price, i) => (
-      <PriceCard
-        {...price}
-        background={["secondary", "primary", "accent"][i]}
-      />
+      <PriceCard {...price} color={colors[i] ?? "primary"} />
     ))}
   </div>
 
-  <div class="mt-10 text-center">
+  <div class="pt-10 text-center">
     <div class="divider mx-auto max-w-md">Hai già un sito?</div>
     <a
       class="btn btn-secondary h-auto py-3 font-bold whitespace-normal uppercase"
