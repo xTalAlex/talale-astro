@@ -17,6 +17,8 @@ const game: NormalizedGame = {
     url: "https://example.com/game-1.jpg",
     thumb: "https://example.com/game-1-thumb.jpg",
   },
+  artworks: [{ url: "https://example.com/game-1-artwork.jpg" }],
+  screenshots: [{ url: "https://example.com/game-1-screenshot.jpg" }],
   firstReleaseDate: releaseDate,
   summary: "A test game",
 };
@@ -35,5 +37,16 @@ describe("game card", () => {
     expect(button?.getAttribute("aria-pressed")).toBe("false");
     expect(button?.textContent?.trim()).toBe("+");
     expect(button?.closest(".tooltip")?.getAttribute("data-tip")).toBe("Salva");
+  });
+
+  it("renders the swiper carousel markup", async () => {
+    await renderAstroComponentToBody(GameCard, { game });
+
+    expect(document.querySelectorAll(".swiper").length).toBe(1);
+    expect(document.querySelectorAll(".swiper-wrapper").length).toBe(1);
+    expect(document.querySelectorAll(".swiper-slide").length).toBe(3);
+    expect(document.querySelector(".swiper-pagination")).not.toBeNull();
+    expect(document.querySelector(".swiper-button-prev")).not.toBeNull();
+    expect(document.querySelector(".swiper-button-next")).not.toBeNull();
   });
 });
