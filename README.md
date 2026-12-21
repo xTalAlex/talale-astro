@@ -138,7 +138,7 @@ npm run test -- --run   # Run tests once
 │   ├── content/        # Keystatic-managed content (projects, posts)
 │   ├── data/           # Static data, games catalog, radio stations, ads, LLM context
 │   ├── config/         # Site & freelance configuration (Keystatic singletons)
-│   ├── lib/            # Utilities, nanostores & client actions
+│   ├── lib/            # Utilities, composables, nanostores & client actions
 │   └── assets/         # Static assets
 ├── keystatic/          # Keystatic collections, singletons, navigation & shared fields
 ├── prisma/             # Prisma schema, migrations & generated client

@@ -10,9 +10,16 @@
       <div
         class="flex items-center justify-center p-2"
         :class="{ 'text-accent': isPlaying }"
+        :aria-busy="isLoading"
         @click="open = !open"
       >
+        <span
+          v-if="isLoading"
+          class="loading loading-spinner loading-md text-base-content"
+          aria-hidden="true"
+        />
         <IconRadioTower
+          v-else
           class="h-6 w-6 stroke-current transition-transform delay-200"
           :class="{ 'rotate-90': !open, 'rotate-0': open }"
         />
@@ -59,12 +66,12 @@
             <!-- Play -->
             <IconPlay
               class="h-6 w-6 stroke-current"
-              :class="{ hidden: isPlaying }"
+              :class="{ hidden: isPlaying || isLoading }"
             />
             <!-- Pause -->
             <IconPause
               class="h-6 w-6 stroke-current"
-              :class="{ hidden: !isPlaying }"
+              :class="{ hidden: !isPlaying && !isLoading }"
             />
           </div>
         </div>
@@ -92,192 +99,26 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref } from "vue";
 
 import { stations } from "@src/data/radioStations";
-import { useStorage } from "@src/lib/useStorage";
+import { useRadioPlayer } from "@src/lib/radio/useRadioPlayer";
 
 import IconPause from "~icons/pixelarticons/pause";
 import IconPlay from "~icons/pixelarticons/play";
 import IconPlaylist from "~icons/pixelarticons/playlist";
 import IconRadioTower from "~icons/pixelarticons/radio-tower";
 
-const lastRadioStation = useStorage("lastRadioStation", stations[0]);
+const {
+  lastRadioStation,
+  radioPlayer,
+  volume,
+  isPlaying,
+  isLoading,
+  changeStation,
+  toggle,
+  setVolume,
+} = useRadioPlayer();
 
 let open = ref(false);
-let hls = null;
-let loadedUrl = null;
-let playbackRequest = 0;
-let volume = ref(null);
-let isPlaying = ref(false);
-let supportsMediaSession = ref(false);
-
-const radioPlayer = ref(null);
-
-const stationIndex = computed(() => {
-  let index = stations.map((s) => s.name).indexOf(lastRadioStation.value?.name);
-  return index >= 0 ? index : 0;
-});
-
-function isHlsUrl(url) {
-  return url.includes(".m3u8");
-}
-
-async function prepareStation(station, request) {
-  if (request === playbackRequest && loadedUrl !== station.url) {
-    if (isHlsUrl(station.url)) {
-      const { default: Hls } = await import("hls.js");
-      if (request === playbackRequest) {
-        if (Hls.isSupported()) {
-          if (!hls) hls = new Hls();
-          hls.loadSource(station.url);
-          hls.attachMedia(radioPlayer.value);
-        } else if (
-          radioPlayer.value.canPlayType("application/vnd.apple.mpegurl")
-        ) {
-          radioPlayer.value.src = station.url;
-        }
-        loadedUrl = station.url;
-      }
-    } else {
-      radioPlayer.value.src = station.url;
-      loadedUrl = station.url;
-    }
-  }
-}
-
-async function play() {
-  const station = lastRadioStation.value;
-  const request = ++playbackRequest;
-  await prepareStation(station, request);
-  if (request === playbackRequest && radioPlayer.value.paused) {
-    radioPlayer.value
-      .play()
-      .then(() => {
-        if (request === playbackRequest) {
-          isPlaying.value = true;
-          lastRadioStation.value.isPlaying = true;
-          navigator.mediaSession.playbackState = "playing";
-          trackGoogleEvent();
-        }
-      })
-      .catch((error) => {
-        if (request === playbackRequest) {
-          console.debug("Radio playback failed", error);
-          radioPlayer.value.pause();
-          isPlaying.value = false;
-          lastRadioStation.value.isPlaying = false;
-        }
-      });
-  }
-}
-
-function changeStation(station, startPlaying = true) {
-  pause();
-  lastRadioStation.value = station;
-
-  if (supportsMediaSession.value) {
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: lastRadioStation.value.name,
-      artist: "talale.it",
-      artwork: [
-        {
-          src: lastRadioStation.value.imgSrc,
-        },
-      ],
-    });
-    navigator.mediaSession.playbackState = "paused";
-  }
-
-  setVolume();
-  if (startPlaying) void play();
-}
-
-function previousStation() {
-  changeStation(
-    stations[
-      (stationIndex.value - (1 % stations.length) + stations.length) %
-        stations.length
-    ],
-    isPlaying.value,
-  );
-}
-
-function nextStation() {
-  changeStation(
-    stations[(stationIndex.value + 1) % stations.length],
-    isPlaying.value,
-  );
-}
-
-function pause() {
-  playbackRequest++;
-  if (!radioPlayer.value.paused) {
-    radioPlayer.value.pause();
-    isPlaying.value = false;
-    lastRadioStation.value.isPlaying = false;
-    navigator.mediaSession.playbackState = "paused";
-  }
-}
-
-function stop() {
-  playbackRequest++;
-  if (!radioPlayer.value.paused) {
-    radioPlayer.value.pause();
-    isPlaying.value = false;
-    lastRadioStation.value.isPlaying = false;
-    navigator.mediaSession.playbackState = "none";
-  }
-}
-
-function toggle() {
-  radioPlayer.value.paused ? void play() : pause();
-}
-
-function setVolume() {
-  radioPlayer.value.volume = volume.value / 100;
-  lastRadioStation.value.volume = volume.value / 100;
-}
-
-function trackGoogleEvent() {
-  window.dataLayerPush?.({
-    event: "radio_play",
-    radio_name: lastRadioStation.value?.name,
-  });
-}
-
-onMounted(() => {
-  supportsMediaSession.value = "mediaSession" in navigator;
-  volume.value = lastRadioStation.value?.volume
-    ? lastRadioStation.value.volume * 100
-    : 100;
-  changeStation(
-    lastRadioStation.value,
-    lastRadioStation.value.isPlaying ?? false,
-  );
-
-  if (supportsMediaSession.value) {
-    navigator.mediaSession.setActionHandler("play", function () {
-      void play();
-    });
-    navigator.mediaSession.setActionHandler("pause", function () {
-      pause();
-    });
-    navigator.mediaSession.setActionHandler("stop", () => {
-      stop();
-    });
-    navigator.mediaSession.setActionHandler("seekbackward", () => {
-      previousStation();
-    });
-    navigator.mediaSession.setActionHandler("seekforward", () => {
-      nextStation();
-    });
-    navigator.mediaSession.setActionHandler("previoustrack", () => {
-      previousStation();
-    });
-    navigator.mediaSession.setActionHandler("nexttrack", () => {
-      nextStation();
-    });
-  }
-});
 </script>
