@@ -17,6 +17,7 @@ const audioMocks = vi.hoisted(() => ({
   ),
 }));
 
+vi.mock("@src/data/posts", () => ({ posts: [] }));
 vi.mock("@src/lib/audioUtils", () => ({ audioUtils: audioMocks }));
 
 function setupAudioEnvironment() {

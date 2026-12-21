@@ -39,6 +39,16 @@ When adding a new page or route under `src/pages`, decide whether it must be inc
 - Update `test/sitemapFilter.test.ts` in the same change so the new page is explicitly covered as included or excluded.
 - Keep the sitemap section of `README.md` in sync when exclusions change.
 
+## Testing
+
+### No real HTTP calls in tests
+
+Tests must not perform undesired real HTTP requests (including WordPress GraphQL, IGDB, external APIs or relative API endpoints).
+
+- Mock `fetch`/`globalThis.fetch` when the code under test makes a request.
+- Mock modules that perform top-level HTTP requests at import time (for example `@src/data/posts`) so rendering components or pages does not trigger network traffic or content-collection warnings.
+- Stub network-dependent dependencies explicitly instead of relying on external services being available.
+
 ## Documentation
 
 ### Keep README in sync
