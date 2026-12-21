@@ -15,20 +15,18 @@ const {
 ---
 
 <ul class:list={["timeline timeline-vertical", className]}>
-  {
-    bullets.map((bullet, i) => (
-      <li>
-        <hr class={`${i == 0 ? "hidden" : ""}`} />
-        <div class="timeline-middle">
-          <Icon class="h-5 w-5 stroke-current" name={iconName} />
-        </div>
-        <div
-          class={`${i % 2 == 0 ? "timeline-end" : "timeline-start"} timeline-box`}
-        >
-          {bullet}
-        </div>
-        <hr class={`${i == bullets.length - 1 ? "hidden" : ""}`} />
-      </li>
-    ))
-  }
+  {bullets.map((bullet, i) => (
+    <li>
+      <hr class={`${i == 0 ? "hidden" : ""}`} />
+      <div class="timeline-middle">
+        <Icon class="h-5 w-5 stroke-current" name={iconName} />
+      </div>
+      <div
+        class={`${i % 2 == 0 ? "timeline-end" : "timeline-start"} timeline-box`}
+      >
+        {bullet}
+      </div>
+      <hr class={`${i == bullets.length - 1 ? "hidden" : ""}`} />
+    </li>
+  ))}
 </ul>

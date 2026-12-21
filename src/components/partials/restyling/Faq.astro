@@ -13,16 +13,14 @@ import Config from "@src/config/freelance.json";
     Domande frequenti
   </h2>
   <div class="mt-10 w-full space-y-2">
-    {
-      Config.faq.map((faqItem) => (
-        <div class="collapse-plus bg-base-200 collapse">
-          <input type="radio" name="restyling-faq" />
-          <div class="collapse-title text-lg font-bold">{faqItem.question}</div>
-          <div class="collapse-content">
-            <p class="py-4 opacity-90">{faqItem.answer}</p>
-          </div>
+    {Config.faq.map((faqItem) => (
+      <div class="collapse-plus bg-base-200 collapse">
+        <input type="radio" name="restyling-faq" />
+        <div class="collapse-title text-lg font-bold">{faqItem.question}</div>
+        <div class="collapse-content">
+          <p class="py-4 opacity-90">{faqItem.answer}</p>
         </div>
-      ))
-    }
+      </div>
+    ))}
   </div>
 </section>

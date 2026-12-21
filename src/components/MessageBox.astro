@@ -17,17 +17,14 @@ const { IUBENDA_POLICY_ID, ZIGHT_API_KEY } = import.meta.env;
         name="message"
         maxlength="300"
         placeholder={Config.messagebox.placeholder}
-        required></textarea>
-      {
-        ZIGHT_API_KEY && (
-          <div class="mx-auto mb-4">
-            <ZightRecorderButton client:idle apiKey={ZIGHT_API_KEY} />
-          </div>
-        )
-      }
-      <label
-        class="input input-primary flex w-full items-center gap-2 bg-transparent"
-      >
+        required
+      ></textarea>
+      {ZIGHT_API_KEY && (
+        <div class="mx-auto mb-4">
+          <ZightRecorderButton client:idle apiKey={ZIGHT_API_KEY} />
+        </div>
+      )}
+      <label class="input input-primary flex w-full items-center gap-2 bg-transparent">
         <Icon class="h-4 w-4 opacity-50" name="pixelarticons:mail" />
         <input
           type="email"
@@ -45,15 +42,18 @@ const { IUBENDA_POLICY_ID, ZIGHT_API_KEY } = import.meta.env;
             class="checkbox-primary checkbox checkbox-sm"
             id="privacy-check"
           />
-          <span class="label-text text-neutral"
-            >Ho letto e accetto la <a
+          <span class="label-text text-neutral">
+            Ho letto e accetto la{" "}
+            <a
               class="link"
               target="_blank"
               rel="noopener noreferrer"
               href={`https://www.iubenda.com/privacy-policy/${IUBENDA_POLICY_ID}`}
-              >Privacy Policy</a
-            >.</span
-          >
+            >
+              Privacy Policy
+            </a>
+            .
+          </span>
         </label>
       </fieldset>
       <div class="card-actions mt-2 justify-center">
@@ -61,8 +61,10 @@ const { IUBENDA_POLICY_ID, ZIGHT_API_KEY } = import.meta.env;
           id="submit-button"
           type="submit"
           class="btn btn-primary disabled:text-primary-content/50 aria-busy:loading uppercase"
-          disabled>Invia</button
+          disabled
         >
+          Invia
+        </button>
       </div>
     </div>
   </form>

@@ -25,39 +25,24 @@ if (rightEdge - leftEdge < Math.floor(size / 2) * 2) {
 ---
 
 <div class="join">
-  {
-    leftEdge > 1 && (
-      <a class={"btn join-item md:btn-lg uppercase"} href={`${url}/1/`}>
-        <Icon
-          class="h-6 w-6 stroke-current"
-          name="pixelarticons:chevron-left"
-        />
-      </a>
-    )
-  }
+  {leftEdge > 1 && (
+    <a class={"btn join-item md:btn-lg uppercase"} href={`${url}/1/`}>
+      <Icon class="h-6 w-6 stroke-current" name="pixelarticons:chevron-left" />
+    </a>
+  )}
 
-  {
-    Array.from({ length: rightEdge - leftEdge + 1 }).map((_, index) => (
-      <a
-        class={`btn join-item md:btn-lg uppercase ${currentPage == leftEdge + index ? "btn-active" : ""}`}
-        href={`${url}/${leftEdge + index}/`}
-      >
-        {leftEdge + index}
-      </a>
-    ))
-  }
+  {Array.from({ length: rightEdge - leftEdge + 1 }).map((_, index) => (
+    <a
+      class={`btn join-item md:btn-lg uppercase ${currentPage == leftEdge + index ? "btn-active" : ""}`}
+      href={`${url}/${leftEdge + index}/`}
+    >
+      {leftEdge + index}
+    </a>
+  ))}
 
-  {
-    rightEdge < lastPage && (
-      <a
-        class={"btn join-item md:btn-lg uppercase"}
-        href={`${url}/${lastPage}/`}
-      >
-        <Icon
-          class="h-6 w-6 stroke-current"
-          name="pixelarticons:chevron-right"
-        />
-      </a>
-    )
-  }
+  {rightEdge < lastPage && (
+    <a class={"btn join-item md:btn-lg uppercase"} href={`${url}/${lastPage}/`}>
+      <Icon class="h-6 w-6 stroke-current" name="pixelarticons:chevron-right" />
+    </a>
+  )}
 </div>

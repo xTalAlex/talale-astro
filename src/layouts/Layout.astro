@@ -101,7 +101,9 @@ const openGraph = {
       crossorigin
     />
 
-    {preconnect.map((href) => <link rel="preconnect" href={href} />)}
+    {preconnect.map((href) => (
+      <link rel="preconnect" href={href} />
+    ))}
 
     <link
       rel="alternate"
@@ -110,11 +112,9 @@ const openGraph = {
       href={`${Config.url}/rss.xml`}
     />
 
-    {
-      GOOGLE_TAG_MANAGER_ID && (
-        <GoogleTagManager gtmId={GOOGLE_TAG_MANAGER_ID} />
-      )
-    }
+    {GOOGLE_TAG_MANAGER_ID && (
+      <GoogleTagManager gtmId={GOOGLE_TAG_MANAGER_ID} />
+    )}
 
     <script>
       import { initAuthManager } from "@src/lib/authManager";
@@ -136,16 +136,14 @@ const openGraph = {
 
     <LoginModal />
 
-    {
-      TAWKTO_WIDGET_URL && (
-        <TawktoWidget
-          class="_iub_cs_activate-inline"
-          type={typeOptinScript}
-          data-cookieconsent="preferences, statistics"
-          data-iub-purposes="2,4"
-          data-widget={TAWKTO_WIDGET_URL}
-        />
-      )
-    }
+    {TAWKTO_WIDGET_URL && (
+      <TawktoWidget
+        class="_iub_cs_activate-inline"
+        type={typeOptinScript}
+        data-cookieconsent="preferences, statistics"
+        data-iub-purposes="2,4"
+        data-widget={TAWKTO_WIDGET_URL}
+      />
+    )}
   </body>
 </html>

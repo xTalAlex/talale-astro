@@ -13,30 +13,28 @@ const boardIndices = Array.from({ length: boardSize }, (_, i) => i);
   <div class="mb-24 flex items-center justify-center">
     <div class="">
       <div class="border-accent relative flex border-4">
-        {
-          boardIndices.map((colId) => {
-            return (
-              <div class="text-neutral-content">
-                {boardIndices.map((rowId) => {
-                  return (
-                    <div
-                      class="minesweeper-cell border-neutral-content hover:border-accent data-[value='1']:text-info data-[value='2']:text-warning data-[value='3']:text-error z-10 grid h-8 w-8 cursor-pointer place-items-center border-2 bg-gray-400 text-center font-black text-transparent shadow-inner select-none active:shadow-none data-[state=revealed]:bg-gray-200 md:h-10 md:w-10"
-                      id={`${colId * boardSize + rowId}`}
-                    />
-                  );
-                })}
-              </div>
-            );
-          })
-        }
+        {boardIndices.map((colId) => {
+          return (
+            <div class="text-neutral-content">
+              {boardIndices.map((rowId) => {
+                return (
+                  <div
+                    class="minesweeper-cell border-neutral-content hover:border-accent data-[value='1']:text-info data-[value='2']:text-warning data-[value='3']:text-error z-10 grid h-8 w-8 cursor-pointer place-items-center border-2 bg-gray-400 text-center font-black text-transparent shadow-inner select-none active:shadow-none data-[state=revealed]:bg-gray-200 md:h-10 md:w-10"
+                    id={`${colId * boardSize + rowId}`}
+                  />
+                );
+              })}
+            </div>
+          );
+        })}
       </div>
 
       <audio hidden id="electrode-cry" src={electrodeCrySound}></audio>
       <audio hidden id="item-found-fanfare" src={itemFoundFanfareSound}></audio>
 
       <div class="mt-6 text-center">
-        <button class="btn btn-accent uppercase" id="refresh"
-          >Refresh
+        <button class="btn btn-accent uppercase" id="refresh">
+          Refresh
           <Icon
             class="ml-1 h-5 w-4 stroke-current"
             name="pixelarticons:reload"

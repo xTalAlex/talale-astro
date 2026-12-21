@@ -37,11 +37,16 @@ import { lastDeployDate, formatDate } from "@src/lib/utils";
 </fieldset>
 
 <div class="mt-12 flex w-full items-center justify-center">
-  <div class="overflow-x-auto pb-4 select-none" id="search-results" hidden>
-  </div>
+  <div
+    class="overflow-x-auto pb-4 select-none"
+    id="search-results"
+    hidden
+  ></div>
   <div id="no-results" hidden>
     <Image class="h-24 w-auto" src={gargoyles} alt="Nessun risultato" />
-    <h4 class="text-center text-lg"><b>Nessun risultato</b></h4>
+    <h4 class="text-center text-lg">
+      <b>Nessun risultato</b>
+    </h4>
   </div>
   <div
     class="stats bg-primary text-primary-content cursor-default shadow-sm"
@@ -61,10 +66,7 @@ import { lastDeployDate, formatDate } from "@src/lib/utils";
 
 <template id="search-result-template">
   <a>
-    <div
-      class="badge badge-lg badge-primary badge-outline m-1 font-semibold whitespace-nowrap"
-    >
-    </div>
+    <div class="badge badge-lg badge-primary badge-outline m-1 font-semibold whitespace-nowrap"></div>
   </a>
 </template>
 

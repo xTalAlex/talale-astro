@@ -55,76 +55,68 @@ function colorGradients(background: string) {
 >
   <div
     class={`${colorGradients(background)} absolute inset-0 -z-10 h-[200%] w-[200%] -translate-x-1/4 bg-gradient-to-br from-10% transition duration-500 group-hover:-translate-x-1/2 group-hover:-translate-y-1/2`}
-  >
-  </div>
+  ></div>
   <div>
     <h3 class="font-bold uppercase">{name}</h3>
     <div>{description}</div>
 
     <div class="mt-6 text-5xl">
-      {amount}€{plus ? "+" : ""}{
-        amountInfo ? <span class="text-sm">{amountInfo}</span> : ""
-      }
+      {amount}€{plus ? "+" : ""}
+      {amountInfo ? <span class="text-sm">{amountInfo}</span> : ""}
     </div>
     <span class="text-sm">{info}</span>
     <div class="divider"></div>
     <div class="mt-6 space-y-4">
-      {
-        features.map((feature) => (
-          <div class="flex">
-            <Icon
-              class="mt-1 mr-2 h-4 w-4 stroke-current"
-              name="pixelarticons:checkbox"
-            />
-            <div>{feature}</div>
+      {features.map((feature) => (
+        <div class="flex">
+          <Icon
+            class="mt-1 mr-2 h-4 w-4 stroke-current"
+            name="pixelarticons:checkbox"
+          />
+          <div>{feature}</div>
+        </div>
+      ))}
+      {includesBaseServices && (
+        <div class="flex">
+          <Icon
+            class="mt-1 mr-2 h-4 w-4 stroke-current"
+            name="pixelarticons:checkbox"
+          />
+          <div class="flex flex-wrap items-baseline gap-x-1">
+            <a class="link" href="/services/#included-services">
+              Servizi base
+            </a>
+            <span>inclusi</span>
           </div>
-        ))
-      }
-      {
-        includesBaseServices && (
-          <div class="flex">
-            <Icon
-              class="mt-1 mr-2 h-4 w-4 stroke-current"
-              name="pixelarticons:checkbox"
-            />
-            <div class="flex flex-wrap items-baseline gap-x-1">
-              <a class="link" href="/services/#included-services">
-                Servizi base
-              </a>
-              <span>inclusi</span>
-            </div>
+        </div>
+      )}
+      {supportMonthsIncluded > 0 && (
+        <div class="flex">
+          <Icon
+            class="mt-1 mr-2 h-4 w-4 stroke-current"
+            name="pixelarticons:checkbox"
+          />
+          <div class="flex flex-wrap items-baseline gap-x-1">
+            <span>{supportMonthsIncluded}</span>
+            <span>{supportMonthsIncluded == 1 ? "mese" : "mesi"}</span>
+            <span>di</span>
+            <strong>{supportPrice.name}</strong>
+            <span>{supportMonthsIncluded == 1 ? "incluso" : "inclusi"}</span>
           </div>
-        )
-      }
-      {
-        supportMonthsIncluded > 0 && (
-          <div class="flex">
-            <Icon
-              class="mt-1 mr-2 h-4 w-4 stroke-current"
-              name="pixelarticons:checkbox"
-            />
-            <div class="flex flex-wrap items-baseline gap-x-1">
-              <span>{supportMonthsIncluded}</span>
-              <span
-                >{supportMonthsIncluded == 1 ? "mese" : "mesi"}</span
-              >
-              <span>di</span>
-              <strong>{supportPrice.name}</strong>
-              <span
-                >{supportMonthsIncluded == 1 ? "incluso" : "inclusi"}</span
-              >
-            </div>
-          </div>
-        )
-      }
+        </div>
+      )}
     </div>
   </div>
   <div class="divider"></div>
   <div class="mt-auto mb-0 flex flex-wrap gap-1 pb-6">
-    <a href="#contacts" class="btn btn-neutral uppercase">Contattami</a>
+    <a href="#contacts" class="btn btn-neutral uppercase">
+      Contattami
+    </a>
     <a
       href={`/services/${supportPrice.name == name ? "#support" : ""}`}
-      class="btn btn-ghost uppercase">Informazioni</a
+      class="btn btn-ghost uppercase"
     >
+      Informazioni
+    </a>
   </div>
 </div>

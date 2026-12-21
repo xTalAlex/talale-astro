@@ -21,15 +21,18 @@ const { policyId } = Astro.props;
       class="link link-hover inline-flex size-6 items-center justify-center"
       href="/privacy-policy/"
       aria-label="Apri la Privacy Policy"
-      ><Icon class="size-4 stroke-current" name="pixelarticons:external-link" />
+    >
+      <Icon class="size-4 stroke-current" name="pixelarticons:external-link" />
     </a>
   </div>
 
   <a
     href={`https://www.iubenda.com/privacy-policy/${policyId}/cookie-policy`}
     class="iubenda-white no-brand iubenda-noiframe iubenda-embed iubenda-noiframe"
-    title="Cookie Policy">Cookie Policy</a
+    title="Cookie Policy"
   >
+    Cookie Policy
+  </a>
 </div>
 <script is:inline type="text/javascript">
   (function (w, d) {

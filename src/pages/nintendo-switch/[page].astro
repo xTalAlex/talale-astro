@@ -51,35 +51,33 @@ const wishlistCatalog = page.data.map((game) => ({
 
     <WishList client:idle catalog={wishlistCatalog} />
 
-    {
-      page.data.length > 0 && (
-        <>
-          <div class="divider" />
+    {page.data.length > 0 && (
+      <>
+        <div class="divider" />
 
-          <div class="mx-auto mt-12 grid h-max place-items-center gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3">
-            {page.data.map((game) => (
-              <GameCard game={game} />
-            ))}
-          </div>
+        <div class="mx-auto mt-12 grid h-max place-items-center gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3">
+          {page.data.map((game) => (
+            <GameCard game={game} />
+          ))}
+        </div>
 
-          <div class="divider" />
+        <div class="divider" />
 
-          <div class="mx-auto mb-6 flex justify-center">
-            <button id="random-page-button" class="btn btn-accent uppercase">
-              Pagina a caso
-            </button>
-          </div>
+        <div class="mx-auto mb-6 flex justify-center">
+          <button id="random-page-button" class="btn btn-accent uppercase">
+            Pagina a caso
+          </button>
+        </div>
 
-          <div class="mx-auto flex justify-center">
-            <Pagination
-              currentPage={page.currentPage}
-              lastPage={page.lastPage}
-              url="/nintendo-switch"
-            />
-          </div>
-        </>
-      )
-    }
+        <div class="mx-auto flex justify-center">
+          <Pagination
+            currentPage={page.currentPage}
+            lastPage={page.lastPage}
+            url="/nintendo-switch"
+          />
+        </div>
+      </>
+    )}
   </div>
 </Layout>
 

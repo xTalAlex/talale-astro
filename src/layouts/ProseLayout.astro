@@ -10,9 +10,7 @@ const props = Astro.props.frontmatter || Astro.props;
 
 <Layout {...props}>
   <div class="card">
-    <div
-      class="prose card-body prose-a:break-all prose-figure:flex-col prose-code:overflow-scroll prose-code:wrap-break-word [&_code_a]:link [&_code_a]:link-secondary container mx-auto px-10 lg:max-w-4xl"
-    >
+    <div class="prose card-body prose-a:break-all prose-figure:flex-col prose-code:overflow-scroll prose-code:wrap-break-word [&_code_a]:link [&_code_a]:link-secondary container mx-auto px-10 lg:max-w-4xl">
       <slot />
     </div>
   </div>
