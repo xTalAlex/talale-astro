@@ -134,6 +134,12 @@ export async function getNintendoSwitch2() {
   return await getConsole("Nintendo Switch 2");
 }
 
+export async function getGames(query) {
+  const data = await fetchAPI("games", query);
+
+  return data ?? [];
+}
+
 export async function getGameStatuses() {
   const data = await fetchAPI("game_statuses", "fields *;");
 
@@ -146,8 +152,20 @@ export async function getGameTypes() {
   return data ?? [];
 }
 
-export async function getGames(query) {
-  const data = await fetchAPI("games", query);
+export async function getCharacters(query) {
+  const data = await fetchAPI("characters", query);
+
+  return data ?? [];
+}
+
+export async function getCharacterMugShots(query) {
+  const data = await fetchAPI("character_mug_shots", query);
+
+  return data ?? [];
+}
+
+export async function search(query) {
+  const data = await fetchAPI("search", query);
 
   return data ?? [];
 }
