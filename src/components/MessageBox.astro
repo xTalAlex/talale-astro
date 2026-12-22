@@ -1,10 +1,10 @@
 ---
 import { Icon } from "astro-icon/components";
 
-import ZightRecorderButton from "@src/components/vue/ZightRecorderButton.vue";
+import ScreenRecorder from "@src/components/vue/ScreenRecorder.vue";
 import Config from "@src/config/general.json";
 
-const { IUBENDA_POLICY_ID, ZIGHT_API_KEY } = import.meta.env;
+const { IUBENDA_POLICY_ID } = import.meta.env;
 ---
 
 <div class="h-full w-full">
@@ -19,11 +19,9 @@ const { IUBENDA_POLICY_ID, ZIGHT_API_KEY } = import.meta.env;
         placeholder={Config.messagebox.placeholder}
         required
       ></textarea>
-      {ZIGHT_API_KEY && (
-        <div class="mx-auto mb-4">
-          <ZightRecorderButton client:idle apiKey={ZIGHT_API_KEY} />
-        </div>
-      )}
+      <div class="mx-auto mb-4">
+        <ScreenRecorder client:visible />
+      </div>
       <label class="input input-primary flex w-full items-center gap-2 bg-transparent">
         <Icon class="h-4 w-4 opacity-50" name="pixelarticons:mail" />
         <input

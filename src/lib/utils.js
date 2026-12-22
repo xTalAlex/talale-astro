@@ -80,6 +80,23 @@ const stripHtml = (input) => {
     : "";
 };
 
+const formatDuration = (ms) => {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+};
+
+const formatFileSize = (bytes) => {
+  let formatted = "0 KB";
+  if (bytes >= 1024 * 1024) {
+    formatted = `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  } else if (bytes > 0) {
+    formatted = `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  }
+  return formatted;
+};
+
 const formatPrice = (price) => {
   const suffix = price?.amountInfo ? price.amountInfo : "";
   return `${price?.amount ?? 0}€${suffix}`;
@@ -109,5 +126,7 @@ export {
   slugify,
   stripHtml,
   formatPrice,
+  formatDuration,
+  formatFileSize,
   addPhonePrefix,
 };

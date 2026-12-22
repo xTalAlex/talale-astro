@@ -149,15 +149,19 @@ describe("message box", () => {
 
   it("appends the recorded video link to the message", () => {
     getMessage().value = "";
-    emitAppEvent("videoRecorded", { shareUrl: "https://share.zight.com/abc" });
+    emitAppEvent("videoRecorded", {
+      shareUrl: "https://storage.example/video/abc",
+    });
     expect(getMessage().value).toBe(
-      "Ho registrato un video messaggio: https://share.zight.com/abc",
+      "Ho registrato un video messaggio: https://storage.example/video/abc",
     );
 
-    emitAppEvent("videoRecorded", { shareUrl: "https://share.zight.com/def" });
+    emitAppEvent("videoRecorded", {
+      shareUrl: "https://storage.example/video/def",
+    });
     expect(getMessage().value).toBe(
-      "Ho registrato un video messaggio: https://share.zight.com/abc\n" +
-        "Ho registrato un video messaggio: https://share.zight.com/def",
+      "Ho registrato un video messaggio: https://storage.example/video/abc\n" +
+        "Ho registrato un video messaggio: https://storage.example/video/def",
     );
   });
 });
