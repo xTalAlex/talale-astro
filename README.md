@@ -56,7 +56,6 @@ _Personal website & portfolio built with modern web technologies_
 - 🔑 Password reset flow
 - 💬 Live chat integration (Tawkto)
 - 📧 Contact forms with Google Analytics tracking
-- 🎥 Video recording integration (Zight)
 - 🚀 SEO setup (sitemap, JSON-LD structured data, `llms.txt`, `robots.txt`)
 - 💼 Business pages (`/services`, `/restyling`, `/cv`, `/iubenda-partner`)
 
@@ -92,7 +91,6 @@ All variables live in `.env` (see [`.env.example`](./.env.example)).
 | `GOOGLE_TAG_MANAGER_ID`                                                                                                   | GTM container ID (optional, analytics disabled when empty)                                  |
 | `IUBENDA_SITE_ID` / `IUBENDA_POLICY_ID`                                                                                   | Iubenda cookie/consent integration (optional)                                               |
 | `TAWKTO_WIDGET_URL` / `TAWKTO_SECRET_KEY`                                                                                 | Tawkto chat widget and HMAC hash endpoint (`TAWKTO_API_KEY` also listed in `.env.example`)  |
-| `ZIGHT_API_KEY`                                                                                                           | Zight video recorder API key                                                                |
 | `KEYSTATIC_GITHUB_CLIENT_ID` / `KEYSTATIC_GITHUB_CLIENT_SECRET` / `KEYSTATIC_SECRET` / `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` | GitHub storage for Keystatic in production                                                  |
 | `SENTRY_AUTH_TOKEN`                                                                                                       | Optional Sentry auth token (listed in `.env.example`)                                       |
 
@@ -251,7 +249,7 @@ One-off events exchanged between islands and third-party scripts are defined in
 | ---------------- | ------------------------------------- | ---------------------------------------- | ---------------------------------------------------------- |
 | `quickSearch`    | Quick-search a game from the wishlist | `string` (slug / search text)            | `WishList.vue` → `scripts/gamesSearchbar.ts`               |
 | `refreshRanking` | Refresh Minesweeper leaderboard       | `undefined`                              | `scripts/minesweeper/result.ts` → `MinesweeperRanking.vue` |
-| `videoRecorded`  | Zight video recording completed       | `{ shareUrl, thumbnailUrl?, embedUrl? }` | `ZightRecorderButton.vue` → `scripts/messageBox.ts`        |
+| `videoRecorded`  | Video recording upload completed      | `{ shareUrl }`                           | recorder → `scripts/messageBox.ts`                         |
 | `tawktoLoaded`   | Tawkto widget script loaded           | `undefined`                              | inline Tawkto script → `TawktoWidget.astro`                |
 
 ### Shared State & Actions

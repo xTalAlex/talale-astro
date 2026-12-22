@@ -6,8 +6,6 @@ export interface AppEvents {
   refreshRanking: undefined;
   videoRecorded: {
     shareUrl: string;
-    thumbnailUrl?: string;
-    embedUrl?: string;
   };
   tawktoLoaded: undefined;
 }
