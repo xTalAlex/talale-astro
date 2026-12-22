@@ -38,6 +38,7 @@ _Personal website & portfolio built with modern web technologies_
 - **Email:** [Mailtrap](https://mailtrap.io) (HTTP API via `fetch`)
 - **Analytics:** Google Analytics / Google Tag Manager
 - **Interactive graphics:** Pixi.js, hls.js, canvas-confetti
+- **Screen recording:** [@talale/screen-recorder](https://github.com/xTalAlex/screen-recorder) (WebCodecs + mediabunny, MediaRecorder fallback), uploads to Supabase Storage
 - **Deployment:** Netlify (`@astrojs/netlify`)
 - **Testing:** Vitest + happy-dom (SSR environment for Astro Container API tests, client environment for mounted Vue components)
 - **Headless CMS:** [Keystatic](https://keystatic.com) — local + GitHub-backed content editing via [`keystatic.config.tsx`](./keystatic.config.tsx), mounted at `/keystatic`
@@ -56,7 +57,7 @@ _Personal website & portfolio built with modern web technologies_
 - 🔑 Password reset flow
 - 💬 Live chat integration (Tawkto)
 - 📧 Contact forms with Google Analytics tracking
-- 🎥 Video recording integration (Zight)
+- 🎥 Contact form screen recording (screen + audio, max 10 minutes, Supabase Storage)
 - 🚀 SEO setup (sitemap, JSON-LD structured data, `llms.txt`, `robots.txt`)
 - 💼 Business pages (`/services`, `/restyling`, `/cv`, `/iubenda-partner`)
 
@@ -92,7 +93,9 @@ All variables live in `.env` (see [`.env.example`](./.env.example)).
 | `GOOGLE_TAG_MANAGER_ID`                                                                                                   | GTM container ID (optional, analytics disabled when empty)                                  |
 | `IUBENDA_SITE_ID` / `IUBENDA_POLICY_ID`                                                                                   | Iubenda cookie/consent integration (optional)                                               |
 | `TAWKTO_WIDGET_URL` / `TAWKTO_SECRET_KEY`                                                                                 | Tawkto chat widget and HMAC hash endpoint (`TAWKTO_API_KEY` also listed in `.env.example`)  |
-| `ZIGHT_API_KEY`                                                                                                           | Zight video recorder API key                                                                |
+| `SUPABASE_PROJECT_ID`                                                                                                     | Supabase project id used to derive the Storage API URL (server-side)                        |
+| `SUPABASE_SECRET`                                                                                                         | Supabase secret key (`sb_secret_...`) for Storage signed uploads/validation (server-side)   |
+| `SUPABASE_BUCKET`                                                                                                         | Supabase Storage bucket for screen recordings (e.g. `box`)                                  |
 | `KEYSTATIC_GITHUB_CLIENT_ID` / `KEYSTATIC_GITHUB_CLIENT_SECRET` / `KEYSTATIC_SECRET` / `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` | GitHub storage for Keystatic in production                                                  |
 | `SENTRY_AUTH_TOKEN`                                                                                                       | Optional Sentry auth token (listed in `.env.example`)                                       |
 
@@ -102,6 +105,13 @@ All variables live in `.env` (see [`.env.example`](./.env.example)).
 - The generated client is written to `prisma/generated` (regenerated on `postinstall`).
 - `DIRECT_URL` is used by [`prisma.config.ts`](./prisma.config.ts) for migration commands.
 - Common commands: `npx prisma migrate dev`, `npx prisma migrate deploy`, `npx prisma studio`, or via the `npm run prisma` wrapper.
+
+### Screen recordings (Supabase Storage)
+
+- Capture, audio mixing and encoding live in the external [`@talale/screen-recorder`](https://github.com/xTalAlex/screen-recorder) package: it captures screen + microphone/system audio with `getDisplayMedia`/`getUserMedia`, mixes audio via `AudioContext`, and encodes with WebCodecs + mediabunny (WebM VP9/Opus with quality `high`, 15 fps, 720p max, keyframe every 5 s, Opus 48 kbps mono; MediaRecorder fallback for browsers without WebCodecs). `useScreenRecorder` passes the app limits (`MAX_SCREEN_RECORDING_DURATION_MS` = 10 minutes, `SCREEN_RECORDING_SIZE_BUDGET_BYTES` = 50 MB) so recording auto-stops at 10 minutes or when encoded payload reaches 90% of the budget. `ScreenRecorder.vue`, `ScreenRecorderSetup.vue` and `ScreenRecorderPreview.vue` are the contact-form UI; site-specific composables, upload and validation stay in `src/lib/screenRecording/`.
+- Upload flow: `POST /api/screen-recordings` validates metadata, applies an hourly per-IP rate limit (hashed IP), associates logged-in users via Better Auth, creates a `pending` `ScreenRecording` row and returns a Supabase signed upload URL; the browser `PUT`s the blob directly to Storage with progress; `POST /api/screen-recordings/:id/complete` verifies the stored object size/MIME, marks it `ready` (or deletes it and marks `rejected`) and returns the public unlisted URL, appended to the message via the `videoRecorded` event. Client upload errors are mapped to Italian messages in `src/lib/screenRecording/upload.ts`.
+- Database: Prisma model `ScreenRecording` (`screen_recording` table) with `userId`, `title` (max 200 chars), `path`, `mimeType`, `sizeBytes`, `durationMs`, `status` (`pending`/`ready`/`rejected`), `ipHash`, `createdAt`, `updatedAt`, CHECK constraints and indexes; queries live in `src/lib/database/screenRecording.js`. Row Level Security is enabled (no policies) on all `public` tables; the app accesses the DB server-side via Prisma.
+- Storage bucket: `SUPABASE_BUCKET` (e.g. `box`), public/unlisted, allowed MIME types `video/webm` and `video/mp4`, file size limit under the Supabase Free 50 MB cap (code limit 47 MB, DB CHECK `<= 49283072`). Env: `SUPABASE_PROJECT_ID`, `SUPABASE_SECRET`, `SUPABASE_BUCKET` (S3 keys/region not needed).
 
 ### Available Scripts
 
@@ -247,12 +257,12 @@ One-off events exchanged between islands and third-party scripts are defined in
 [`src/lib/appEvents.ts`](./src/lib/appEvents.ts) and use the `emitAppEvent` /
 `onAppEvent` helpers.
 
-| Event            | Description                           | Detail                                   | Producer / Consumer                                        |
-| ---------------- | ------------------------------------- | ---------------------------------------- | ---------------------------------------------------------- |
-| `quickSearch`    | Quick-search a game from the wishlist | `string` (slug / search text)            | `WishList.vue` → `scripts/gamesSearchbar.ts`               |
-| `refreshRanking` | Refresh Minesweeper leaderboard       | `undefined`                              | `scripts/minesweeper/result.ts` → `MinesweeperRanking.vue` |
-| `videoRecorded`  | Zight video recording completed       | `{ shareUrl, thumbnailUrl?, embedUrl? }` | `ZightRecorderButton.vue` → `scripts/messageBox.ts`        |
-| `tawktoLoaded`   | Tawkto widget script loaded           | `undefined`                              | inline Tawkto script → `TawktoWidget.astro`                |
+| Event            | Description                           | Detail                        | Producer / Consumer                                        |
+| ---------------- | ------------------------------------- | ----------------------------- | ---------------------------------------------------------- |
+| `quickSearch`    | Quick-search a game from the wishlist | `string` (slug / search text) | `WishList.vue` → `scripts/gamesSearchbar.ts`               |
+| `refreshRanking` | Refresh Minesweeper leaderboard       | `undefined`                   | `scripts/minesweeper/result.ts` → `MinesweeperRanking.vue` |
+| `videoRecorded`  | Screen recording upload completed     | `{ shareUrl }`                | `ScreenRecorder.vue` → `scripts/messageBox.ts`             |
+| `tawktoLoaded`   | Tawkto widget script loaded           | `undefined`                   | inline Tawkto script → `TawktoWidget.astro`                |
 
 ### Shared State & Actions
 
