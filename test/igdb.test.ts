@@ -13,7 +13,7 @@ const jsonResponse = (body: unknown, status = 200) =>
 
 describe("igdb", () => {
   beforeEach(() => {
-    // igdb reads import.meta.env when the module is loaded, so env stubs must
+    // igdb reads process.env when the module is loaded, so env stubs must
     // be applied and the module re-imported dynamically before calling it.
     vi.stubEnv("IGDB_CLIENT", "client-id");
     vi.stubEnv("IGDB_SECRET", "client-secret");

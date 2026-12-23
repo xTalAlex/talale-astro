@@ -1,10 +1,5 @@
 type NavigationItem =
-  | "posts"
-  | "projects"
-  | "general"
-  | "freelance"
-  | "llmsContext"
-  | "ads";
+  "posts" | "projects" | "general" | "freelance" | "llmsContext" | "ads";
 
 export const navigation: Record<"Content" | "Settings", NavigationItem[]> = {
   Content: ["posts", "projects"],

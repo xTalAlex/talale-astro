@@ -12,8 +12,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "test": "vitest",
-    "lint": "npx eslint src test",
-    "prettier": "npx prettier ./src --write --list-different",
+    "lint": "npx eslint src test keystatic",
+    "prettier": "npx prettier ./src ./test ./keystatic --write --list-different",
     "check": "astro check",
     "prisma": "prisma",
     "postinstall": "prisma generate"

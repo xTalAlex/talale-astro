@@ -1,4 +1,5 @@
 import { collection, fields } from "@keystatic/core";
+
 import { requiredUploadImage, titleSlugField, uploadImage } from "../shared";
 
 export const projects = collection({

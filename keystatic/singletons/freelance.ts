@@ -1,4 +1,5 @@
 import { fields, singleton } from "@keystatic/core";
+
 import { pixelartIconDescription, uploadImage } from "../shared";
 
 export const freelance = singleton({

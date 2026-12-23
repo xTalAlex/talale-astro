@@ -1,4 +1,5 @@
 import { collection, fields } from "@keystatic/core";
+
 import { requiredUploadImage, titleSlugField } from "../shared";
 
 export const posts = collection({
