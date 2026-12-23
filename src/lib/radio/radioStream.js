@@ -3,7 +3,7 @@ export function createRadioStream(audioPlayer) {
   let loadedUrl = null;
 
   async function prepareHlsStation(station, isCurrentPlaybackRequest) {
-    const { default: Hls } = await import("hls.js");
+    const { default: Hls } = await import("hls.js/light");
     if (isCurrentPlaybackRequest()) {
       if (Hls.isSupported()) {
         if (!hls) hls = new Hls();

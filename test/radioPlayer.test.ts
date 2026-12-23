@@ -23,7 +23,7 @@ const hlsMock = vi.hoisted(() => {
   return { Hls, loadSource, attachMedia };
 });
 
-vi.mock("hls.js", () => ({ default: hlsMock.Hls }));
+vi.mock("hls.js/light", () => ({ default: hlsMock.Hls }));
 
 const getStationButton = (name: string) =>
   Array.from(document.querySelectorAll("button")).find((button) =>
