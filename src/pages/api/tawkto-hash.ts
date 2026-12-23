@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { getSecret } from "astro:env/server";
 import CryptoJS from "crypto-js";
 
 export const prerender = false;
@@ -15,7 +16,7 @@ export const POST: APIRoute = async ({ request }) => {
       status = 400;
       payload = { error: "Missing email" };
     } else {
-      const key = process.env.TAWKTO_SECRET_KEY;
+      const key = getSecret("TAWKTO_SECRET_KEY");
 
       if (!key) {
         console.error("TAWKTO_SECRET_KEY is not configured");

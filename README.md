@@ -79,7 +79,7 @@ npm run dev                 # start the dev server at http://localhost:4321
 
 ### Environment Variables
 
-All variables live in `.env` (see [`.env.example`](./.env.example)).
+All variables live in `.env` (see [`.env.example`](./.env.example)). Server modules read runtime secrets with `getSecret()` from `astro:env/server`, which uses `.env` in dev and the runtime environment on Netlify in production.
 
 | Variable                                                                                                                  | Purpose                                                                                     |
 | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |

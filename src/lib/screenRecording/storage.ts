@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { getSecret } from "astro:env/server";
 
 import { getSupabaseConfig } from "@src/lib/supabase";
 
@@ -15,7 +16,7 @@ interface ScreenRecordingStorageContext {
 
 function getScreenRecordingStorage(): ScreenRecordingStorageContext | null {
   const config = getSupabaseConfig();
-  const bucket = process.env.SUPABASE_BUCKET?.trim() ?? "";
+  const bucket = getSecret("SUPABASE_BUCKET")?.trim() ?? "";
   const context =
     config !== null && bucket.length > 0
       ? { client: config.client, bucket }

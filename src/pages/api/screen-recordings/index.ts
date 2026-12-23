@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 
 import type { APIRoute } from "astro";
+import { getSecret } from "astro:env/server";
 
 import { auth } from "@src/lib/auth";
 import {
@@ -56,7 +57,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         const userId = session?.user?.id ?? null;
         const ip = (clientAddress ?? "").trim() || "unknown";
         const secret =
-          process.env.BETTER_AUTH_SECRET ?? "screen-recording-rate-limit";
+          getSecret("BETTER_AUTH_SECRET") ?? "screen-recording-rate-limit";
         const ipHash = createHash("sha256")
           .update(`${secret}:${ip}`)
           .digest("hex");

@@ -1,5 +1,6 @@
 import { i18n, locales } from "@better-auth/i18n";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { getSecret } from "astro:env/server";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { admin } from "better-auth/plugins";
@@ -10,14 +11,14 @@ import { logMailError, sendMail } from "@src/lib/mailer";
 import { PrismaClient } from "../../prisma/generated/client";
 
 const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: getSecret("DATABASE_URL"),
 });
 
 const prisma = new PrismaClient({ adapter });
 
 export const auth = betterAuth({
   appName: Config.title,
-  baseURL: process.env.BETTER_AUTH_URL,
+  baseURL: getSecret("BETTER_AUTH_URL"),
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
@@ -56,8 +57,8 @@ export const auth = betterAuth({
   },
   socialProviders: {
     google: {
-      clientId: process.env.GOOGLE_AUTH_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_AUTH_CLIENT_SECRET,
+      clientId: getSecret("GOOGLE_AUTH_CLIENT_ID"),
+      clientSecret: getSecret("GOOGLE_AUTH_CLIENT_SECRET"),
     },
   },
   user: {

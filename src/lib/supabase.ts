@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { getSecret } from "astro:env/server";
 
 export interface SupabaseConfig {
   url: string;
@@ -10,8 +11,8 @@ export function getSupabaseProjectUrl(projectId: string): string {
 }
 
 export function getSupabaseConfig(): SupabaseConfig | null {
-  const projectId = process.env.SUPABASE_PROJECT_ID;
-  const secret = process.env.SUPABASE_SECRET;
+  const projectId = getSecret("SUPABASE_PROJECT_ID");
+  const secret = getSecret("SUPABASE_SECRET");
   let config: SupabaseConfig | null = null;
 
   if (typeof projectId === "string" && projectId.length > 0 && secret) {
