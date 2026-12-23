@@ -15,6 +15,10 @@ Do not use **early returns**, not even as guard clauses.
 
 Never declare `class` in scripts, including tests and build scripts. Model behavior with plain functions, objects, closures or factory functions instead.
 
+### File length limit
+
+No code or test file may exceed **150 lines** (blank lines and comments included). Split a file by responsibility before it reaches the limit. Never add lines to an existing file already over 150 lines: split it first.
+
 ## Framework choice (Astro vs Vue)
 
 Astro is the default; use Vue only for interactive islands. Existing components may be proposed for refactoring (including Astro↔Vue) when there is a concrete improvement in code simplicity, state correctness, maintainability or real client-side weight. State each proposal once with its concrete benefit.
