@@ -31,7 +31,6 @@ vi.mock("astro:env/server", () => ({
 vi.mock("@src/lib/database", () => mocks.db);
 vi.mock("@src/lib/auth", () => ({ auth: { api: mocks.auth } }));
 vi.mock("@src/lib/supabase", () => mocks.supabase);
-
 cleanupAfterEach();
 
 const meta = {
@@ -43,13 +42,11 @@ const meta = {
 const ID = "rec-1";
 const PATH = `screen-recordings/${ID}/video.webm`;
 const URL = `https://storage.example/public/${PATH}`;
-
 const response = (status: number, body: unknown) => ({
   ok: status >= 200 && status < 300,
   status,
   json: async () => body,
 });
-
 const createReq = (body: unknown) =>
   ({
     request: new Request("http://localhost/api/screen-recordings", {
@@ -58,7 +55,6 @@ const createReq = (body: unknown) =>
     }),
     clientAddress: "203.0.113.10",
   }) as unknown as Parameters<typeof createScreenRecordingUpload>[0];
-
 const completeReq = () =>
   ({ params: { id: ID } }) as unknown as Parameters<
     typeof completeScreenRecording
@@ -118,7 +114,6 @@ describe("screen recording", () => {
     vi.stubGlobal("fetch", fetchMock);
     vi.stubGlobal("XMLHttpRequest", XHR);
     const onProgress = vi.fn();
-
     const promise = uploadScreenRecording({
       blob: new Blob(["video"], { type: "video/webm" }),
       mimeType: "video/webm",
@@ -127,13 +122,8 @@ describe("screen recording", () => {
       onProgress,
     });
     await vi.waitFor(() => expect(xhr).not.toBeNull());
-    xhr.upload.onprogress({
-      lengthComputable: true,
-      loaded: 5,
-      total: 10,
-    });
+    xhr.upload.onprogress({ lengthComputable: true, loaded: 5, total: 10 });
     xhr.onload();
-
     await expect(promise).resolves.toBe(URL);
     expect(onProgress.mock.calls.map(([value]) => value)).toEqual([0, 50, 100]);
     expect(fetchMock.mock.calls[1][0]).toBe(
@@ -142,19 +132,20 @@ describe("screen recording", () => {
   });
 
   it("validates requests, enforces the rate limit and creates a signed upload", async () => {
-    const invalid = await createScreenRecordingUpload(
-      createReq({ ...meta, mimeType: "text/html" }),
-    );
-    expect(invalid.status).toBe(400);
-
+    expect(
+      (
+        await createScreenRecordingUpload(
+          createReq({ ...meta, mimeType: "text/html" }),
+        )
+      ).status,
+    ).toBe(400);
     mocks.db.countRecentScreenRecordingsByIp.mockResolvedValue(10);
-    const limited = await createScreenRecordingUpload(createReq(meta));
-    expect(limited.status).toBe(429);
-
+    expect((await createScreenRecordingUpload(createReq(meta))).status).toBe(
+      429,
+    );
     mocks.db.countRecentScreenRecordingsByIp.mockResolvedValue(0);
     mocks.auth.getSession.mockResolvedValue({ user: { id: "user-1" } });
     const created = await createScreenRecordingUpload(createReq(meta));
-
     expect(created.status).toBe(201);
     const payload = await created.json();
     expect(payload).toEqual({
@@ -178,7 +169,6 @@ describe("screen recording", () => {
       path: PATH,
       status: "pending",
     });
-
     const completed = await completeScreenRecording(completeReq());
     expect(completed.status).toBe(200);
     expect(await completed.json()).toEqual({ data: { url: URL } });
@@ -186,7 +176,6 @@ describe("screen recording", () => {
       status: "ready",
       sizeBytes: 500_000,
     });
-
     mocks.sdk.list.mockResolvedValue({
       data: [
         {
@@ -202,5 +191,24 @@ describe("screen recording", () => {
     expect(mocks.db.updateScreenRecordingStatus).toHaveBeenCalledWith(ID, {
       status: "rejected",
     });
+  });
+
+  it("keeps ready and rejected recordings idempotent", async () => {
+    mocks.db.getScreenRecordingById.mockResolvedValue({
+      id: ID,
+      path: PATH,
+      status: "ready",
+    });
+    const ready = await completeScreenRecording(completeReq());
+    expect(ready.status).toBe(200);
+    expect(await ready.json()).toEqual({ data: { url: URL } });
+    mocks.db.getScreenRecordingById.mockResolvedValue({
+      id: ID,
+      path: PATH,
+      status: "rejected",
+    });
+    expect((await completeScreenRecording(completeReq())).status).toBe(400);
+    expect(mocks.sdk.list).not.toHaveBeenCalled();
+    expect(mocks.sdk.remove).not.toHaveBeenCalled();
   });
 });
