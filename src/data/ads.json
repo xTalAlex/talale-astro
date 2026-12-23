@@ -32,8 +32,8 @@
     },
     {
       "name": "Blacklist (Parole chiave escluse)",
-      "description": "Da incollare nella sezione 'Parole chiave escluse' di Google Ads a corrispondenza generica (senza virgolette).",
-      "keywords": "economico\nlow cost\nwordpress\nwp\nelementor\nwix\nshopify\njoomla\nprestashop\nfai da te\ntemplate\ncorso\ncorsi\ntutorial\nguida\ncome diventare\ncome fare\nstipendio\nguadagno\nquanto guadagna\nsalary\nlavoro\nassumere\ncerchiamo\ncurriculum\ngratis\ngratuito\ngratuita\ncos'è\ncosa è\ndifferenza\nmigliore\nmiglior\ntop\nclassifica\nrecensione\nrecensioni\nopinioni\ntasse\ninps\npartita iva\nforfettario\nbootcamp\narcheologici\nstorici\nturistici\nindustriali\nreligiosi\nprezzo\nprezzi\ncosto\ncosti\nofferta\nesempio\nesempi\ngratuiti\ngratuite\naudit\nvalutare\nvendere il sito\nfreelance cerco\nlombardia"
+      "description": "Da incollare nella sezione 'Parole chiave escluse' di Google Ads così com'è: senza virgolette = corrispondenza generica, tra virgolette = corrispondenza a frase.",
+      "keywords": "\"3d website inspiration\"\naltervista\n\"aprire un blog\"\narcheologici\nassumere\naudit\nbootcamp\ncanva\ncerchiamo\nclassifica\n\"claude website design\"\n\"cloudflare pages\"\ncolori\n\"come costruire\"\n\"come costruire un sito web da soli\"\ncome creare\ncome diventare\ncome fare\n\"come si crea\"\n\"come si fa\"\ncorsi\ncorso\ncos'è\ncosa è\ncosti\ncosto\ncurriculum\ndifferenza\neconomico\nelementor\nesempi\nesempio\nfai da te\nflazio\nforfettario\nfreelance cerco\n\"google sites\"\ngrafiche\ngratis\ngratuita\ngratuite\ngratuiti\ngratuito\nguadagno\nguida\nhosting\nindustriali\ninps\ninspiration\ninspo\njoomla\nlavoro\nliferay\nlombardia\nlow cost\nmagento\nmiglior\nmigliore\nnetlify\nofferta\nopinioni\npantheon\npartita iva\nportfolio\nprestashop\nprezzi\nprezzo\nquanto costa\nquanto guadagna\nrecensione\nrecensioni\nreligiosi\nsalary\nshopify\n\"sites google\"\n\"sito personale\"\n\"static run\"\nstipendio\nstorici\ntasse\ntemi\ntemplate\ntiiny\ntop\nturistici\ntutorial\nvalutare\nvendere il sito\nwebify\n\"website\"\nwix\nwordpress\nwp"
     }
   ]
 }
