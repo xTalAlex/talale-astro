@@ -37,7 +37,8 @@ _Personal website & portfolio built with modern web technologies_
 - **ORM:** [Prisma](https://www.prisma.io) (PostgreSQL, `@prisma/adapter-pg`)
 - **Email:** [Mailtrap](https://mailtrap.io) (HTTP API via `fetch`)
 - **Analytics:** Google Analytics / Google Tag Manager
-- **Interactive graphics:** Pixi.js, hls.js, canvas-confetti
+- **Media & graphics:** Pixi.js, hls.js, canvas-confetti
+- **Screen recording:** [`@talale/screen-recorder`](https://github.com/xTalAlex/screen-recorder) (WebCodecs + MediaRecorder fallback), contact-form recordings uploaded to Supabase Storage
 - **Deployment:** Netlify (`@astrojs/netlify`)
 - **Testing:** Vitest + happy-dom (SSR environment for Astro Container API tests, client environment for mounted Vue components)
 - **Headless CMS:** [Keystatic](https://keystatic.com) — local + GitHub-backed content editing via [`keystatic.config.tsx`](./keystatic.config.tsx), mounted at `/keystatic`
@@ -56,6 +57,7 @@ _Personal website & portfolio built with modern web technologies_
 - 🔑 Password reset flow
 - 💬 Live chat integration (Tawkto)
 - 📧 Contact forms with Google Analytics tracking
+- 🎥 Screen recording in the contact form via [`@talale/screen-recorder`](https://github.com/xTalAlex/screen-recorder) (screen + microphone, max 10 minutes, uploaded to the Supabase Storage bucket configured by `SUPABASE_BUCKET`, e.g. `box`)
 - 🚀 SEO setup (sitemap, JSON-LD structured data, `llms.txt`, `robots.txt`)
 - 💼 Business pages (`/services`, `/restyling`, `/cv`, `/iubenda-partner`)
 
@@ -90,7 +92,8 @@ All variables live in `.env` (see [`.env.example`](./.env.example)).
 | `IGDB_CLIENT` / `IGDB_SECRET` / `IGDB_ENDPOINT`                                                                           | IGDB API credentials for the games catalog (endpoint defaults to `https://api.igdb.com/v4`) |
 | `GOOGLE_TAG_MANAGER_ID`                                                                                                   | GTM container ID (optional, analytics disabled when empty)                                  |
 | `IUBENDA_SITE_ID` / `IUBENDA_POLICY_ID`                                                                                   | Iubenda cookie/consent integration (optional)                                               |
-| `TAWKTO_WIDGET_URL` / `TAWKTO_SECRET_KEY`                                                                                 | Tawkto chat widget and HMAC hash endpoint (`TAWKTO_API_KEY` also listed in `.env.example`)  |
+| `TAWKTO_WIDGET_URL` / `TAWKTO_SECRET_KEY`                                                                                 | Tawkto chat widget and HMAC hash endpoint                                                   |
+| `SUPABASE_PROJECT_ID` / `SUPABASE_SECRET` / `SUPABASE_BUCKET`                                                             | Supabase Storage for screen recordings (bucket e.g. `box`, server-side)                     |
 | `KEYSTATIC_GITHUB_CLIENT_ID` / `KEYSTATIC_GITHUB_CLIENT_SECRET` / `KEYSTATIC_SECRET` / `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` | GitHub storage for Keystatic in production                                                  |
 | `SENTRY_AUTH_TOKEN`                                                                                                       | Optional Sentry auth token (listed in `.env.example`)                                       |
 
@@ -249,7 +252,7 @@ One-off events exchanged between islands and third-party scripts are defined in
 | ---------------- | ------------------------------------- | ----------------------------- | ---------------------------------------------------------- |
 | `quickSearch`    | Quick-search a game from the wishlist | `string` (slug / search text) | `WishList.vue` → `scripts/gamesSearchbar.ts`               |
 | `refreshRanking` | Refresh Minesweeper leaderboard       | `undefined`                   | `scripts/minesweeper/result.ts` → `MinesweeperRanking.vue` |
-| `videoRecorded`  | Video recording upload completed      | `{ shareUrl }`                | recorder → `scripts/messageBox.ts`                         |
+| `videoRecorded`  | Screen recording upload completed     | `{ shareUrl }`                | `ScreenRecorder.vue` → `scripts/messageBox.ts`             |
 | `tawktoLoaded`   | Tawkto widget script loaded           | `undefined`                   | inline Tawkto script → `TawktoWidget.astro`                |
 
 ### Shared State & Actions
