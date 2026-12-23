@@ -245,12 +245,12 @@ One-off events exchanged between islands and third-party scripts are defined in
 [`src/lib/appEvents.ts`](./src/lib/appEvents.ts) and use the `emitAppEvent` /
 `onAppEvent` helpers.
 
-| Event            | Description                           | Detail                                   | Producer / Consumer                                        |
-| ---------------- | ------------------------------------- | ---------------------------------------- | ---------------------------------------------------------- |
-| `quickSearch`    | Quick-search a game from the wishlist | `string` (slug / search text)            | `WishList.vue` → `scripts/gamesSearchbar.ts`               |
-| `refreshRanking` | Refresh Minesweeper leaderboard       | `undefined`                              | `scripts/minesweeper/result.ts` → `MinesweeperRanking.vue` |
-| `videoRecorded`  | Video recording upload completed      | `{ shareUrl }`                           | recorder → `scripts/messageBox.ts`                         |
-| `tawktoLoaded`   | Tawkto widget script loaded           | `undefined`                              | inline Tawkto script → `TawktoWidget.astro`                |
+| Event            | Description                           | Detail                        | Producer / Consumer                                        |
+| ---------------- | ------------------------------------- | ----------------------------- | ---------------------------------------------------------- |
+| `quickSearch`    | Quick-search a game from the wishlist | `string` (slug / search text) | `WishList.vue` → `scripts/gamesSearchbar.ts`               |
+| `refreshRanking` | Refresh Minesweeper leaderboard       | `undefined`                   | `scripts/minesweeper/result.ts` → `MinesweeperRanking.vue` |
+| `videoRecorded`  | Video recording upload completed      | `{ shareUrl }`                | recorder → `scripts/messageBox.ts`                         |
+| `tawktoLoaded`   | Tawkto widget script loaded           | `undefined`                   | inline Tawkto script → `TawktoWidget.astro`                |
 
 ### Shared State & Actions
 
@@ -269,14 +269,6 @@ Rules of thumb:
 - shared state → nanostores + actions in `src/lib`;
 - one-off commands between islands → `emitAppEvent` / `onAppEvent`;
 - avoid dispatching raw `CustomEvent`s: register events in `AppEvents` and use `emitAppEvent` / `onAppEvent`;
-
-## 🗺️ Roadmap
-
-- [ ] **eBay API Integration** - Display product listings
-- [ ] **E-commerce Template** - Integration with Crystallize
-- [ ] **Throttling wishlist DB operations** - Avoid DB calls spam
-- [ ] **IGDB backend API** - Handle operations via API endpoints
-- [ ] **Digimon API** - For fun
 
 ## ⚠️ Known Issues
 
