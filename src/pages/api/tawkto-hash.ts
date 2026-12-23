@@ -15,7 +15,7 @@ export const POST: APIRoute = async ({ request }) => {
       status = 400;
       payload = { error: "Missing email" };
     } else {
-      const key = import.meta.env.TAWKTO_SECRET_KEY;
+      const key = process.env.TAWKTO_SECRET_KEY;
 
       if (!key) {
         console.error("TAWKTO_SECRET_KEY is not configured");

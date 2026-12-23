@@ -11,9 +11,9 @@ const MAILTRAP_TIMEOUT_MS = 8000;
  * }} mail
  */
 export async function sendMail({ to, subject, html }) {
-  const token = import.meta.env.MAILTRAP_API_TOKEN;
-  const senderEmail = import.meta.env.MAILTRAP_SENDER_EMAIL;
-  const senderName = import.meta.env.MAILTRAP_SENDER_NAME;
+  const token = process.env.MAILTRAP_API_TOKEN;
+  const senderEmail = process.env.MAILTRAP_SENDER_EMAIL;
+  const senderName = process.env.MAILTRAP_SENDER_NAME;
 
   if (!token || !senderEmail) {
     throw new Error("Missing Mailtrap configuration");

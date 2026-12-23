@@ -5,9 +5,9 @@
  *  @todo character + mug shot
  **/
 
-const API_URL = import.meta.env.IGDB_ENDPOINT ?? "https://api.igdb.com/v4";
-const API_CLIENT = import.meta.env.IGDB_CLIENT;
-const API_SECRET = import.meta.env.IGDB_SECRET;
+const API_URL = process.env.IGDB_ENDPOINT ?? "https://api.igdb.com/v4";
+const API_CLIENT = process.env.IGDB_CLIENT;
+const API_SECRET = process.env.IGDB_SECRET;
 
 const TOKEN_SAFETY_WINDOW_MS = 5 * 60 * 1000;
 const RATE_LIMIT_MS = 250;
