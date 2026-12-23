@@ -21,7 +21,9 @@ const getMenuHeaderRadioIcon = () =>
   document.querySelector("ul.menu > li:first-child svg");
 
 const getPlaybackToggle = () =>
-  document.querySelector("ul.menu > li:nth-child(3) .cursor-pointer");
+  document.querySelector<HTMLElement>(
+    "ul.menu > li:nth-child(3) .cursor-pointer",
+  );
 
 const getPlaybackIcons = () => {
   const icons = document.querySelectorAll("ul.menu > li:nth-child(3) svg");
