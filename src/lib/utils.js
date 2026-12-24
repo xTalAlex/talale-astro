@@ -80,6 +80,13 @@ const stripHtml = (input) => {
     : "";
 };
 
+const formatDuration = (ms) => {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+};
+
 const formatPrice = (price) => {
   const suffix = price?.amountInfo ? price.amountInfo : "";
   return `${price?.amount ?? 0}€${suffix}`;
@@ -108,6 +115,7 @@ export {
   toTrimmedAlphanumeric,
   slugify,
   stripHtml,
+  formatDuration,
   formatPrice,
   addPhonePrefix,
 };

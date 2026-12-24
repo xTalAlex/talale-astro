@@ -1,0 +1,150 @@
+// @vitest-environment happy-dom
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { defineComponent, nextTick } from "vue";
+
+import { useScreenRecorder } from "@src/lib/screenRecording/useScreenRecorder";
+
+import { cleanupAfterEach, mountVueComponent } from "./helpers";
+
+const controllerMocks = vi.hoisted(() => ({
+  createRecorderController: vi.fn(),
+}));
+const uploadMocks = vi.hoisted(() => ({ uploadScreenRecording: vi.fn() }));
+vi.mock("@talale/screen-recorder", () => controllerMocks);
+vi.mock("@src/lib/screenRecording/upload", () => uploadMocks);
+cleanupAfterEach();
+
+const result = {
+  blob: new Blob(["video"], { type: "video/webm" }),
+  mimeType: "video/webm",
+  durationMs: 5_000,
+};
+let snapshot: Record<string, unknown>;
+let listener: (() => void) | null;
+let fakeController: Record<string, ReturnType<typeof vi.fn>>;
+let recorder: ReturnType<typeof useScreenRecorder> | null;
+let app: Awaited<ReturnType<typeof mountVueComponent>> | null;
+
+function patch(value: Record<string, unknown>): void {
+  snapshot = { ...snapshot, ...value };
+  listener?.();
+}
+
+const Harness = defineComponent({
+  setup() {
+    recorder = useScreenRecorder();
+    return () => null;
+  },
+});
+
+async function mountRecorder() {
+  app = await mountVueComponent(Harness);
+  await nextTick();
+  return recorder as ReturnType<typeof useScreenRecorder>;
+}
+
+describe("useScreenRecorder", () => {
+  beforeEach(() => {
+    recorder = null;
+    app = null;
+    listener = null;
+    snapshot = {
+      status: "idle",
+      recordingSupported: null,
+      elapsedMs: 0,
+      microphoneMuted: false,
+      selectedMicrophoneId: "",
+      microphones: [],
+      microphonesLoading: false,
+      microphonesError: null,
+      result: null,
+      previewUrl: null,
+      error: null,
+    };
+    fakeController = {
+      getSnapshot: vi.fn(() => snapshot),
+      subscribe: vi.fn((callback) => {
+        listener = callback;
+        return vi.fn();
+      }),
+      checkBrowserSupport: vi.fn(() => patch({ recordingSupported: true })),
+      loadMicrophones: vi.fn(async () =>
+        patch({ microphones: [{ deviceId: "mic-1", label: "USB Mic" }] }),
+      ),
+      setSelectedMicrophoneId: vi.fn((id) =>
+        patch({ selectedMicrophoneId: id }),
+      ),
+      setMicrophoneMuted: vi.fn((muted) => patch({ microphoneMuted: muted })),
+      start: vi.fn(async () => patch({ status: "recording" })),
+      stop: vi.fn(async () =>
+        patch({ status: "stopped", result, previewUrl: "blob:preview" }),
+      ),
+      togglePause: vi.fn(() => patch({ status: "paused" })),
+      discard: vi.fn(() =>
+        patch({ status: "idle", result: null, previewUrl: null }),
+      ),
+      dispose: vi.fn(),
+    };
+    controllerMocks.createRecorderController.mockReturnValue(fakeController);
+    uploadMocks.uploadScreenRecording.mockResolvedValue(
+      "https://storage.example/video.webm",
+    );
+  });
+
+  it("binds controller state and actions", async () => {
+    const state = await mountRecorder();
+    expect(controllerMocks.createRecorderController).toHaveBeenCalledWith(
+      expect.objectContaining({ preview: true }),
+    );
+    expect(fakeController.checkBrowserSupport).toHaveBeenCalled();
+    expect(state.snapshot.value.recordingSupported).toBe(true);
+    await state.loadMicrophones();
+    expect(state.snapshot.value.microphones).toHaveLength(1);
+    state.setSelectedMicrophoneId("mic-1");
+    state.setMicrophoneMuted(true);
+    state.toggleMicrophoneMuted();
+    expect(fakeController.setSelectedMicrophoneId).toHaveBeenCalledWith(
+      "mic-1",
+    );
+    expect(fakeController.setMicrophoneMuted).toHaveBeenLastCalledWith(false);
+    await state.start();
+    expect(state.snapshot.value.status).toBe("recording");
+    state.togglePause();
+    expect(state.snapshot.value.status).toBe("paused");
+    await state.stop();
+    expect(state.snapshot.value.status).toBe("stopped");
+    state.discard();
+    expect(fakeController.discard).toHaveBeenCalled();
+    app?.unmount();
+    expect(fakeController.dispose).toHaveBeenCalledTimes(1);
+  });
+
+  it("catches start and microphone failures", async () => {
+    const state = await mountRecorder();
+    fakeController.start.mockRejectedValueOnce(new Error("denied"));
+    fakeController.loadMicrophones.mockRejectedValueOnce(new Error("denied"));
+    await expect(state.start()).resolves.toBeUndefined();
+    await expect(state.loadMicrophones()).resolves.toBeUndefined();
+    expect(state.snapshot.value.status).toBe("idle");
+  });
+
+  it("uploads the preview and keeps raw errors", async () => {
+    const state = await mountRecorder();
+    await state.start();
+    await state.stop();
+    await expect(state.uploadPreview("Titolo")).resolves.toBe(true);
+    expect(uploadMocks.uploadScreenRecording).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Titolo", durationMs: 5_000 }),
+    );
+    expect(state.uploading.value).toBe(false);
+    expect(state.uploadError.value).toBe("");
+    await state.start();
+    await state.stop();
+    uploadMocks.uploadScreenRecording.mockRejectedValueOnce(
+      new Error("Upload failed"),
+    );
+    await expect(state.uploadPreview("Titolo")).resolves.toBe(false);
+    expect(state.snapshot.value.status).toBe("stopped");
+    expect(state.uploadError.value).toBe("Upload failed");
+  });
+});

@@ -29,6 +29,13 @@ it("strings are slugified", () => {
   expect(Utils.slugify("ciao3-é soCos")).toBe("ciao3-e-socos");
 });
 
+it("durations are formatted as mm:ss", () => {
+  expect(Utils.formatDuration(0)).toBe("00:00");
+  expect(Utils.formatDuration(59_999)).toBe("00:59");
+  expect(Utils.formatDuration(60_000)).toBe("01:00");
+  expect(Utils.formatDuration(600_000)).toBe("10:00");
+});
+
 it("phone gets international prefix", () => {
   expect(Utils.addPhonePrefix("3485650564")).toBe("+393485650564");
   expect(Utils.addPhonePrefix("348 565 0564")).toBe("+393485650564");

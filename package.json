@@ -26,7 +26,7 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@supabase/supabase-js": "^2.121.0",
-    "@talale/screen-recorder": "^0.1.1",
+    "@talale/screen-recorder": "^0.2.0",
     "astro": "^7.5.3",
     "better-auth": "^1.7.31",
     "crypto-js": "^4.2.0",
