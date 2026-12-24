@@ -11,7 +11,7 @@
     "build": "astro build --remote",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "vitest",
+    "test": "vitest --run",
     "lint": "npx eslint src test keystatic",
     "prettier": "npx prettier ./src ./test ./keystatic --write --list-different",
     "check": "astro check",

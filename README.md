@@ -111,7 +111,7 @@ npm run dev          # Start development server
 npm run build        # Build for production (remote mode)
 npm run preview      # Preview production build
 npm run astro        # Run Astro CLI commands
-npm run test         # Run unit tests with Vitest (watch mode)
+npm run test         # Run unit tests with Vitest
 npm run lint         # Lint code with ESLint
 npm run prettier     # Format code with Prettier
 npm run check        # Check Astro project for errors
@@ -119,10 +119,6 @@ npm run prisma       # Run Prisma CLI commands
 ```
 
 ### Testing
-
-```bash
-npm run test -- --run   # Run tests once
-```
 
 - Astro components and client scripts are tested through `test/environments/happyDomSsr.ts` (Astro Container API SSR transform).
 - Tests that mount Vue components opt into the client transform with the `// @vitest-environment happy-dom` docblock.
