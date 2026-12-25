@@ -42,6 +42,13 @@ export interface ScreenRecordingMeta {
   title?: string | null;
 }
 
+/** Generates the hidden default title for a recording (prefix + local timestamp). */
+export function getDefaultRecordingTitle(date = new Date()): string {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  const timestamp = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return `Registrazione schermo ${timestamp}`;
+}
+
 /** Trims, truncates and returns a non-empty recording title, or null. */
 export function normalizeScreenRecordingTitle(value: unknown): string | null {
   let title: string | null = null;

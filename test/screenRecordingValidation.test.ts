@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  getDefaultRecordingTitle,
   getScreenRecordingMetadataError,
   MAX_SCREEN_RECORDING_DURATION_MS,
   MAX_SCREEN_RECORDING_TITLE_LENGTH,
@@ -35,6 +36,12 @@ const completeReq = () =>
   >[0];
 
 describe("screen recording validation", () => {
+  it("generates default recording titles with local timestamp", () => {
+    expect(getDefaultRecordingTitle(new Date(2026, 11, 25, 9, 5))).toBe(
+      "Registrazione schermo 2026-12-25 09:05",
+    );
+  });
+
   it("validates metadata boundaries", () => {
     const cases: Array<[unknown, string | null]> = [
       [null, "Invalid request body"],
