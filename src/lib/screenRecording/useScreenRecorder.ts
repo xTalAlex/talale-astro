@@ -80,11 +80,13 @@ export function useScreenRecorder(defaultMicrophoneLabelPrefix?: string) {
       }
     },
     start: async () => {
+      let started = false;
       try {
-        await controller.start();
+        started = await controller.start();
       } catch {
         // Exposed through snapshot.error.
       }
+      return started;
     },
     stop: controller.stop,
     togglePause: controller.togglePause,

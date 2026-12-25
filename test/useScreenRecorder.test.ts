@@ -29,20 +29,17 @@ function patch(value: Record<string, unknown>): void {
   snapshot = { ...snapshot, ...value };
   listener?.();
 }
-
 const Harness = defineComponent({
   setup() {
     recorder = useScreenRecorder();
     return () => null;
   },
 });
-
 async function mountRecorder() {
   app = await mountVueComponent(Harness);
   await nextTick();
   return recorder as ReturnType<typeof useScreenRecorder>;
 }
-
 describe("useScreenRecorder", () => {
   beforeEach(() => {
     recorder = null;
@@ -75,7 +72,10 @@ describe("useScreenRecorder", () => {
         patch({ selectedMicrophoneId: id }),
       ),
       setMicrophoneMuted: vi.fn((muted) => patch({ microphoneMuted: muted })),
-      start: vi.fn(async () => patch({ status: "recording" })),
+      start: vi.fn(async () => {
+        patch({ status: "recording" });
+        return true;
+      }),
       stop: vi.fn(async () =>
         patch({ status: "stopped", result, previewUrl: "blob:preview" }),
       ),
@@ -90,7 +90,6 @@ describe("useScreenRecorder", () => {
       "https://storage.example/video.webm",
     );
   });
-
   it("binds controller state and actions", async () => {
     const state = await mountRecorder();
     expect(controllerMocks.createRecorderController).toHaveBeenCalledWith(
@@ -107,7 +106,7 @@ describe("useScreenRecorder", () => {
       "mic-1",
     );
     expect(fakeController.setMicrophoneMuted).toHaveBeenLastCalledWith(false);
-    await state.start();
+    await expect(state.start()).resolves.toBe(true);
     expect(state.snapshot.value.status).toBe("recording");
     state.togglePause();
     expect(state.snapshot.value.status).toBe("paused");
@@ -118,12 +117,13 @@ describe("useScreenRecorder", () => {
     app?.unmount();
     expect(fakeController.dispose).toHaveBeenCalledTimes(1);
   });
-
-  it("catches start and microphone failures", async () => {
+  it("returns false when start is cancelled or fails", async () => {
     const state = await mountRecorder();
+    fakeController.start.mockResolvedValueOnce(false);
+    await expect(state.start()).resolves.toBe(false);
     fakeController.start.mockRejectedValueOnce(new Error("denied"));
     fakeController.loadMicrophones.mockRejectedValueOnce(new Error("denied"));
-    await expect(state.start()).resolves.toBeUndefined();
+    await expect(state.start()).resolves.toBe(false);
     await expect(state.loadMicrophones()).resolves.toBeUndefined();
     expect(state.snapshot.value.status).toBe("idle");
   });
