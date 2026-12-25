@@ -1,27 +1,13 @@
+import { getScreenRecordingUploadErrorMessage } from "@src/lib/screenRecording/errors";
+
+export { getScreenRecordingUploadErrorMessage };
+
 export interface UploadScreenRecordingOptions {
   blob: Blob;
   mimeType: string;
   durationMs: number;
   title?: string;
   onProgress?: (percent: number) => void;
-}
-
-/** Maps API/storage HTTP failures to user-facing Italian messages. */
-export function getScreenRecordingUploadErrorMessage(status?: number): string {
-  let message = "Errore durante il caricamento del video. Riprova.";
-
-  if (status === 429) {
-    message = "Hai raggiunto il limite di registrazioni. Riprova più tardi.";
-  } else if (status === 400) {
-    message = "Il video non è valido. Prova a registrarlo di nuovo.";
-  } else if (status === 404 || status === 409) {
-    message = "Caricamento non trovato. Prova a salvare di nuovo.";
-  } else if (status !== undefined && status >= 500) {
-    message =
-      "Servizio video temporaneamente non disponibile. Riprova più tardi.";
-  }
-
-  return message;
 }
 
 /** Uploads a blob to a signed URL, returning whether the PUT succeeded. */

@@ -39,7 +39,7 @@
               :aria-busy="loading"
               aria-label="Avvia registrazione"
               title="Avvia registrazione"
-              @click="start()"
+              @click="handleStart"
             >
               <span
                 v-if="loading"
@@ -101,6 +101,7 @@
     - session controls: pause, stop, elapsed time
     - finalization: video preview (optimized size for reproduction), confirm, retry, delete.
     - auto-generate recording title (timestamp + textual prefix)
+    - instead of waiting for start to report unusupported browser, do it beforehand by disabling the button and showing a tooltip.
   -->
 </template>
 
@@ -146,5 +147,12 @@ const toggleOpen = (forcedValue = null) => {
 
 const onMicrophoneChange = (event) => {
   setSelectedMicrophoneId(event.target.value);
+};
+
+const handleStart = async () => {
+  const started = await start();
+  if (!started) {
+    toggleOpen(false);
+  }
 };
 </script>

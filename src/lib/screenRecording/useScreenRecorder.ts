@@ -1,7 +1,13 @@
 import { createRecorderController } from "@talale/screen-recorder";
+import type { RecorderError } from "@talale/screen-recorder";
 import { onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 
 import { emitAppEvent } from "@src/lib/appEvents";
+import { notify } from "@src/lib/notificationStore";
+import {
+  getMicrophoneErrorMessage,
+  getRecorderErrorMessage,
+} from "@src/lib/screenRecording/errors";
 import { MAX_SCREEN_RECORDING_DURATION_MS } from "@src/lib/screenRecording/metadata";
 import { uploadScreenRecording } from "@src/lib/screenRecording/upload";
 
@@ -11,8 +17,28 @@ export function useScreenRecorder(defaultMicrophoneLabelPrefix?: string) {
     maxDurationMs: MAX_SCREEN_RECORDING_DURATION_MS,
     defaultMicrophoneLabelPrefix,
     preview: true,
+    onError: handleRecorderError,
   });
   const snapshot = shallowRef(controller.getSnapshot());
+
+  function handleRecorderError(error: RecorderError) {
+    const status = controller.getSnapshot().status;
+    if (error.code !== "cancelled") {
+      if (status === "error") {
+        notify(
+          getRecorderErrorMessage(error),
+          "Registrazione schermo",
+          "error",
+        );
+      } else {
+        notify(
+          getMicrophoneErrorMessage(error),
+          "Registrazione schermo",
+          "warning",
+        );
+      }
+    }
+  }
   const uploading = ref(false);
   const uploadPercent = ref(0);
   const uploadError = ref("");
@@ -46,6 +72,9 @@ export function useScreenRecorder(defaultMicrophoneLabelPrefix?: string) {
         uploaded = true;
       } catch (error) {
         uploadError.value = error instanceof Error ? error.message : "";
+        if (uploadError.value !== "") {
+          notify(uploadError.value, "Registrazione schermo", "error");
+        }
       } finally {
         window.removeEventListener("beforeunload", preventUnload);
         uploading.value = false;
