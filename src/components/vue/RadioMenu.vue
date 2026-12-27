@@ -31,7 +31,7 @@
         <div
           class="flex h-full w-full cursor-pointer items-center justify-center p-2"
           tabindex="0"
-          :title="`Cambia radio: ${lastRadioStation?.name ?? ''}`"
+          title="Cambia stazione"
         >
           <span class="relative flex size-6 items-center justify-center">
             <template v-if="lastRadioStation?.imgSrc">
