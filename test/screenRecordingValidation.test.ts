@@ -18,6 +18,9 @@ const mocks = vi.hoisted(() => ({
   from: vi.fn(),
 }));
 
+vi.mock("astro:env/server", () => ({
+  getSecret: (key: string) => process.env[key],
+}));
 vi.mock("@src/lib/database", () => mocks.db);
 vi.mock("@src/lib/supabase", () => mocks.supabase);
 cleanupAfterEach();
