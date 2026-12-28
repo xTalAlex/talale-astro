@@ -1,19 +1,34 @@
 <template>
-  <button
-    type="button"
-    class="btn btn-xs btn-secondary disabled:bg-secondary disabled:text-secondary-content disabled:border-secondary disabled:opacity-50"
-    :disabled="open"
-    :aria-busy="open"
-    @click="toggleOpen()"
+  <span
+    class="inline-flex"
+    :class="{ 'tooltip tooltip-top': snapshot.recordingSupported === false }"
+    :data-tip="
+      snapshot.recordingSupported === false
+        ? 'La registrazione dello schermo non è supportata in questo browser.'
+        : undefined
+    "
   >
-    <span
-      v-if="open"
-      class="loading loading-spinner loading-xs"
-      aria-hidden="true"
-    />
-    <IconCamera v-else class="h-4 w-4 opacity-50" />
-    <span>Allega registrazione</span>
-  </button>
+    <button
+      type="button"
+      class="btn btn-xs btn-secondary disabled:bg-secondary disabled:text-secondary-content disabled:border-secondary disabled:opacity-50"
+      :disabled="open || snapshot.recordingSupported === false"
+      :aria-busy="open"
+      :aria-label="
+        snapshot.recordingSupported === false
+          ? 'La registrazione dello schermo non è supportata in questo browser.'
+          : undefined
+      "
+      @click="toggleOpen()"
+    >
+      <span
+        v-if="open"
+        class="loading loading-spinner loading-xs"
+        aria-hidden="true"
+      />
+      <IconCamera v-else class="h-4 w-4 opacity-50" />
+      <span>Allega registrazione</span>
+    </button>
+  </span>
 
   <Teleport v-if="open" to="main">
     <div

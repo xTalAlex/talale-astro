@@ -76,6 +76,20 @@ describe("ScreenRecorder", () => {
     expect(document.body.textContent).toContain("Registrazione schermo");
   });
 
+  it("disables the launcher with a tooltip when recording is unsupported", async () => {
+    snapshot.value = baseSnapshot({ recordingSupported: false });
+    await mountVueComponent(ScreenRecorder);
+    const button = findButton("Allega registrazione");
+    expect(button.disabled).toBe(true);
+    expect(button.getAttribute("aria-label")).toBe(
+      "La registrazione dello schermo non è supportata in questo browser.",
+    );
+    const tooltip = button.closest(".tooltip");
+    expect(tooltip?.getAttribute("data-tip")).toBe(
+      "La registrazione dello schermo non è supportata in questo browser.",
+    );
+  });
+
   it("closes the panel when start is cancelled", async () => {
     actions.start.mockResolvedValueOnce(false);
     await mountVueComponent(ScreenRecorder);
