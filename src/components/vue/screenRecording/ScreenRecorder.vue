@@ -103,7 +103,11 @@ const open = ref(false);
 
 const closeButtonAttributes = computed(() => {
   let control = { disabled: false, label: "Chiudi" };
-  if (["recording", "paused"].includes(snapshot.value.status)) {
+  if (
+    ["requesting", "recording", "paused", "stopping"].includes(
+      snapshot.value.status,
+    )
+  ) {
     control = {
       disabled: true,
       label: "Termina la registrazione per chiudere",
@@ -148,7 +152,11 @@ const handleClose = () => {
   if (snapshot.value.status === "stopped") {
     discard();
     toggleOpen(false);
-  } else if (!["recording", "paused"].includes(snapshot.value.status)) {
+  } else if (
+    !["requesting", "recording", "paused", "stopping"].includes(
+      snapshot.value.status,
+    )
+  ) {
     toggleOpen(false);
   }
 };
