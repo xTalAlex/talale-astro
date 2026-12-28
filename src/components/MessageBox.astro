@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 
+import ScreenRecorder from "@src/components/vue/screenRecording/ScreenRecorder.vue";
 import Config from "@src/config/general.json";
 
 const { IUBENDA_POLICY_ID } = import.meta.env;
@@ -18,6 +19,9 @@ const { IUBENDA_POLICY_ID } = import.meta.env;
         placeholder={Config.messagebox.placeholder}
         required
       ></textarea>
+      <div class="mx-auto pb-2">
+        <ScreenRecorder client:visible />
+      </div>
       <label class="input input-primary flex w-full items-center gap-2 bg-transparent">
         <Icon class="h-4 w-4 opacity-50" name="pixelarticons:mail" />
         <input

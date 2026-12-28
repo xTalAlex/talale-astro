@@ -26,6 +26,7 @@
         :disabled="snapshot.status === 'stopping'"
         :aria-busy="snapshot.status === 'stopping'"
         aria-label="Termina registrazione"
+        title="Termina registrazione"
         @click="emit('stop')"
       >
         <span
@@ -40,9 +41,14 @@
         v-if="!isIdle"
         type="button"
         class="btn btn-sm btn-square join-item"
-        :class="snapshot.status === 'paused' ? 'btn-warning' : 'btn-ghost'"
+        :class="snapshot.status === 'paused' ? 'btn-warning' : ''"
         :disabled="snapshot.status === 'stopping'"
         :aria-label="
+          snapshot.status === 'paused'
+            ? 'Riprendi registrazione'
+            : 'Pausa registrazione'
+        "
+        :title="
           snapshot.status === 'paused'
             ? 'Riprendi registrazione'
             : 'Pausa registrazione'
@@ -61,12 +67,17 @@
       <button
         type="button"
         class="btn btn-sm btn-square join-item"
-        :class="snapshot.microphoneMuted ? 'btn-soft btn-error' : 'btn-ghost'"
+        :class="snapshot.microphoneMuted ? 'btn-soft btn-error' : ''"
         :disabled="snapshot.status === 'requesting'"
         :aria-label="
           snapshot.microphoneMuted ? 'Attiva microfono' : 'Disattiva microfono'
         "
         :aria-pressed="snapshot.microphoneMuted"
+        :title="
+          snapshot.microphoneMuted
+            ? 'Microfono disattivato'
+            : 'Microfono attivato'
+        "
         @click="emit('toggle-mute')"
       >
         <span
@@ -113,9 +124,9 @@
       />
       <span>{{ formatDuration(snapshot.elapsedMs) }}</span>
     </div>
-
-    <p class="text-xs opacity-50">Durata max: {{ maxMinutes }} minuti</p>
   </div>
+
+  <p class="text-xs opacity-50">Durata max: {{ maxMinutes }} minuti</p>
 </template>
 
 <script setup>
