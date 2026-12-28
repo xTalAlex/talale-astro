@@ -62,8 +62,8 @@ describe("ScreenRecorder", () => {
         uploading: false,
         percent: 0,
         error: "",
-        preview: vi.fn(async () => false),
       }),
+      uploadPreview: vi.fn(async () => false),
       ...actions,
     });
   });

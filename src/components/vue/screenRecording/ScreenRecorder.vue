@@ -74,6 +74,7 @@ import IconPower from "~icons/pixelarticons/power";
 const {
   snapshot,
   upload,
+  uploadPreview,
   loadMicrophones,
   start,
   stop,
@@ -137,7 +138,7 @@ const handleClose = () => {
 };
 
 const handleSave = async () => {
-  const uploaded = await upload.preview(getDefaultRecordingTitle());
+  const uploaded = await uploadPreview(getDefaultRecordingTitle());
   if (uploaded) {
     toggleOpen(false);
   }

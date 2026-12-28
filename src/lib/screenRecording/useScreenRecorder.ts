@@ -21,7 +21,6 @@ export function useScreenRecorder(defaultMicrophoneLabelPrefix?: string) {
     uploading: false,
     percent: 0,
     error: "",
-    preview: (title: string) => uploadPreview(title),
   });
   let unsubscribe = () => {};
 
@@ -85,6 +84,7 @@ export function useScreenRecorder(defaultMicrophoneLabelPrefix?: string) {
   return {
     snapshot,
     upload,
+    uploadPreview,
     loadMicrophones: () => controller.loadMicrophones().catch(() => undefined),
     start: () => controller.start().catch(() => false),
     toggleMicrophoneMuted: (muted?: boolean) =>

@@ -139,7 +139,7 @@ describe("useScreenRecorder", () => {
     const state = await mountRecorder();
     await state.start();
     await state.stop();
-    await expect(state.upload.preview("Titolo")).resolves.toBe(true);
+    await expect(state.uploadPreview("Titolo")).resolves.toBe(true);
     expect(uploadMocks.uploadScreenRecording).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Titolo", durationMs: 5_000 }),
     );
@@ -150,7 +150,7 @@ describe("useScreenRecorder", () => {
     uploadMocks.uploadScreenRecording.mockRejectedValueOnce(
       new Error("Upload failed"),
     );
-    await expect(state.upload.preview("Titolo")).resolves.toBe(false);
+    await expect(state.uploadPreview("Titolo")).resolves.toBe(false);
     expect(state.snapshot.value.status).toBe("stopped");
     expect(state.upload.error).toBe("Upload failed");
   });
