@@ -67,6 +67,7 @@
             :upload="upload"
             @save="handleSave"
             @delete="discard()"
+            @close="handleClose"
           />
         </div>
       </div>
@@ -162,9 +163,6 @@ const handleClose = () => {
 };
 
 const handleSave = async () => {
-  const uploaded = await uploadPreview(getDefaultRecordingTitle());
-  if (uploaded) {
-    toggleOpen(false);
-  }
+  await uploadPreview(getDefaultRecordingTitle());
 };
 </script>

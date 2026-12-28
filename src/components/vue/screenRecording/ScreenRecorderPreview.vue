@@ -27,6 +27,19 @@
 
   <div class="flex items-center gap-2">
     <button
+      v-if="upload.url"
+      type="button"
+      class="btn btn-sm flex-1"
+      :class="copied ? 'btn-success' : 'btn-primary'"
+      @click="copyUrl"
+    >
+      <span class="swap" :class="{ 'swap-active': copied }">
+        <span class="swap-off">Copia link</span>
+        <span class="swap-on">Link copiato!</span>
+      </span>
+    </button>
+    <button
+      v-else
       type="button"
       class="btn btn-success btn-sm flex-1"
       :disabled="upload.uploading"
@@ -38,9 +51,18 @@
         class="loading loading-spinner loading-xs"
         aria-hidden="true"
       />
-      Salva
+      Salva &amp; Copia
     </button>
     <button
+      v-if="upload.url"
+      type="button"
+      class="btn btn-error btn-sm flex-1"
+      @click="emit('close')"
+    >
+      Chiudi
+    </button>
+    <button
+      v-else
       type="button"
       class="btn btn-error btn-sm flex-1"
       :disabled="upload.uploading"
@@ -52,10 +74,36 @@
 </template>
 
 <script setup>
-defineProps({
+import { onBeforeUnmount, ref, watch } from "vue";
+
+const props = defineProps({
   snapshot: { type: Object, required: true },
   upload: { type: Object, required: true },
 });
 
-const emit = defineEmits(["save", "delete"]);
+const emit = defineEmits(["save", "delete", "close"]);
+const copied = ref(false);
+let copiedResetTimer;
+
+const copyUrl = () => {
+  console.log(props.upload.url);
+  navigator.clipboard?.writeText(props.upload.url).catch(() => undefined);
+  copied.value = true;
+  clearTimeout(copiedResetTimer);
+  copiedResetTimer = setTimeout(() => {
+    copied.value = false;
+  }, 2000);
+};
+
+watch(
+  () => props.upload.url,
+  (url) => {
+    if (url) copyUrl();
+  },
+  { immediate: true },
+);
+
+onBeforeUnmount(() => {
+  clearTimeout(copiedResetTimer);
+});
 </script>

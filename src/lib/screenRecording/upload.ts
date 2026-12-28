@@ -10,6 +10,25 @@ export interface UploadScreenRecordingOptions {
   onProgress?: (percent: number) => void;
 }
 
+export interface UploadScreenRecordingState {
+  uploading: boolean;
+  percent: number;
+  error: string;
+  url: string;
+}
+
+export function createUploadScreenRecordingState(): UploadScreenRecordingState {
+  return { uploading: false, percent: 0, error: "", url: "" };
+}
+
+export function resetUploadScreenRecordingState(
+  state: UploadScreenRecordingState,
+): void {
+  state.percent = 0;
+  state.error = "";
+  state.url = "";
+}
+
 /** Uploads a blob to a signed URL, returning whether the PUT succeeded. */
 function putScreenRecordingBlob(
   uploadUrl: string,

@@ -5,7 +5,12 @@ import { emitAppEvent } from "@src/lib/appEvents";
 import { notify } from "@src/lib/notificationStore";
 import { notifyControllerError } from "@src/lib/screenRecording/errors";
 import { MAX_SCREEN_RECORDING_DURATION_MS } from "@src/lib/screenRecording/metadata";
-import { uploadScreenRecording } from "@src/lib/screenRecording/upload";
+import {
+  createUploadScreenRecordingState,
+  resetUploadScreenRecordingState,
+  uploadScreenRecording,
+} from "@src/lib/screenRecording/upload";
+import type { UploadScreenRecordingState } from "@src/lib/screenRecording/upload";
 
 /** Vue adapter around the package recorder controller and app upload flow. */
 export function useScreenRecorder(defaultMicrophoneLabelPrefix?: string) {
@@ -17,11 +22,9 @@ export function useScreenRecorder(defaultMicrophoneLabelPrefix?: string) {
       notifyControllerError(error, controller.getSnapshot().status),
   });
   const snapshot = shallowRef(controller.getSnapshot());
-  const upload = reactive({
-    uploading: false,
-    percent: 0,
-    error: "",
-  });
+  const upload = reactive<UploadScreenRecordingState>(
+    createUploadScreenRecordingState(),
+  );
   let unsubscribe = () => {};
 
   async function uploadPreview(title: string): Promise<boolean> {
@@ -29,8 +32,7 @@ export function useScreenRecorder(defaultMicrophoneLabelPrefix?: string) {
     let uploaded = false;
     if (result !== null && !upload.uploading) {
       upload.uploading = true;
-      upload.error = "";
-      upload.percent = 0;
+      resetUploadScreenRecordingState(upload);
       const preventUnload = (event: BeforeUnloadEvent) => {
         event.preventDefault();
       };
@@ -45,10 +47,9 @@ export function useScreenRecorder(defaultMicrophoneLabelPrefix?: string) {
             upload.percent = percent;
           },
         });
+        resetUploadScreenRecordingState(upload);
+        upload.url = url;
         emitAppEvent("videoRecorded", { shareUrl: url });
-        controller.discard();
-        upload.percent = 0;
-        upload.error = "";
         uploaded = true;
       } catch (error) {
         upload.error = error instanceof Error ? error.message : "";
@@ -65,8 +66,7 @@ export function useScreenRecorder(defaultMicrophoneLabelPrefix?: string) {
 
   function discard() {
     controller.discard();
-    upload.percent = 0;
-    upload.error = "";
+    resetUploadScreenRecordingState(upload);
   }
 
   onMounted(() => {

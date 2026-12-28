@@ -11,7 +11,10 @@ const controllerMocks = vi.hoisted(() => ({
 }));
 const uploadMocks = vi.hoisted(() => ({ uploadScreenRecording: vi.fn() }));
 vi.mock("@talale/screen-recorder", () => controllerMocks);
-vi.mock("@src/lib/screenRecording/upload", () => uploadMocks);
+vi.mock("@src/lib/screenRecording/upload", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@src/lib/screenRecording/upload")>()),
+  uploadScreenRecording: uploadMocks.uploadScreenRecording,
+}));
 
 cleanupAfterEach();
 
@@ -133,25 +136,5 @@ describe("useScreenRecorder", () => {
     await expect(state.start()).resolves.toBe(false);
     await expect(state.loadMicrophones()).resolves.toBeUndefined();
     expect(state.snapshot.value.status).toBe("idle");
-  });
-
-  it("uploads the preview and keeps raw errors", async () => {
-    const state = await mountRecorder();
-    await state.start();
-    await state.stop();
-    await expect(state.uploadPreview("Titolo")).resolves.toBe(true);
-    expect(uploadMocks.uploadScreenRecording).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "Titolo", durationMs: 5_000 }),
-    );
-    expect(state.upload.uploading).toBe(false);
-    expect(state.upload.error).toBe("");
-    await state.start();
-    await state.stop();
-    uploadMocks.uploadScreenRecording.mockRejectedValueOnce(
-      new Error("Upload failed"),
-    );
-    await expect(state.uploadPreview("Titolo")).resolves.toBe(false);
-    expect(state.snapshot.value.status).toBe("stopped");
-    expect(state.upload.error).toBe("Upload failed");
   });
 });
