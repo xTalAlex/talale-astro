@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { nextTick, ref } from "vue";
+import { nextTick, reactive, ref } from "vue";
 import type { Ref } from "vue";
 
-import ScreenRecorder from "@src/components/vue/ScreenRecorder.vue";
+import ScreenRecorder from "@src/components/vue/screenRecording/ScreenRecorder.vue";
 
 import { cleanupAfterEach, mountVueComponent } from "./helpers";
 
@@ -50,10 +50,22 @@ describe("ScreenRecorder", () => {
     actions = {
       loadMicrophones: vi.fn(),
       start: vi.fn(async () => true),
+      stop: vi.fn(),
+      togglePause: vi.fn(),
       setSelectedMicrophoneId: vi.fn(),
       toggleMicrophoneMuted: vi.fn(),
+      discard: vi.fn(),
     };
-    mocks.useScreenRecorder.mockReturnValue({ snapshot, ...actions });
+    mocks.useScreenRecorder.mockReturnValue({
+      snapshot,
+      upload: reactive({
+        uploading: false,
+        percent: 0,
+        error: "",
+        preview: vi.fn(async () => false),
+      }),
+      ...actions,
+    });
   });
 
   it("opens the launcher and loads microphones", async () => {
@@ -61,7 +73,7 @@ describe("ScreenRecorder", () => {
     findButton("Allega registrazione").click();
     await nextTick();
     expect(actions.loadMicrophones).toHaveBeenCalledTimes(1);
-    expect(document.body.textContent).toContain("Registra schermo");
+    expect(document.body.textContent).toContain("Registrazione schermo");
   });
 
   it("closes the panel when start is cancelled", async () => {
@@ -73,7 +85,7 @@ describe("ScreenRecorder", () => {
     await Promise.resolve();
     await nextTick();
     expect(actions.start).toHaveBeenCalledTimes(1);
-    expect(document.body.textContent).not.toContain("Registra schermo");
+    expect(document.body.textContent).not.toContain("Registrazione schermo");
   });
 
   it("binds microphone selection and mute actions", async () => {

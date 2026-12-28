@@ -1,13 +1,9 @@
 import { createRecorderController } from "@talale/screen-recorder";
-import type { RecorderError } from "@talale/screen-recorder";
-import { onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
+import { onBeforeUnmount, onMounted, reactive, shallowRef } from "vue";
 
 import { emitAppEvent } from "@src/lib/appEvents";
 import { notify } from "@src/lib/notificationStore";
-import {
-  getMicrophoneErrorMessage,
-  getRecorderErrorMessage,
-} from "@src/lib/screenRecording/errors";
+import { notifyControllerError } from "@src/lib/screenRecording/errors";
 import { MAX_SCREEN_RECORDING_DURATION_MS } from "@src/lib/screenRecording/metadata";
 import { uploadScreenRecording } from "@src/lib/screenRecording/upload";
 
@@ -17,40 +13,25 @@ export function useScreenRecorder(defaultMicrophoneLabelPrefix?: string) {
     maxDurationMs: MAX_SCREEN_RECORDING_DURATION_MS,
     defaultMicrophoneLabelPrefix,
     preview: true,
-    onError: handleRecorderError,
+    onError: (error) =>
+      notifyControllerError(error, controller.getSnapshot().status),
   });
   const snapshot = shallowRef(controller.getSnapshot());
-
-  function handleRecorderError(error: RecorderError) {
-    const status = controller.getSnapshot().status;
-    if (error.code !== "cancelled") {
-      if (status === "error") {
-        notify(
-          getRecorderErrorMessage(error),
-          "Registrazione schermo",
-          "error",
-        );
-      } else {
-        notify(
-          getMicrophoneErrorMessage(error),
-          "Registrazione schermo",
-          "warning",
-        );
-      }
-    }
-  }
-  const uploading = ref(false);
-  const uploadPercent = ref(0);
-  const uploadError = ref("");
+  const upload = reactive({
+    uploading: false,
+    percent: 0,
+    error: "",
+    preview: (title: string) => uploadPreview(title),
+  });
   let unsubscribe = () => {};
 
   async function uploadPreview(title: string): Promise<boolean> {
     const result = snapshot.value.result;
     let uploaded = false;
-    if (result !== null && !uploading.value) {
-      uploading.value = true;
-      uploadError.value = "";
-      uploadPercent.value = 0;
+    if (result !== null && !upload.uploading) {
+      upload.uploading = true;
+      upload.error = "";
+      upload.percent = 0;
       const preventUnload = (event: BeforeUnloadEvent) => {
         event.preventDefault();
       };
@@ -62,25 +43,31 @@ export function useScreenRecorder(defaultMicrophoneLabelPrefix?: string) {
           durationMs: result.durationMs,
           title,
           onProgress: (percent) => {
-            uploadPercent.value = percent;
+            upload.percent = percent;
           },
         });
         emitAppEvent("videoRecorded", { shareUrl: url });
         controller.discard();
-        uploadPercent.value = 0;
-        uploadError.value = "";
+        upload.percent = 0;
+        upload.error = "";
         uploaded = true;
       } catch (error) {
-        uploadError.value = error instanceof Error ? error.message : "";
-        if (uploadError.value !== "") {
-          notify(uploadError.value, "Registrazione schermo", "error");
+        upload.error = error instanceof Error ? error.message : "";
+        if (upload.error !== "") {
+          notify(upload.error, "Registrazione schermo", "error");
         }
       } finally {
         window.removeEventListener("beforeunload", preventUnload);
-        uploading.value = false;
+        upload.uploading = false;
       }
     }
     return uploaded;
+  }
+
+  function discard() {
+    controller.discard();
+    upload.percent = 0;
+    upload.error = "";
   }
 
   onMounted(() => {
@@ -97,37 +84,14 @@ export function useScreenRecorder(defaultMicrophoneLabelPrefix?: string) {
 
   return {
     snapshot,
-    uploading,
-    uploadPercent,
-    uploadError,
-    uploadPreview,
-    loadMicrophones: async () => {
-      try {
-        await controller.loadMicrophones();
-      } catch {
-        // Exposed through snapshot.microphonesError.
-      }
-    },
-    start: async () => {
-      let started = false;
-      try {
-        started = await controller.start();
-      } catch {
-        // Exposed through snapshot.error.
-      }
-      return started;
-    },
+    upload,
+    loadMicrophones: () => controller.loadMicrophones().catch(() => undefined),
+    start: () => controller.start().catch(() => false),
+    toggleMicrophoneMuted: (muted?: boolean) =>
+      controller.setMicrophoneMuted(muted ?? !snapshot.value.microphoneMuted),
     stop: controller.stop,
     togglePause: controller.togglePause,
-    toggleMicrophoneMuted: () => {
-      controller.setMicrophoneMuted(!snapshot.value.microphoneMuted);
-    },
     setSelectedMicrophoneId: controller.setSelectedMicrophoneId,
-    setMicrophoneMuted: controller.setMicrophoneMuted,
-    discard: () => {
-      controller.discard();
-      uploadPercent.value = 0;
-      uploadError.value = "";
-    },
+    discard,
   };
 }

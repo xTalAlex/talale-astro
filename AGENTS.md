@@ -19,6 +19,8 @@ Never declare `class` in scripts, including tests and build scripts. Model behav
 
 No code or test file may exceed **150 lines** (blank lines and comments included). Split a file by responsibility before it reaches the limit. Never add lines to an existing file already over 150 lines: split it first.
 
+Vue single-file components (`.vue`) are allowed a small tolerance over the 150-line limit, up to **200 lines** total, because template markup, script and styles share the same file. Keep the script logic compact and still split components that handle multiple independent responsibilities, regardless of line count.
+
 ## Framework choice (Astro vs Vue)
 
 Astro is the default; use Vue only for interactive islands. Existing components may be proposed for refactoring (including Astro↔Vue) when there is a concrete improvement in code simplicity, state correctness, maintainability or real client-side weight. State each proposal once with its concrete benefit.

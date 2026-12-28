@@ -1,4 +1,9 @@
-import type { RecorderError } from "@talale/screen-recorder";
+import type {
+  RecorderControllerStatus,
+  RecorderError,
+} from "@talale/screen-recorder";
+
+import { notify } from "@src/lib/notificationStore";
 
 /** Maps API/storage HTTP failures to user-facing Italian messages. */
 export function getScreenRecordingUploadErrorMessage(status?: number): string {
@@ -45,4 +50,21 @@ export function getMicrophoneErrorMessage(error: RecorderError | null): string {
   }
 
   return message;
+}
+
+/** Shows the appropriate notification for a recorder controller error. */
+export function notifyControllerError(
+  error: RecorderError,
+  status: RecorderControllerStatus,
+) {
+  if (error.code !== "cancelled") {
+    const isRecorderError = status === "error";
+    notify(
+      isRecorderError
+        ? getRecorderErrorMessage(error)
+        : getMicrophoneErrorMessage(error),
+      "Registrazione schermo",
+      isRecorderError ? "error" : "warning",
+    );
+  }
 }

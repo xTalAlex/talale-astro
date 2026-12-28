@@ -12,6 +12,7 @@ const controllerMocks = vi.hoisted(() => ({
 const uploadMocks = vi.hoisted(() => ({ uploadScreenRecording: vi.fn() }));
 vi.mock("@talale/screen-recorder", () => controllerMocks);
 vi.mock("@src/lib/screenRecording/upload", () => uploadMocks);
+
 cleanupAfterEach();
 
 const result = {
@@ -29,17 +30,20 @@ function patch(value: Record<string, unknown>): void {
   snapshot = { ...snapshot, ...value };
   listener?.();
 }
+
 const Harness = defineComponent({
   setup() {
     recorder = useScreenRecorder();
     return () => null;
   },
 });
+
 async function mountRecorder() {
   app = await mountVueComponent(Harness);
   await nextTick();
   return recorder as ReturnType<typeof useScreenRecorder>;
 }
+
 describe("useScreenRecorder", () => {
   beforeEach(() => {
     recorder = null;
@@ -90,6 +94,7 @@ describe("useScreenRecorder", () => {
       "https://storage.example/video.webm",
     );
   });
+
   it("binds controller state and actions", async () => {
     const state = await mountRecorder();
     expect(controllerMocks.createRecorderController).toHaveBeenCalledWith(
@@ -100,11 +105,12 @@ describe("useScreenRecorder", () => {
     await state.loadMicrophones();
     expect(state.snapshot.value.microphones).toHaveLength(1);
     state.setSelectedMicrophoneId("mic-1");
-    state.setMicrophoneMuted(true);
-    state.toggleMicrophoneMuted();
+    state.toggleMicrophoneMuted(true);
     expect(fakeController.setSelectedMicrophoneId).toHaveBeenCalledWith(
       "mic-1",
     );
+    expect(fakeController.setMicrophoneMuted).toHaveBeenLastCalledWith(true);
+    state.toggleMicrophoneMuted();
     expect(fakeController.setMicrophoneMuted).toHaveBeenLastCalledWith(false);
     await expect(state.start()).resolves.toBe(true);
     expect(state.snapshot.value.status).toBe("recording");
@@ -117,6 +123,7 @@ describe("useScreenRecorder", () => {
     app?.unmount();
     expect(fakeController.dispose).toHaveBeenCalledTimes(1);
   });
+
   it("returns false when start is cancelled or fails", async () => {
     const state = await mountRecorder();
     fakeController.start.mockResolvedValueOnce(false);
@@ -132,19 +139,19 @@ describe("useScreenRecorder", () => {
     const state = await mountRecorder();
     await state.start();
     await state.stop();
-    await expect(state.uploadPreview("Titolo")).resolves.toBe(true);
+    await expect(state.upload.preview("Titolo")).resolves.toBe(true);
     expect(uploadMocks.uploadScreenRecording).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Titolo", durationMs: 5_000 }),
     );
-    expect(state.uploading.value).toBe(false);
-    expect(state.uploadError.value).toBe("");
+    expect(state.upload.uploading).toBe(false);
+    expect(state.upload.error).toBe("");
     await state.start();
     await state.stop();
     uploadMocks.uploadScreenRecording.mockRejectedValueOnce(
       new Error("Upload failed"),
     );
-    await expect(state.uploadPreview("Titolo")).resolves.toBe(false);
+    await expect(state.upload.preview("Titolo")).resolves.toBe(false);
     expect(state.snapshot.value.status).toBe("stopped");
-    expect(state.uploadError.value).toBe("Upload failed");
+    expect(state.upload.error).toBe("Upload failed");
   });
 });
