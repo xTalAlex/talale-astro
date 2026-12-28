@@ -91,6 +91,7 @@ export function initMessageBox() {
         messageInput.value += "\n";
       }
       messageInput.value += `Ho registrato un video messaggio: ${shareUrl}`;
+      messageInput.dispatchEvent(new Event("input", { bubbles: true }));
     },
     { signal },
   );

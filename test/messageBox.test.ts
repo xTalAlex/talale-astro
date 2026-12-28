@@ -147,12 +147,17 @@ describe("message box", () => {
     expect(getSubmit().disabled).toBe(false);
   });
 
-  it("appends the recorded video link to the message", () => {
+  it("appends the recorded video link and enables submit", () => {
     getMessage().value = "";
+    getEmail().value = "ada@example.com";
+    getPrivacy().checked = true;
+    expect(getSubmit().disabled).toBe(true);
+
     emitAppEvent("videoRecorded", { shareUrl: "https://share.zight.com/abc" });
     expect(getMessage().value).toBe(
       "Ho registrato un video messaggio: https://share.zight.com/abc",
     );
+    expect(getSubmit().disabled).toBe(false);
 
     emitAppEvent("videoRecorded", { shareUrl: "https://share.zight.com/def" });
     expect(getMessage().value).toBe(
