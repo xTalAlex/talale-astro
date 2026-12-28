@@ -56,7 +56,7 @@
             :snapshot="snapshot"
             @start="handleStart"
             @toggle-pause="togglePause"
-            @stop="handleStop"
+            @stop="stop"
             @select-microphone="setSelectedMicrophoneId"
             @toggle-mute="toggleMicrophoneMuted"
           />
@@ -75,7 +75,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 
 import { getDefaultRecordingTitle } from "@src/lib/screenRecording/metadata";
 import { useScreenRecorder } from "@src/lib/screenRecording/useScreenRecorder";
@@ -117,6 +117,15 @@ const closeButtonAttributes = computed(() => {
   return control;
 });
 
+watch(
+  () => snapshot.value.status,
+  (status) => {
+    if (status === "error") {
+      discard();
+    }
+  },
+);
+
 const toggleOpen = (forcedValue = null) => {
   if (forcedValue !== null) {
     open.value = forcedValue;
@@ -132,14 +141,6 @@ const handleStart = async () => {
   const started = await start();
   if (!started) {
     toggleOpen(false);
-  }
-};
-
-const handleStop = async () => {
-  await stop();
-  if (snapshot.value.status === "error") {
-    toggleOpen(false);
-    discard();
   }
 };
 

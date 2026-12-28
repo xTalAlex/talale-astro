@@ -102,6 +102,21 @@ describe("ScreenRecorder", () => {
     expect(document.body.textContent).not.toContain("Registrazione schermo");
   });
 
+  it("stays open and discards when an async error occurs while recording", async () => {
+    await mountVueComponent(ScreenRecorder);
+    findButton("Allega registrazione").click();
+    await nextTick();
+    snapshot.value = baseSnapshot({ status: "recording" });
+    await nextTick();
+    snapshot.value = baseSnapshot({
+      status: "error",
+      error: { code: "recording-failed", message: "boom" },
+    });
+    await nextTick();
+    expect(actions.discard).toHaveBeenCalledTimes(1);
+    expect(document.body.textContent).toContain("Registrazione schermo");
+  });
+
   it("binds microphone selection and mute actions", async () => {
     snapshot.value.microphones = [{ deviceId: "mic-1", label: "USB Mic" }];
     await mountVueComponent(ScreenRecorder);
