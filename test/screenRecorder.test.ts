@@ -31,22 +31,34 @@ function baseSnapshot(
 }
 
 function findButton(label: string): HTMLButtonElement {
-  const button = [...document.querySelectorAll("button")].find(
-    (candidate) =>
-      candidate.getAttribute("aria-label") === label ||
-      candidate.textContent?.includes(label),
-  );
+  const buttons = [...document.querySelectorAll("button")];
+  const button =
+    buttons.find((candidate) => candidate.textContent?.trim() === label) ??
+    buttons.find(
+      (candidate) =>
+        candidate.getAttribute("aria-label") === label ||
+        candidate.textContent?.includes(label),
+    );
   expect(button).toBeDefined();
   return button as HTMLButtonElement;
 }
 
 describe("ScreenRecorder", () => {
   let snapshot: Ref<Record<string, unknown>>;
+  let upload: {
+    uploading: boolean;
+    percent: number;
+    error: string;
+    url: string;
+  };
+  let uploadPreview: ReturnType<typeof vi.fn>;
   let actions: Record<string, ReturnType<typeof vi.fn>>;
 
   beforeEach(() => {
     document.body.appendChild(document.createElement("main"));
     snapshot = ref(baseSnapshot());
+    upload = reactive({ uploading: false, percent: 0, error: "", url: "" });
+    uploadPreview = vi.fn(async () => false);
     actions = {
       loadMicrophones: vi.fn(),
       start: vi.fn(async () => true),
@@ -58,12 +70,8 @@ describe("ScreenRecorder", () => {
     };
     mocks.useScreenRecorder.mockReturnValue({
       snapshot,
-      upload: reactive({
-        uploading: false,
-        percent: 0,
-        error: "",
-      }),
-      uploadPreview: vi.fn(async () => false),
+      upload,
+      uploadPreview,
       ...actions,
     });
   });
@@ -129,5 +137,57 @@ describe("ScreenRecorder", () => {
     findButton("Disattiva microfono").click();
     expect(actions.setSelectedMicrophoneId).toHaveBeenCalledWith("mic-1");
     expect(actions.toggleMicrophoneMuted).toHaveBeenCalledTimes(1);
+  });
+
+  it("forwards save and delete from the stopped preview", async () => {
+    snapshot.value = baseSnapshot({
+      status: "stopped",
+      previewUrl: "blob:preview",
+    });
+    await mountVueComponent(ScreenRecorder);
+    findButton("Allega registrazione").click();
+    await nextTick();
+    expect(document.body.textContent).toContain("Salva & Copia");
+    findButton("Salva & Copia").click();
+    findButton("Elimina").click();
+    expect(uploadPreview).toHaveBeenCalledTimes(1);
+    expect(actions.discard).toHaveBeenCalledTimes(1);
+  });
+
+  it("auto-copies the uploaded link and closes from the preview", async () => {
+    vi.useFakeTimers();
+    const url = "https://storage.example/video.webm";
+    const writeText = vi.fn(async () => undefined);
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    snapshot.value = baseSnapshot({
+      status: "stopped",
+      previewUrl: "blob:preview",
+    });
+    await mountVueComponent(ScreenRecorder);
+    findButton("Allega registrazione").click();
+    await nextTick();
+    upload.url = url;
+    await nextTick();
+    const copyButton = findButton("Copia link");
+    expect(log).toHaveBeenCalledWith(url);
+    expect(writeText).toHaveBeenCalledWith(url);
+    expect(document.body.textContent).toContain("Link copiato!");
+    expect(
+      copyButton.querySelector(".swap")?.classList.contains("swap-active"),
+    ).toBe(true);
+    expect(copyButton.classList.contains("btn-success")).toBe(true);
+    vi.advanceTimersByTime(2000);
+    await nextTick();
+    expect(
+      copyButton.querySelector(".swap")?.classList.contains("swap-active"),
+    ).toBe(false);
+    expect(copyButton.classList.contains("btn-primary")).toBe(true);
+    copyButton.click();
+    expect(writeText).toHaveBeenCalledTimes(2);
+    findButton("Chiudi").click();
+    await nextTick();
+    expect(actions.discard).toHaveBeenCalledTimes(1);
+    expect(document.body.textContent).not.toContain("Registrazione schermo");
   });
 });

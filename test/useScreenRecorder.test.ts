@@ -10,12 +10,13 @@ const controllerMocks = vi.hoisted(() => ({
   createRecorderController: vi.fn(),
 }));
 const uploadMocks = vi.hoisted(() => ({ uploadScreenRecording: vi.fn() }));
+const notificationMocks = vi.hoisted(() => ({ notify: vi.fn() }));
 vi.mock("@talale/screen-recorder", () => controllerMocks);
+vi.mock("@src/lib/notificationStore", () => notificationMocks);
 vi.mock("@src/lib/screenRecording/upload", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@src/lib/screenRecording/upload")>()),
   uploadScreenRecording: uploadMocks.uploadScreenRecording,
 }));
-
 cleanupAfterEach();
 
 const result = {
@@ -136,5 +137,81 @@ describe("useScreenRecorder", () => {
     await expect(state.start()).resolves.toBe(false);
     await expect(state.loadMicrophones()).resolves.toBeUndefined();
     expect(state.snapshot.value.status).toBe("idle");
+  });
+
+  it("uploads the preview, keeps the url and resets on discard", async () => {
+    const state = await mountRecorder();
+    await state.start();
+    await state.stop();
+    await expect(state.uploadPreview("Titolo")).resolves.toBe(true);
+    expect(uploadMocks.uploadScreenRecording).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Titolo", durationMs: 5_000 }),
+    );
+    expect(state.upload).toMatchObject({
+      uploading: false,
+      percent: 0,
+      error: "",
+      url: "https://storage.example/video.webm",
+    });
+    expect(fakeController.discard).not.toHaveBeenCalled();
+    state.discard();
+    expect(state.upload).toMatchObject({
+      uploading: false,
+      percent: 0,
+      error: "",
+      url: "",
+    });
+  });
+
+  it("keeps raw upload errors and allows retrying", async () => {
+    const state = await mountRecorder();
+    await state.start();
+    await state.stop();
+    uploadMocks.uploadScreenRecording.mockRejectedValueOnce(
+      new Error("Upload failed"),
+    );
+    await expect(state.uploadPreview("Titolo")).resolves.toBe(false);
+    expect(state.snapshot.value.status).toBe("stopped");
+    expect(state.upload.error).toBe("Upload failed");
+    expect(state.upload.url).toBe("");
+    expect(notificationMocks.notify).toHaveBeenCalledWith(
+      "Upload failed",
+      "Registrazione schermo",
+      "error",
+    );
+    await expect(state.uploadPreview("Titolo")).resolves.toBe(true);
+    expect(state.upload.error).toBe("");
+    expect(state.upload.url).toBe("https://storage.example/video.webm");
+  });
+
+  it("notifies recorder errors and ignores cancellations", async () => {
+    await mountRecorder();
+    const { onError } =
+      controllerMocks.createRecorderController.mock.calls[0][0];
+    patch({ status: "error" });
+    onError({ code: "permission-denied", message: "denied" });
+    expect(notificationMocks.notify).toHaveBeenCalledWith(
+      "Permesso schermo o microfono negato. Controlla le impostazioni del browser e riprova.",
+      "Registrazione schermo",
+      "error",
+    );
+    notificationMocks.notify.mockClear();
+    onError({ code: "cancelled", message: "cancelled" });
+    expect(notificationMocks.notify).not.toHaveBeenCalled();
+  });
+
+  it("notifies microphone errors as warnings", async () => {
+    await mountRecorder();
+    const { onError } =
+      controllerMocks.createRecorderController.mock.calls[0][0];
+    patch({
+      microphonesError: { code: "permission-denied", message: "denied" },
+    });
+    onError({ code: "permission-denied", message: "denied" });
+    expect(notificationMocks.notify).toHaveBeenCalledWith(
+      "Permesso microfono negato.",
+      "Registrazione schermo",
+      "warning",
+    );
   });
 });
