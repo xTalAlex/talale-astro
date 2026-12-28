@@ -6,13 +6,16 @@
           <div class="avatar">
             <div class="mask mask-squircle bg-base-content/10 h-24 w-24 p-px">
               <img
+                v-if="$userInfo.avatar"
                 :src="$userInfo.avatar"
                 width="94"
                 height="94"
                 :alt="$userInfo.name"
                 decoding="async"
                 class="mask mask-squircle"
+                @error="handleAvatarError"
               />
+              <IconUser v-else class="h-12 w-12" aria-hidden="true" />
             </div>
           </div>
         </div>
@@ -96,12 +99,17 @@ import {
 import { openLoginModal } from "@src/lib/loginModalStore";
 import { formatDate } from "@src/lib/utils";
 
+import IconUser from "~icons/pixelarticons/user";
+
 const $isAuthLoading = useStore(isAuthLoading);
 const $isLogged = useStore(isLogged);
 const $userInfo = useStore(userInfo);
 
 const handleLogin = () => {
   openLoginModal();
+};
+const handleAvatarError = () => {
+  userInfo.setKey("avatar", null);
 };
 const handleUpdate = async () => {
   await refreshSession();

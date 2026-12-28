@@ -69,6 +69,7 @@ let players = ref(null);
 let open = ref(false);
 const toggle = ref(null);
 const controller = new AbortController();
+let ranksController;
 
 const $isLogged = useStore(isLogged);
 
@@ -86,10 +87,17 @@ function lastUpdateLabel(date) {
 }
 
 function fetchRanks() {
-  fetch("/api/ranking")
+  ranksController?.abort();
+  ranksController = new AbortController();
+  fetch("/api/ranking", { signal: ranksController.signal })
     .then((res) => res.json())
     .then(({ rankings }) => {
       players.value = rankings;
+    })
+    .catch((error) => {
+      if (error.name !== "AbortError") {
+        console.error("Failed to load rankings", error);
+      }
     });
 }
 
@@ -103,5 +111,6 @@ onMounted(() => {
 
 onUnmounted(() => {
   controller.abort();
+  ranksController?.abort();
 });
 </script>

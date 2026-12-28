@@ -20,7 +20,7 @@ export const userInfo = map({
 export function setAuthenticatedUser(user) {
   const normalizedUser = {
     ...user,
-    avatar: user.image ?? user.avatar ?? null,
+    avatar: user.image || user.avatar || null,
     isAdmin: user.role === "admin",
   };
   Object.entries(normalizedUser).forEach(([key, value]) => {

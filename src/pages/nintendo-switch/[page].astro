@@ -49,7 +49,7 @@ const wishlistCatalog = page.data.map((game) => ({
       <GamesSearchbar />
     </div>
 
-    <WishList client:idle catalog={wishlistCatalog} />
+    <WishList client:only="vue" catalog={wishlistCatalog} />
 
     {page.data.length > 0 && (
       <>
