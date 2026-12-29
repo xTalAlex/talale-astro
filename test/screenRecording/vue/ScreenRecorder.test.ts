@@ -5,7 +5,7 @@ import { nextTick } from "vue";
 import ScreenRecorder from "@src/components/vue/screenRecording/ScreenRecorder.vue";
 
 import { findButton } from "../../support/dom";
-import { mountVueComponent } from "../../support/render";
+import { mountVueComponent } from "../../support/renderVue";
 import { createRecorderSnapshot } from "../fixtures/recorder";
 import { setupScreenRecorderHookMock } from "../mocks/useScreenRecorder";
 

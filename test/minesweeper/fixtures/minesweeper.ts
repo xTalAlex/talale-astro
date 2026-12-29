@@ -4,7 +4,7 @@ import Minesweeper from "@src/components/Minesweeper.astro";
 import { initMinesweeper } from "@src/scripts/minesweeper";
 import { createBoardFromBombs } from "@src/scripts/minesweeper/board";
 
-import { renderAstroComponentToBody } from "../../support/render";
+import { renderAstroComponentToBody } from "../../support/renderAstro";
 import { createBoardMock } from "../mocks/minesweeper";
 
 import { BOMB_IDS } from "./board";
@@ -15,7 +15,7 @@ export async function setupMinesweeperTest() {
   createBoardMock
     .mockReset()
     .mockImplementation(() => createBoardFromBombs(BOMB_IDS));
-  await renderAstroComponentToBody(Minesweeper);
+  await renderAstroComponentToBody(Minesweeper, {}, { vue: true });
 
   const dataLayerPush = vi.fn();
   vi.stubGlobal("dataLayerPush", dataLayerPush);

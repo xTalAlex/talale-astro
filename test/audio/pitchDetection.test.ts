@@ -1,9 +1,10 @@
+// @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import PitchDetectionPage from "@src/pages/pitch-detection.astro";
+import PitchDetectionContent from "@src/components/partials/pitch-detection/PitchDetectionContent.astro";
 import { initPitchDetection } from "@src/scripts/pitchDetection";
 
-import { renderAstroComponentToBody } from "../support/render";
+import { renderAstroComponentToBody } from "../support/renderAstro";
 
 import { audioMocks, setupAudioEnvironment } from "./mocks/audio";
 
@@ -26,7 +27,7 @@ describe("pitch detection page", () => {
   let env: ReturnType<typeof setupAudioEnvironment>;
 
   beforeEach(async () => {
-    await renderAstroComponentToBody(PitchDetectionPage);
+    await renderAstroComponentToBody(PitchDetectionContent);
     env = setupAudioEnvironment();
   });
 

@@ -3,7 +3,7 @@ import { vi } from "vitest";
 import GamesSearchbar from "@src/components/GamesSearchbar.astro";
 import { initGamesSearchbar } from "@src/scripts/gamesSearchbar";
 
-import { renderAstroComponentToBody } from "../../support/render";
+import { renderAstroComponentToBody } from "../../support/renderAstro";
 
 import { defaultSearchGames } from "./games";
 

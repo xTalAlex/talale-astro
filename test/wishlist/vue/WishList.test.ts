@@ -6,7 +6,7 @@ import WishList from "@src/components/vue/WishList.vue";
 import { onAppEvent } from "@src/lib/appEvents";
 import { addWishlistItem, wishlist } from "@src/lib/wishlistStore";
 
-import { mountVueComponent } from "../../support/render";
+import { mountVueComponent } from "../../support/renderVue";
 import { stubLocalStorage } from "../../support/storage";
 import { catalog } from "../fixtures/catalog";
 

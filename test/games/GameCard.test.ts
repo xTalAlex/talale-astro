@@ -1,8 +1,9 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 
 import GameCard from "@src/components/GameCard.astro";
 
-import { renderAstroComponentToBody } from "../support/render";
+import { renderAstroComponentToBody } from "../support/renderAstro";
 
 import { gameCardFixture as game } from "./fixtures/games";
 

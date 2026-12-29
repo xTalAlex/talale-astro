@@ -1,6 +1,7 @@
+// @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 
-import { renderAstroComponentToBody } from "./support/render";
+import { renderAstroComponentToBody } from "./support/renderAstro";
 
 vi.mock("@src/config/general.json", () => ({
   default: { biography: "Hello **world**" },

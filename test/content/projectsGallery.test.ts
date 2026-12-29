@@ -1,8 +1,9 @@
+// @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 
 import ProjectsGallery from "@src/components/partials/home/ProjectsGallery.astro";
 
-import { renderAstroComponentToBody } from "../support/render";
+import { renderAstroComponentToBody } from "../support/renderAstro";
 
 import { projects } from "./fixtures/projects";
 import { getCollectionMock } from "./mocks/astroContent";

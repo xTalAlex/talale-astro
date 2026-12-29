@@ -5,7 +5,7 @@ import { nextTick } from "vue";
 import NotificationAlert from "@src/components/vue/NotificationAlert.vue";
 import { clearNotification, notify } from "@src/lib/notificationStore";
 
-import { mountVueComponent } from "../../support/render";
+import { mountVueComponent } from "../../support/renderVue";
 
 const getAlert = () => document.getElementById("t-alert") as HTMLElement | null;
 const getTitle = () =>

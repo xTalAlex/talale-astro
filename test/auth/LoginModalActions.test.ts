@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import LoginModal from "@src/components/LoginModal.astro";
@@ -6,7 +7,7 @@ import { clearNotification, notification } from "@src/lib/notificationStore";
 import { initLoginModal } from "@src/scripts/loginModal";
 
 import { click } from "../support/dom";
-import { renderAstroComponentToBody } from "../support/render";
+import { renderAstroComponentToBody } from "../support/renderAstro";
 
 import { setCredentials, submitLoginForm } from "./fixtures/loginModal";
 import { authActionsMock, setupAuthMocks } from "./mocks/auth";

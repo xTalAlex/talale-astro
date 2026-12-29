@@ -5,7 +5,7 @@ import { nextTick } from "vue";
 import RadioMenu from "@src/components/vue/RadioMenu.vue";
 
 import { flushPromises } from "../../support/dom";
-import { mountVueComponent } from "../../support/render";
+import { mountVueComponent } from "../../support/renderVue";
 import {
   getDirectStation,
   getMenuHeaderLoadingSpinner,

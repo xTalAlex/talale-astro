@@ -5,7 +5,7 @@ import { nextTick } from "vue";
 import ResetPasswordForm from "@src/components/vue/ResetPasswordForm.vue";
 
 import { setInputValue, submitForm } from "../../support/dom";
-import { mountVueComponent } from "../../support/render";
+import { mountVueComponent } from "../../support/renderVue";
 import { authClientMock, setupAuthMocks } from "../mocks/auth";
 
 vi.mock("@src/lib/authClient", async () => ({

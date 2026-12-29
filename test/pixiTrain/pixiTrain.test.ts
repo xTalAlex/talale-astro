@@ -1,10 +1,11 @@
+// @vitest-environment node
 import * as PIXI from "pixi.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import PixiTrain from "@src/components/PixiTrain.astro";
 import { initPixiTrain } from "@src/scripts/pixiTrain";
 
-import { renderAstroComponentToBody } from "../support/render";
+import { renderAstroComponentToBody } from "../support/renderAstro";
 
 const applications: PIXI.Application[] = [];
 

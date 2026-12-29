@@ -1,9 +1,10 @@
+// @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import SurprisePage from "@src/pages/surprise.astro";
+import SurpriseContent from "@src/components/partials/surprise/SurpriseContent.astro";
 import { initSurprise } from "@src/scripts/surprise";
 
-import { renderAstroComponentToBody } from "../support/render";
+import { renderAstroComponentToBody } from "../support/renderAstro";
 
 import { fireworksMocks } from "./mocks/fireworks";
 
@@ -22,7 +23,7 @@ describe("surprise page", () => {
 
   beforeEach(async () => {
     fireworksMocks.createScene.mockReturnValue(scene);
-    await renderAstroComponentToBody(SurprisePage);
+    await renderAstroComponentToBody(SurpriseContent);
     window.history.replaceState({}, "", "/surprise");
   });
 

@@ -2,7 +2,7 @@ import { defineComponent, nextTick } from "vue";
 
 import { useScreenRecorder } from "@src/lib/screenRecording/useScreenRecorder";
 
-import { mountVueComponent } from "../../support/render";
+import { mountVueComponent } from "../../support/renderVue";
 
 export async function mountUseScreenRecorder() {
   let recorder: ReturnType<typeof useScreenRecorder> | null = null;

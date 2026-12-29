@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import MessageBox from "@src/components/MessageBox.astro";
@@ -6,7 +7,7 @@ import { emitAppEvent } from "@src/lib/appEvents";
 import { clearNotification, notification } from "@src/lib/notificationStore";
 import { initMessageBox } from "@src/scripts/messageBox";
 
-import { renderAstroComponentToBody } from "../support/render";
+import { renderAstroComponentToBody } from "../support/renderAstro";
 
 import {
   fillMessageBoxForm,
@@ -23,7 +24,7 @@ describe("message box", () => {
   let fetchMock: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
-    await renderAstroComponentToBody(MessageBox);
+    await renderAstroComponentToBody(MessageBox, {}, { vue: true });
 
     clearNotification();
     dataLayerPush = vi.fn();
