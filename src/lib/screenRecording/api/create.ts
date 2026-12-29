@@ -9,9 +9,13 @@ import {
 } from "@src/lib/database";
 
 import {
-  getScreenRecordingMetadataError,
   getVideoFileExtension,
+  isAllowedScreenRecordingMimeType,
+  MAX_SCREEN_RECORDING_DURATION_MS,
+  MAX_SCREEN_RECORDING_TITLE_LENGTH,
+  MAX_SCREEN_RECORDING_UPLOAD_BYTES,
   normalizeScreenRecordingTitle,
+  type ScreenRecordingMeta,
 } from "../metadata";
 import {
   createSignedScreenRecordingUploadUrl,
@@ -23,6 +27,47 @@ const RATE_LIMIT_MAX_PER_HOUR = 10;
 
 /** Window used for the per-IP screen recording rate limit. */
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
+
+/** Validates recording metadata before creating an upload URL. */
+export function getScreenRecordingMetadataError(value: unknown): string | null {
+  let error: string | null = null;
+
+  if (!value || typeof value !== "object") {
+    error = "Invalid request body";
+  } else {
+    const meta = value as Partial<ScreenRecordingMeta>;
+
+    if (
+      typeof meta.mimeType !== "string" ||
+      !isAllowedScreenRecordingMimeType(meta.mimeType)
+    ) {
+      error = "Unsupported video format";
+    } else if (
+      typeof meta.durationMs !== "number" ||
+      !Number.isFinite(meta.durationMs) ||
+      meta.durationMs <= 0 ||
+      meta.durationMs > MAX_SCREEN_RECORDING_DURATION_MS
+    ) {
+      error = "Invalid recording duration";
+    } else if (
+      typeof meta.sizeBytes !== "number" ||
+      !Number.isFinite(meta.sizeBytes) ||
+      meta.sizeBytes <= 0 ||
+      meta.sizeBytes > MAX_SCREEN_RECORDING_UPLOAD_BYTES
+    ) {
+      error = "Invalid recording size";
+    } else if (
+      meta.title !== undefined &&
+      meta.title !== null &&
+      (typeof meta.title !== "string" ||
+        meta.title.trim().length > MAX_SCREEN_RECORDING_TITLE_LENGTH)
+    ) {
+      error = "Invalid recording title";
+    }
+  }
+
+  return error;
+}
 
 /** Creates a pending recording and returns its signed upload URL. */
 export async function createScreenRecordingForRequest(

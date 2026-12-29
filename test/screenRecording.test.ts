@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { getScreenRecordingMetadataError } from "@src/lib/screenRecording/api/create";
 import {
   getDefaultRecordingTitle,
-  getScreenRecordingMetadataError,
   MAX_SCREEN_RECORDING_DURATION_MS,
   MAX_SCREEN_RECORDING_TITLE_LENGTH,
   MAX_SCREEN_RECORDING_UPLOAD_BYTES,
