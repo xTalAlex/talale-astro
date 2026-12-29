@@ -73,3 +73,15 @@ export const auth = betterAuth({
     }),
   ],
 });
+
+/**
+ * Returns the authenticated user for a request, or null when unauthenticated.
+ * @param {Request} request
+ * @returns {Promise<{ id: string, role?: string | null } | null>}
+ */
+export async function getSessionUser(request) {
+  const session = await auth.api
+    .getSession({ headers: request.headers })
+    .catch(() => null);
+  return session?.user ?? null;
+}

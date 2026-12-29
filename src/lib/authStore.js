@@ -1,6 +1,7 @@
 import { atom, map } from "nanostores";
 
 import { authClient } from "@src/lib/authClient";
+import { isAdminUser } from "@src/lib/roles";
 
 export const isLogged = atom(false);
 
@@ -21,7 +22,7 @@ export function setAuthenticatedUser(user) {
   const normalizedUser = {
     ...user,
     avatar: user.image || user.avatar || null,
-    isAdmin: user.role === "admin",
+    isAdmin: isAdminUser(user),
   };
   Object.entries(normalizedUser).forEach(([key, value]) => {
     userInfo.setKey(key, value);
