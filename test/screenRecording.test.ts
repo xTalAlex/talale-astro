@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => ({
     countRecentScreenRecordingsByIp: vi.fn(),
     createScreenRecording: vi.fn(),
     getScreenRecordingById: vi.fn(),
-    updateScreenRecordingStatus: vi.fn(),
+    updateScreenRecording: vi.fn(),
   },
   auth: { getSession: vi.fn() },
   supabase: { getSupabaseConfig: vi.fn() },
@@ -75,7 +75,7 @@ describe("screen recording", () => {
     mocks.db.countRecentScreenRecordingsByIp.mockResolvedValue(0);
     mocks.db.createScreenRecording.mockResolvedValue({});
     mocks.db.getScreenRecordingById.mockResolvedValue(null);
-    mocks.db.updateScreenRecordingStatus.mockResolvedValue({});
+    mocks.db.updateScreenRecording.mockResolvedValue({});
     mocks.from.mockReturnValue(mocks.sdk);
     mocks.sdk.createSignedUploadUrl.mockResolvedValue({
       data: { signedUrl: "https://storage.example/upload" },
@@ -221,7 +221,7 @@ describe("screen recording", () => {
     const completed = await completeScreenRecording(completeReq());
     expect(completed.status).toBe(200);
     expect(await completed.json()).toEqual({ data: { url: URL } });
-    expect(mocks.db.updateScreenRecordingStatus).toHaveBeenCalledWith(ID, {
+    expect(mocks.db.updateScreenRecording).toHaveBeenCalledWith(ID, {
       status: "ready",
       sizeBytes: 500_000,
     });
@@ -237,7 +237,7 @@ describe("screen recording", () => {
     const rejected = await completeScreenRecording(completeReq());
     expect(rejected.status).toBe(400);
     expect(mocks.sdk.remove).toHaveBeenCalledWith([PATH]);
-    expect(mocks.db.updateScreenRecordingStatus).toHaveBeenCalledWith(ID, {
+    expect(mocks.db.updateScreenRecording).toHaveBeenCalledWith(ID, {
       status: "rejected",
     });
   });
@@ -265,7 +265,7 @@ describe("screen recording", () => {
     });
     expect((await completeScreenRecording(completeReq())).status).toBe(400);
     expect(mocks.sdk.remove).toHaveBeenCalledWith([PATH]);
-    expect(mocks.db.updateScreenRecordingStatus).toHaveBeenCalledWith(ID, {
+    expect(mocks.db.updateScreenRecording).toHaveBeenCalledWith(ID, {
       status: "rejected",
     });
   });

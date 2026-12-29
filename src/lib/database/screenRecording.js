@@ -16,6 +16,21 @@ import prisma from "@src/lib/prisma";
  */
 
 /**
+ * Lists recordings owned by a user, or all of them for admins.
+ * @param {{ userId: string, includeAll?: boolean }} options
+ * @returns {Promise<ScreenRecordingRecord[]>}
+ * @throws {Error} If database operation fails
+ */
+export const listScreenRecordings = async ({ userId, includeAll = false }) => {
+  const where = includeAll ? {} : { userId };
+
+  return await prisma.screenRecording.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+  });
+};
+
+/**
  * @param {string} ipHash
  * @param {Date} since
  * @returns {Promise<number>}
@@ -25,6 +40,15 @@ export const countRecentScreenRecordingsByIp = async (ipHash, since) => {
   return await prisma.screenRecording.count({
     where: { ipHash, createdAt: { gte: since } },
   });
+};
+
+/**
+ * @param {string} id
+ * @returns {Promise<ScreenRecordingRecord|null>}
+ * @throws {Error} If database operation fails
+ */
+export const getScreenRecordingById = async (id) => {
+  return await prisma.screenRecording.findUnique({ where: { id } });
 };
 
 /**
@@ -38,22 +62,19 @@ export const createScreenRecording = async (data) => {
 
 /**
  * @param {string} id
- * @returns {Promise<ScreenRecordingRecord|null>}
+ * @param {{ status?: string, sizeBytes?: number, title?: string, userId?: string|null }} data
+ * @returns {Promise<ScreenRecordingRecord>}
  * @throws {Error} If database operation fails
  */
-export const getScreenRecordingById = async (id) => {
-  return await prisma.screenRecording.findUnique({ where: { id } });
+export const updateScreenRecording = async (id, data) => {
+  return await prisma.screenRecording.update({ where: { id }, data });
 };
 
 /**
  * @param {string} id
- * @param {{ status: string, sizeBytes?: number }} data
  * @returns {Promise<ScreenRecordingRecord>}
  * @throws {Error} If database operation fails
  */
-export const updateScreenRecordingStatus = async (id, data) => {
-  return await prisma.screenRecording.update({
-    where: { id },
-    data,
-  });
+export const deleteScreenRecording = async (id) => {
+  return await prisma.screenRecording.delete({ where: { id } });
 };

@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 
 import {
   getScreenRecordingById,
-  updateScreenRecordingStatus,
+  updateScreenRecording,
 } from "@src/lib/database";
 import {
   isAllowedScreenRecordingMimeType,
@@ -67,11 +67,11 @@ export const POST: APIRoute = async ({ params }) => {
           await deleteScreenRecordingObject(record.path).catch((err) => {
             console.error("Failed to delete rejected screen recording", err);
           });
-          await updateScreenRecordingStatus(id, { status: "rejected" });
+          await updateScreenRecording(id, { status: "rejected" });
           status = 400;
           error = "Invalid uploaded screen recording";
         } else {
-          await updateScreenRecordingStatus(id, {
+          await updateScreenRecording(id, {
             status: "ready",
             sizeBytes: Math.round(objectInfo.sizeBytes),
           });
