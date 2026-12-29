@@ -87,6 +87,13 @@ const formatDuration = (ms) => {
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 };
 
+const formatFileSize = (bytes) => {
+  const kb = bytes / 1024;
+  return kb < 1024
+    ? `${Math.max(1, Math.round(kb))} KB`
+    : `${(kb / 1024).toFixed(1)} MB`;
+};
+
 const formatPrice = (price) => {
   const suffix = price?.amountInfo ? price.amountInfo : "";
   return `${price?.amount ?? 0}€${suffix}`;
@@ -116,6 +123,7 @@ export {
   slugify,
   stripHtml,
   formatDuration,
+  formatFileSize,
   formatPrice,
   addPhonePrefix,
 };

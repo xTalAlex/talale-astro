@@ -36,6 +36,15 @@ it("durations are formatted as mm:ss", () => {
   expect(Utils.formatDuration(600_000)).toBe("10:00");
 });
 
+it("file sizes are formatted", () => {
+  expect(Utils.formatFileSize(0)).toBe("1 KB");
+  expect(Utils.formatFileSize(512)).toBe("1 KB");
+  expect(Utils.formatFileSize(1024)).toBe("1 KB");
+  expect(Utils.formatFileSize(2048)).toBe("2 KB");
+  expect(Utils.formatFileSize(1_048_576)).toBe("1.0 MB");
+  expect(Utils.formatFileSize(1_572_864)).toBe("1.5 MB");
+});
+
 it("phone gets international prefix", () => {
   expect(Utils.addPhonePrefix("3485650564")).toBe("+393485650564");
   expect(Utils.addPhonePrefix("348 565 0564")).toBe("+393485650564");
