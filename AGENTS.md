@@ -19,6 +19,8 @@ Never declare `class` in scripts, including tests and build scripts. Model behav
 
 No code or test file may exceed **150 lines** (blank lines and comments included). Split a file by responsibility before it reaches the limit. Never add lines to an existing file already over 150 lines: split it first.
 
+Readability always wins over the line limit: never remove blank lines between functions, JSDoc/comments, or standard formatting just to squeeze under 150 lines. When a file grows, split it by responsibility instead of compressing it.
+
 Vue single-file components (`.vue`) are allowed a small tolerance over the 150-line limit, up to **200 lines** total, because template markup, script and styles share the same file. Keep the script logic compact and still split components that handle multiple independent responsibilities, regardless of line count.
 
 ## Framework choice (Astro vs Vue)
