@@ -2,10 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { emitAppEvent, onAppEvent } from "@src/lib/appEvents";
 
-import { cleanupAfterEach } from "./helpers";
-
-cleanupAfterEach();
-
 describe("app events", () => {
   const cleanups: Array<() => void> = [];
 

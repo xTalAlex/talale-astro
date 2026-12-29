@@ -120,8 +120,12 @@ npm run prisma       # Run Prisma CLI commands
 
 ### Testing
 
+- Tests with a clear feature domain are grouped under `test/<domain>/` (for example `auth/`, `screenRecording/`, `pixiTrain/`, `radio/`, `minesweeper/`, `games/`, `content/`). Domain folder names use camelCase to match `src/`, and test files live flat in the domain root, named after the tested module or flow.
+- Cross-cutting tests without a specific domain (`appEvents`, `utils`, `useStorage`, `sitemapFilter`, `Biography`) live directly in the `test/` root.
+- Each domain keeps its own `mocks/` and `fixtures/`; `vue/` contains Vue component tests. Shared infrastructure lives in `test/support/` (rendering, DOM/storage/media/HTTP helpers, global cleanup via `setupFiles`, and cross-domain mocks/fixtures).
 - Astro components and client scripts are tested through `test/environments/happyDomSsr.ts` (Astro Container API SSR transform).
 - Tests that mount Vue components opt into the client transform with the `// @vitest-environment happy-dom` docblock.
+- The global setup in `test/support/setup.ts` resets timers, mocks, globals, body and history after each test automatically.
 
 ### Project Structure
 
@@ -140,7 +144,10 @@ npm run prisma       # Run Prisma CLI commands
 ├── keystatic/          # Keystatic collections, singletons, navigation & shared fields
 ├── prisma/             # Prisma schema, migrations & generated client
 ├── public/             # Public static files (uploads, images, robots.txt)
-└── test/               # Vitest test files
+└── test/               # Vitest test suites by domain
+    ├── environments/   # custom happy-dom SSR environment
+    ├── support/        # shared helpers, setup, mocks & fixtures
+    └── <domain>/       # domain tests (vue/, mocks/, fixtures/)
 ```
 
 ### Deployment
