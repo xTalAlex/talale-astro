@@ -4,7 +4,9 @@
       <div class="dropdown dropdown-top">
         <div tabindex="0">
           <div class="avatar">
-            <div class="mask mask-squircle bg-base-content/10 h-24 w-24 p-px">
+            <div
+              class="mask mask-squircle bg-base-content/10 grid h-24 w-24 place-items-center p-px"
+            >
               <img
                 v-if="$userInfo.avatar"
                 :src="$userInfo.avatar"
@@ -69,6 +71,9 @@
               @user-updated="handleUpdate"
             />
           </TabItem>
+          <TabItem title="Registrazioni">
+            <div></div>
+          </TabItem>
         </TabsWrapper>
       </div>
     </div>
@@ -88,8 +93,8 @@ import { useStore } from "@nanostores/vue";
 
 import TabItem from "@src/components/vue/common/TabItem.vue";
 import TabsWrapper from "@src/components/vue/common/TabsWrapper.vue";
-import UserInfo from "@src/components/vue/UserInfo.vue";
-import UserUpdateForm from "@src/components/vue/UserUpdateForm.vue";
+import UserInfo from "@src/components/vue/profile/UserInfo.vue";
+import UserUpdateForm from "@src/components/vue/profile/UserUpdateForm.vue";
 import {
   isAuthLoading,
   isLogged,

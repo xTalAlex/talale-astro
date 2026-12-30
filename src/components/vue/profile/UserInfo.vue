@@ -5,14 +5,10 @@
         <div
           class="card-body items-center justify-center bg-[url(https://picsum.photos/800/500)] bg-cover"
         >
-          <div class="card w-96">
-            <div class="card-body">
-              <div class="mx-auto">
-                <button class="btn glass text-neutral uppercase">
-                  Bottone in Vetro di Murano
-                </button>
-              </div>
-            </div>
+          <div class="mx-auto">
+            <button class="btn glass text-neutral uppercase">
+              Bottone in Vetro di Murano
+            </button>
           </div>
         </div>
       </div>
