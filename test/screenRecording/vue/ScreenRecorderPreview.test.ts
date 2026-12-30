@@ -26,7 +26,7 @@ describe("ScreenRecorder preview", () => {
   it("binds microphone selection and mute actions", async () => {
     hook.snapshot.value.microphones = [{ deviceId: "mic-1", label: "USB Mic" }];
     await mountVueComponent(ScreenRecorder);
-    findButton("Allega registrazione").click();
+    findButton("Nuova registrazione").click();
     await nextTick();
     const select = document.querySelector("select") as HTMLSelectElement;
     expect(select).not.toBeNull();
@@ -44,7 +44,7 @@ describe("ScreenRecorder preview", () => {
       previewUrl: "blob:preview",
     });
     await mountVueComponent(ScreenRecorder);
-    findButton("Allega registrazione").click();
+    findButton("Nuova registrazione").click();
     await nextTick();
     expect(document.body.textContent).toContain("Salva & Copia");
     findButton("Salva & Copia").click();
@@ -65,7 +65,7 @@ describe("ScreenRecorder preview", () => {
       previewUrl: "blob:preview",
     });
     await mountVueComponent(ScreenRecorder);
-    findButton("Allega registrazione").click();
+    findButton("Nuova registrazione").click();
     await nextTick();
     hook.upload.url = url;
     await nextTick();

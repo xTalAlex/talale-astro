@@ -20,7 +20,12 @@ const { IUBENDA_POLICY_ID } = import.meta.env;
         required
       ></textarea>
       <div class="mx-auto pb-2">
-        <ScreenRecorder client:visible />
+        <ScreenRecorder
+          client:visible
+          label="Allega registrazione"
+          icon="camera-add"
+          size="sm"
+        />
       </div>
       <label class="input input-primary flex w-full items-center gap-2 bg-transparent">
         <Icon class="h-4 w-4 opacity-50" name="pixelarticons:mail" />

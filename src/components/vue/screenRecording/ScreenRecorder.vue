@@ -10,7 +10,8 @@
   >
     <button
       type="button"
-      class="btn btn-xs btn-secondary disabled:bg-secondary disabled:text-secondary-content disabled:border-secondary disabled:opacity-50"
+      class="btn btn-secondary disabled:bg-secondary disabled:text-secondary-content disabled:border-secondary disabled:opacity-50"
+      :class="sizeClasses.button"
       :disabled="open || snapshot.recordingSupported === false"
       :aria-busy="open"
       :aria-label="
@@ -22,11 +23,19 @@
     >
       <span
         v-if="open"
-        class="loading loading-spinner loading-xs"
+        class="loading loading-spinner mr-1"
+        :class="sizeClasses.spinner"
         aria-hidden="true"
       />
-      <IconCamera v-else class="h-4 w-4 opacity-50" />
-      <span>Allega registrazione</span>
+      <IconCamera
+        v-else-if="icon === 'camera-add'"
+        :class="[sizeClasses.icon, 'mr-1 shrink-0 opacity-50']"
+      />
+      <IconVideo
+        v-else
+        :class="[sizeClasses.icon, 'mr-1 shrink-0 opacity-50']"
+      />
+      <span>{{ label }}</span>
     </button>
   </span>
 
@@ -86,6 +95,31 @@ import ScreenRecorderPreview from "./ScreenRecorderPreview.vue";
 
 import IconCamera from "~icons/pixelarticons/camera-add";
 import IconPower from "~icons/pixelarticons/power";
+import IconVideo from "~icons/pixelarticons/video";
+
+const props = defineProps({
+  label: {
+    type: String,
+    default: "Nuova registrazione",
+  },
+  icon: {
+    type: String,
+    default: "video",
+  },
+  size: {
+    type: String,
+    default: "md",
+  },
+});
+
+const SIZE_CLASSES = {
+  xs: { button: "btn-xs", spinner: "loading-xs", icon: "size-4" },
+  sm: { button: "btn-sm", spinner: "loading-sm", icon: "size-5" },
+  md: { button: "btn-md", spinner: "loading-md", icon: "size-6" },
+  lg: { button: "btn-lg", spinner: "loading-lg", icon: "size-7" },
+};
+
+const sizeClasses = computed(() => SIZE_CLASSES[props.size] ?? SIZE_CLASSES.xs);
 
 const {
   snapshot,

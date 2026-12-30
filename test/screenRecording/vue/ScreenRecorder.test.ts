@@ -25,7 +25,7 @@ describe("ScreenRecorder", () => {
 
   it("opens the launcher and loads microphones", async () => {
     await mountVueComponent(ScreenRecorder);
-    findButton("Allega registrazione").click();
+    findButton("Nuova registrazione").click();
     await nextTick();
 
     expect(hook.actions.loadMicrophones).toHaveBeenCalledTimes(1);
@@ -37,7 +37,7 @@ describe("ScreenRecorder", () => {
       recordingSupported: false,
     });
     await mountVueComponent(ScreenRecorder);
-    const button = findButton("Allega registrazione");
+    const button = findButton("Nuova registrazione");
 
     expect(button.disabled).toBe(true);
     expect(button.getAttribute("aria-label")).toBe(
@@ -52,7 +52,7 @@ describe("ScreenRecorder", () => {
   it("closes the panel when start is cancelled", async () => {
     hook.actions.start.mockResolvedValueOnce(false);
     await mountVueComponent(ScreenRecorder);
-    findButton("Allega registrazione").click();
+    findButton("Nuova registrazione").click();
     await nextTick();
     findButton("Avvia registrazione").click();
     await Promise.resolve();
@@ -64,7 +64,7 @@ describe("ScreenRecorder", () => {
 
   it("stays open and discards when an async error occurs while recording", async () => {
     await mountVueComponent(ScreenRecorder);
-    findButton("Allega registrazione").click();
+    findButton("Nuova registrazione").click();
     await nextTick();
     hook.snapshot.value = createRecorderSnapshot({ status: "recording" });
     await nextTick();
