@@ -72,7 +72,7 @@
             />
           </TabItem>
           <TabItem title="Registrazioni">
-            <div></div>
+            <UserScreenRecordings />
           </TabItem>
         </TabsWrapper>
       </div>
@@ -94,6 +94,7 @@ import { useStore } from "@nanostores/vue";
 import TabItem from "@src/components/vue/common/TabItem.vue";
 import TabsWrapper from "@src/components/vue/common/TabsWrapper.vue";
 import UserInfo from "@src/components/vue/profile/UserInfo.vue";
+import UserScreenRecordings from "@src/components/vue/profile/UserScreenRecordings.vue";
 import UserUpdateForm from "@src/components/vue/profile/UserUpdateForm.vue";
 import {
   isAuthLoading,

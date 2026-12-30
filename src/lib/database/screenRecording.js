@@ -27,6 +27,11 @@ export const listScreenRecordings = async ({ userId, includeAll = false }) => {
   return await prisma.screenRecording.findMany({
     where,
     orderBy: { createdAt: "desc" },
+    include: {
+      user: {
+        select: { id: true, name: true, image: true },
+      },
+    },
   });
 };
 

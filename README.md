@@ -250,12 +250,12 @@ One-off events exchanged between islands and third-party scripts are defined in
 [`src/lib/appEvents.ts`](./src/lib/appEvents.ts) and use the `emitAppEvent` /
 `onAppEvent` helpers.
 
-| Event            | Description                           | Detail                        | Producer / Consumer                                        |
-| ---------------- | ------------------------------------- | ----------------------------- | ---------------------------------------------------------- |
-| `quickSearch`    | Quick-search a game from the wishlist | `string` (slug / search text) | `WishList.vue` → `scripts/gamesSearchbar.ts`               |
-| `refreshRanking` | Refresh Minesweeper leaderboard       | `undefined`                   | `scripts/minesweeper/result.ts` → `MinesweeperRanking.vue` |
-| `videoRecorded`  | Screen recording upload completed     | `{ shareUrl }`                | `ScreenRecorder.vue` → `scripts/messageBox.ts`             |
-| `tawktoLoaded`   | Tawkto widget script loaded           | `undefined`                   | inline Tawkto script → `TawktoWidget.astro`                |
+| Event            | Description                           | Detail                        | Producer / Consumer                                                        |
+| ---------------- | ------------------------------------- | ----------------------------- | -------------------------------------------------------------------------- |
+| `quickSearch`    | Quick-search a game from the wishlist | `string` (slug / search text) | `WishList.vue` → `scripts/gamesSearchbar.ts`                               |
+| `refreshRanking` | Refresh Minesweeper leaderboard       | `undefined`                   | `scripts/minesweeper/result.ts` → `MinesweeperRanking.vue`                 |
+| `videoRecorded`  | Screen recording upload completed     | `{ shareUrl }`                | `ScreenRecorder.vue` → `scripts/messageBox.ts`, `UserScreenRecordings.vue` |
+| `tawktoLoaded`   | Tawkto widget script loaded           | `undefined`                   | inline Tawkto script → `TawktoWidget.astro`                                |
 
 ### Shared State & Actions
 

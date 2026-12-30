@@ -3,8 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GET as listRecordingsRoute } from "@src/pages/api/screen-recordings/index";
 
 import {
-  RECORDING_ID,
-  RECORDING_URL,
+  publicRecording,
   recordingRecord,
   recordingUser,
 } from "./fixtures/recording";
@@ -36,18 +35,6 @@ const listReq = () =>
   ({
     request: new Request("http://localhost/api/screen-recordings"),
   }) as unknown as Parameters<typeof listRecordingsRoute>[0];
-
-const publicRecording = {
-  id: RECORDING_ID,
-  userId: "user-1",
-  title: "Demo",
-  mimeType: "video/webm;codecs=vp9,opus",
-  sizeBytes: 500_000,
-  durationMs: 45_000,
-  status: "pending",
-  createdAt: "2026-01-15T12:00:00.000Z",
-  url: RECORDING_URL,
-};
 
 describe("list screen recordings", () => {
   beforeEach(setupScreenRecordingMocks);
