@@ -111,9 +111,9 @@ export async function initGamesSearchbar() {
     if (query) void quickSearch(query);
   };
 
-  searchInput.addEventListener("keyup", debouncedSearch);
-  searchButton.addEventListener("click", search);
-  clearButton.addEventListener("click", clear);
+  searchInput.addEventListener("keyup", debouncedSearch, { signal });
+  searchButton.addEventListener("click", search, { signal });
+  clearButton.addEventListener("click", clear, { signal });
   document.addEventListener("keyup", focusSearch, { signal });
   document.addEventListener("keyup", clearShortcut, { signal });
   onAppEvent("quickSearch", handleQuickSearch, { signal });
@@ -131,9 +131,6 @@ export async function initGamesSearchbar() {
     destroy() {
       controller.abort();
       clearTimeout(debounceTimer);
-      searchInput.removeEventListener("keyup", debouncedSearch);
-      searchButton.removeEventListener("click", search);
-      clearButton.removeEventListener("click", clear);
     },
   };
 }

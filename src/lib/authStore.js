@@ -42,20 +42,17 @@ export function clearAuthenticatedUser() {
   userInfo.setKey("isAdmin", false);
 }
 
-export async function refreshSession(signal) {
+export async function refreshSession() {
   const session = await authClient.getSession().catch((error) => {
     console.error("Failed to load authenticated user", error);
     return null;
   });
+  const user = session?.data?.user ?? null;
 
-  let user = null;
-  if (!signal?.aborted) {
-    user = session?.data?.user ?? null;
-    if (user) {
-      setAuthenticatedUser(user);
-    } else {
-      clearAuthenticatedUser();
-    }
+  if (user) {
+    setAuthenticatedUser(user);
+  } else {
+    clearAuthenticatedUser();
   }
 
   return user;

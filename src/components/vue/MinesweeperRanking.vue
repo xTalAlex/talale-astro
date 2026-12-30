@@ -58,7 +58,7 @@
 
 <script setup>
 import { useStore } from "@nanostores/vue";
-import { ref, onMounted, onUnmounted } from "vue";
+import { ref, onUnmounted } from "vue";
 
 import { onAppEvent } from "@src/lib/appEvents";
 import { isLogged } from "@src/lib/authStore";
@@ -68,8 +68,6 @@ import { formatDate } from "@src/lib/utils";
 let players = ref(null);
 let open = ref(false);
 const toggle = ref(null);
-const controller = new AbortController();
-let ranksController;
 
 const $isLogged = useStore(isLogged);
 
@@ -87,17 +85,13 @@ function lastUpdateLabel(date) {
 }
 
 function fetchRanks() {
-  ranksController?.abort();
-  ranksController = new AbortController();
-  fetch("/api/ranking", { signal: ranksController.signal })
+  fetch("/api/ranking")
     .then((res) => res.json())
     .then(({ rankings }) => {
       players.value = rankings;
     })
     .catch((error) => {
-      if (error.name !== "AbortError") {
-        console.error("Failed to load rankings", error);
-      }
+      console.error("Failed to load rankings", error);
     });
 }
 
@@ -105,12 +99,7 @@ function refreshRanking() {
   if (open.value) fetchRanks();
 }
 
-onMounted(() => {
-  onAppEvent("refreshRanking", refreshRanking, { signal: controller.signal });
-});
+const unsubscribe = onAppEvent("refreshRanking", refreshRanking);
 
-onUnmounted(() => {
-  controller.abort();
-  ranksController?.abort();
-});
+onUnmounted(unsubscribe);
 </script>
