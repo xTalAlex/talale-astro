@@ -16,7 +16,10 @@
 </template>
 
 <script setup>
-import { ref, provide, useSlots } from "vue";
+import { computed, provide, ref } from "vue";
+
+import { useUrlQueryString } from "@src/lib/useUrlQueryString";
+import { slugify } from "@src/lib/utils";
 
 const props = defineProps({
   headerClass: {
@@ -24,11 +27,28 @@ const props = defineProps({
     required: false,
     default: "",
   },
+  tabs: {
+    type: Array,
+    required: true,
+  },
 });
 
-const slots = useSlots();
-const tabTitles = ref(slots.default().map((tab) => tab.props.title));
-const selectedTabTitle = ref(tabTitles.value[0]);
+const tabTitles = ref(props.tabs);
+const tabSlugs = tabTitles.value.map((title) => slugify(title));
+
+const { value: selectedSlug, setValue: setSelectedSlug } = useUrlQueryString({
+  key: "tab",
+  defaultValue: tabSlugs[0],
+  allowedValues: tabSlugs,
+  omitDefault: true,
+});
+
+const selectedTabTitle = computed({
+  get: () =>
+    tabTitles.value.find((title) => slugify(title) === selectedSlug.value) ??
+    tabTitles.value[0],
+  set: (title) => setSelectedSlug(slugify(title)),
+});
 
 provide("selectedTabTitle", selectedTabTitle);
 </script>

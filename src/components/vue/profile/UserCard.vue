@@ -60,18 +60,18 @@
     </div>
     <div class="card w-full sm:w-1/2 md:w-2/3">
       <div class="card-body">
-        <TabsWrapper header-class="card-title">
-          <TabItem title="Info">
+        <TabsWrapper header-class="card-title" :tabs="profileTabs">
+          <TabItem :title="profileTabs[0]">
             <UserInfo />
           </TabItem>
-          <TabItem title="Modifica">
+          <TabItem :title="profileTabs[1]">
             <UserUpdateForm
               :default-name="$userInfo.name"
               :default-email="$userInfo.email"
               @user-updated="handleUpdate"
             />
           </TabItem>
-          <TabItem title="Registrazioni">
+          <TabItem :title="profileTabs[2]">
             <UserScreenRecordings />
           </TabItem>
         </TabsWrapper>
@@ -110,6 +110,8 @@ import IconUser from "~icons/pixelarticons/user";
 const $isAuthLoading = useStore(isAuthLoading);
 const $isLogged = useStore(isLogged);
 const $userInfo = useStore(userInfo);
+
+const profileTabs = ["Info", "Modifica", "Registrazioni"];
 
 const handleLogin = () => {
   openLoginModal();
