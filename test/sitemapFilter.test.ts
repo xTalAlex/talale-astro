@@ -25,6 +25,7 @@ describe("sitemap filter", () => {
     "https://talale.it/cookie-policy/",
     "https://talale.it/profile/",
     "https://talale.it/reset-password/",
+    "https://talale.it/screen-recordings/abc-123/",
     "https://talale.it/nintendo-switch/2/",
     "https://talale.it/nintendo-switch/9/",
     "https://talale.it/nintendo-switch/10/",

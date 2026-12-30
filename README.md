@@ -153,7 +153,7 @@ npm run prisma       # Run Prisma CLI commands
 
 - Deployed on **Netlify** with `@astrojs/netlify` (`astro build --remote`); the build environment requires Node.js 22.23.4+.
 - [`netlify.toml`](./netlify.toml) redirects `/admin` → `/keystatic` and `/nintendo-switch/` → `/nintendo-switch/1/`.
-- `sitemap` excludes admin/private routes (`/keystatic`, `/profile`, `/reset-password`, cookie/privacy policies, paginated Nintendo Switch pages).
+- `sitemap` excludes admin/private routes (`/keystatic`, `/profile`, `/reset-password`, `/screen-recordings/*`, cookie/privacy policies, paginated Nintendo Switch pages).
 - In production Keystatic uses GitHub storage (`xTalAlex/talale-astro`).
 
 ## 📐 Coding Conventions

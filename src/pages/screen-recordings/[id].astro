@@ -1,0 +1,33 @@
+---
+import Layout from "@src/layouts/Layout.astro";
+import { getScreenRecordingForRequest } from "@src/lib/screenRecording/api/get";
+
+export const prerender = false;
+
+const { id = "" } = Astro.params;
+
+const { data } = await getScreenRecordingForRequest(id);
+
+if (!data?.recording) {
+  Astro.response.status = 404;
+  return Astro.redirect("/404");
+}
+
+const pageTitle = data.recording.title ?? "";
+const pageDescription = "Registrazione dello schermo condivisa su talale.it.";
+---
+
+<Layout title={pageTitle} description={pageDescription} noindex>
+  <div class="container w-full max-w-5xl px-5 md:mx-auto">
+    <div class="py-12 grid place-items-center">
+      <video
+        controls
+        playsinline
+        preload="metadata"
+        src={data.recording.url}
+        class="w-full"
+        aria-label={`Video: ${data.recording.title}`}
+      />
+    </div>
+  </div>
+</Layout>
