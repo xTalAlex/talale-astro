@@ -94,14 +94,13 @@
 
                   <td>
                     <div class="grid">
-                      <button
+                      <a
                         v-if="recording.status === 'ready'"
-                        type="button"
+                        :href="`/screen-recordings/${recording.id}`"
                         class="btn btn-primary btn-xs place-self-end"
-                        @click="openRecording(recording)"
                       >
                         Mostra
-                      </button>
+                      </a>
                       <div
                         v-else-if="
                           recording.status === 'pending' || !recording.status
@@ -162,12 +161,6 @@ const loadRecordings = async () => {
     errorMessage.value = "Impossibile caricare le registrazioni.";
   } finally {
     isLoading.value = false;
-  }
-};
-
-const openRecording = (recording) => {
-  if (recording.url) {
-    window.open(recording.url, "_blank", "noopener,noreferrer");
   }
 };
 

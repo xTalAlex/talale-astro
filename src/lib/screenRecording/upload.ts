@@ -126,7 +126,10 @@ export async function uploadScreenRecording({
               completeResponse.status,
             );
           } else {
-            resultUrl = completePayload.data.url;
+            resultUrl = new URL(
+              `/screen-recordings/${encodeURIComponent(id)}`,
+              window.location.origin,
+            ).href;
           }
         }
       }

@@ -79,6 +79,11 @@ describe("UserScreenRecordings", () => {
     expect(document.body.textContent).toContain("00:45");
     expect(document.body.textContent).toContain("488 KB");
     expect(document.body.textContent).toContain("In corso");
+    expect(
+      document
+        .querySelector('a[href="/screen-recordings/rec-1"]')
+        ?.textContent?.trim(),
+    ).toBe("Mostra");
     expect(findButton("Nuova registrazione").classList.contains("btn-md")).toBe(
       true,
     );

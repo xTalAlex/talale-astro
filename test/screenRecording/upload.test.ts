@@ -59,7 +59,9 @@ it("uploads the blob with progress and returns the final url", async () => {
   } as ProgressEvent);
   xhr!.onload?.();
 
-  await expect(promise).resolves.toBe(RECORDING_URL);
+  await expect(promise).resolves.toBe(
+    `${window.location.origin}/screen-recordings/${RECORDING_ID}`,
+  );
   expect(onProgress.mock.calls.map(([value]) => value)).toEqual([0, 50, 100]);
   expect(fetchMock.mock.calls[1][0]).toBe(
     `/api/screen-recordings/${RECORDING_ID}/complete`,
