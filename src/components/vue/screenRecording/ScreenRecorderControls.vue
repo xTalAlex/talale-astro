@@ -126,12 +126,28 @@
     </div>
   </div>
 
-  <p class="text-xs opacity-50">Durata max: {{ maxMinutes }} minuti</p>
+  <div
+    class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs"
+  >
+    <p class="opacity-50">Durata max: {{ maxMinutes }} minuti</p>
+    <button
+      v-if="isIdle && !$isLogged"
+      type="button"
+      class="link link-hover tooltip tooltip-top text-primary before:max-w-64 before:whitespace-normal"
+      data-tip="Se fai il login prima di registrare, potrai gestire i tuoi caricamenti dalla pagina del profilo."
+      @click="openLoginModal"
+    >
+      Login
+    </button>
+  </div>
 </template>
 
 <script setup>
+import { useStore } from "@nanostores/vue";
 import { computed } from "vue";
 
+import { isLogged } from "@src/lib/authStore";
+import { openLoginModal } from "@src/lib/loginModalStore";
 import { MAX_SCREEN_RECORDING_DURATION_MS } from "@src/lib/screenRecording/metadata";
 import { formatDuration } from "@src/lib/utils";
 
@@ -141,6 +157,8 @@ import IconMicOff from "~icons/pixelarticons/mic-off";
 import IconPause from "~icons/pixelarticons/pause";
 import IconPlay from "~icons/pixelarticons/play";
 import IconStop from "~icons/pixelarticons/stop";
+
+const $isLogged = useStore(isLogged);
 
 const props = defineProps({
   snapshot: {
