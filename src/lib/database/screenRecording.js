@@ -49,11 +49,26 @@ export const countRecentScreenRecordingsByIp = async (ipHash, since) => {
 
 /**
  * @param {string} id
- * @returns {Promise<ScreenRecordingRecord|null>}
+ * @param {{ includeUser?: boolean }} [options]
+ * @returns {Promise<(ScreenRecordingRecord & { user?: { id: string, name: string|null, image: string|null } | null }) | null>}
  * @throws {Error} If database operation fails
  */
-export const getScreenRecordingById = async (id) => {
-  return await prisma.screenRecording.findUnique({ where: { id } });
+export const getScreenRecordingById = async (
+  id,
+  { includeUser = false } = {},
+) => {
+  return await prisma.screenRecording.findUnique({
+    where: { id },
+    ...(includeUser
+      ? {
+          include: {
+            user: {
+              select: { id: true, name: true, image: true },
+            },
+          },
+        }
+      : {}),
+  });
 };
 
 /**

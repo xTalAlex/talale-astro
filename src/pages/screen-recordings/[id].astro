@@ -6,7 +6,7 @@ export const prerender = false;
 
 const { id = "" } = Astro.params;
 
-const { data } = await getScreenRecordingForRequest(id);
+const { data } = await getScreenRecordingForRequest(id, Astro.request);
 
 if (!data?.recording) {
   Astro.response.status = 404;
