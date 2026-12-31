@@ -3,7 +3,7 @@
   --animate-wiggle: wiggle 2s ease-in-out infinite;
   --animate-marquee: marquee 10s linear infinite;
   --animate-gradient: animated-gradient 2s ease infinite alternate;
-  --animate-fade-in: fade-in 1s both;
+  --animate-fade-in: fade-in 500ms both;
   --animate-jack-in-the-box: jack-in-the-box 1s both;
 }
 
