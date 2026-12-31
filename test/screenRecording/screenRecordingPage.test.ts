@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import ScreenRecordingContent from "@src/components/partials/screen-recordings/ScreenRecordingContent.astro";
+import ScreenRecordingContent from "@src/components/partials/screenRecording/ScreenRecordingContent.astro";
 import {
   clearAuthenticatedUser,
   isAuthLoading,

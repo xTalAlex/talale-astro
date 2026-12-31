@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import PitchDetectionContent from "@src/components/partials/pitch-detection/PitchDetectionContent.astro";
+import PitchDetectionContent from "@src/components/partials/pitchDetection/PitchDetectionContent.astro";
 import { initPitchDetection } from "@src/scripts/pitchDetection";
 
 import { renderAstroComponentToBody } from "../support/renderAstro";
