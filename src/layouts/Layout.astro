@@ -12,6 +12,7 @@ import JsonLd from "@src/components/JsonLd.astro";
 import LoginModal from "@src/components/LoginModal.astro";
 import Navbar from "@src/components/Navbar.astro";
 import TawktoWidget from "@src/components/TawktoWidget.astro";
+import ConfirmationModal from "@src/components/vue/ConfirmationModal.vue";
 import NotificationAlert from "@src/components/vue/NotificationAlert.vue";
 import RadioMenu from "@src/components/vue/RadioMenu.vue";
 import Config from "@src/config/general.json";
@@ -133,6 +134,8 @@ const openGraph = {
     <RadioMenu client:idle />
 
     <BackToTop />
+
+    <ConfirmationModal client:only="vue" />
 
     <LoginModal />
 

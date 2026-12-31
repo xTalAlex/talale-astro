@@ -261,13 +261,14 @@ One-off events exchanged between islands and third-party scripts are defined in
 
 State shared between components and islands lives in nanostores:
 
-| Store / Module                 | Exports                                                                                          |
-| ------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `src/lib/notificationStore.ts` | `notification`, `notify()`, `clearNotification()`, `normalizeNotificationStyle()`                |
-| `src/lib/loginModalStore.ts`   | `loginModalOpen`, `openLoginModal()`, `closeLoginModal()`                                        |
-| `src/lib/authStore.js`         | `isLogged`, `isAuthLoading`, `userInfo`, `refreshSession()`                                      |
-| `src/lib/authActions.ts`       | `loginWithEmail()`, `loginWithGoogle()`, `requestPasswordReset()`, `resetPassword()`, `logout()` |
-| `src/lib/wishlistStore.js`     | `wishlist`, `addWishlistItem()`, `removeWishlistItem()`, `loadWishlist()`                        |
+| Store / Module                      | Exports                                                                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `src/lib/notificationStore.ts`      | `notification`, `notify()`, `clearNotification()`, `normalizeNotificationStyle()`                |
+| `src/lib/loginModalStore.ts`        | `loginModalOpen`, `openLoginModal()`, `closeLoginModal()`                                        |
+| `src/lib/confirmationModalStore.ts` | `confirmationRequest`, `openConfirmation()`, `resolveConfirmation()`                             |
+| `src/lib/authStore.js`              | `isLogged`, `isAuthLoading`, `userInfo`, `refreshSession()`                                      |
+| `src/lib/authActions.ts`            | `loginWithEmail()`, `loginWithGoogle()`, `requestPasswordReset()`, `resetPassword()`, `logout()` |
+| `src/lib/wishlistStore.js`          | `wishlist`, `addWishlistItem()`, `removeWishlistItem()`, `loadWishlist()`                        |
 
 Rules of thumb:
 
