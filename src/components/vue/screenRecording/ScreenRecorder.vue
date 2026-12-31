@@ -11,7 +11,7 @@
     <button
       type="button"
       class="btn btn-secondary disabled:bg-secondary disabled:text-secondary-content disabled:border-secondary disabled:opacity-50"
-      :class="sizeClasses.button"
+      :class="[sizeClasses.button, buttonClass]"
       :disabled="open || snapshot.recordingSupported === false"
       :aria-busy="open"
       :aria-label="
@@ -109,6 +109,10 @@ const props = defineProps({
   size: {
     type: String,
     default: "md",
+  },
+  buttonClass: {
+    type: String,
+    default: "",
   },
 });
 
