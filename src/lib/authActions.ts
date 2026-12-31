@@ -31,9 +31,11 @@ export async function loginWithGoogle(): Promise<AuthActionResult> {
   let result: AuthActionResult = { error: null };
 
   try {
+    const path = window.location.pathname.replace(/^\/+/, "/");
+    const callbackURL = `${path}${window.location.search}`;
     const { error } = await authClient.signIn.social({
       provider: "google",
-      callbackURL: "/",
+      callbackURL,
     });
     if (error) {
       console.error("Login failed", error);
