@@ -1,5 +1,5 @@
 ---
-import ScreenRecordingContent from "@src/components/partials/screenRecording/ScreenRecordingContent.astro";
+import ScreenRecordingShow from "@src/components/vue/screenRecording/ScreenRecordingShow.vue";
 import Layout from "@src/layouts/Layout.astro";
 import { getSessionUser } from "@src/lib/auth";
 import { getScreenRecordingForRequest } from "@src/lib/screenRecording/api/get";
@@ -22,14 +22,9 @@ const pageDescription = `${recording.title} — registrazione dello schermo cond
 ---
 
 <Layout title={pageTitle} description={pageDescription} noindex>
-  <ScreenRecordingContent
+  <ScreenRecordingShow
+    client:load
     recording={recording}
     isAuthenticated={Boolean(user)}
   />
 </Layout>
-
-<script>
-  import { initScreenRecordingPage } from "@src/scripts/screenRecordingPage";
-
-  initScreenRecordingPage();
-</script>

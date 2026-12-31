@@ -1,7 +1,8 @@
-// @vitest-environment node
+// @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
 
-import ScreenRecordingContent from "@src/components/partials/screenRecording/ScreenRecordingContent.astro";
+import ScreenRecordingShow from "@src/components/vue/screenRecording/ScreenRecordingShow.vue";
 import {
   clearAuthenticatedUser,
   isAuthLoading,
@@ -9,11 +10,18 @@ import {
 } from "@src/lib/authStore";
 import { loginModalOpen } from "@src/lib/loginModalStore";
 import { clearNotification, notification } from "@src/lib/notificationStore";
-import { initScreenRecordingPage } from "@src/scripts/screenRecordingPage";
 
-import { renderAstroComponentToBody } from "../support/renderAstro";
+import { findButton, flushPromises } from "../support/dom";
+import { mountVueComponent } from "../support/renderVue";
 
 import { publicRecording, recordingUser } from "./fixtures/recording";
+import { setupScreenRecorderHookMock } from "./mocks/useScreenRecorder";
+
+vi.mock(
+  "@src/lib/screenRecording/useScreenRecorder",
+  async () =>
+    (await import("./mocks/useScreenRecorder")).useScreenRecorderModule,
+);
 
 const recording = {
   ...publicRecording,
@@ -24,14 +32,6 @@ const recording = {
   },
 };
 
-const renderPage = async (isAuthenticated = false) => {
-  await renderAstroComponentToBody(
-    ScreenRecordingContent,
-    { recording, isAuthenticated },
-    { vue: true },
-  );
-};
-
 const getCopyButton = () =>
   document.getElementById("copy-button") as HTMLButtonElement;
 const getLoginButton = () =>
@@ -39,32 +39,41 @@ const getLoginButton = () =>
 const getRecordingsLink = () =>
   document.getElementById("recordings-link") as HTMLAnchorElement;
 
-describe("screen recording page", () => {
-  let page: ReturnType<typeof initScreenRecordingPage> | undefined;
+describe("screen recording show", () => {
+  let app: Awaited<ReturnType<typeof mountVueComponent>> | undefined;
   let writeText: ReturnType<typeof vi.fn>;
 
-  beforeEach(async () => {
-    await renderPage();
+  const mountContent = async (isAuthenticated = false) => {
+    app = await mountVueComponent(ScreenRecordingShow, {
+      recording,
+      isAuthenticated,
+    });
+    await nextTick();
+  };
+
+  beforeEach(() => {
+    setupScreenRecorderHookMock();
     clearAuthenticatedUser();
     isAuthLoading.set(false);
     loginModalOpen.set(false);
     clearNotification();
     writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { clipboard: { writeText } });
-    page = initScreenRecordingPage();
   });
 
   afterEach(() => {
-    page?.destroy();
-    page = undefined;
+    app?.unmount();
+    app = undefined;
     clearAuthenticatedUser();
     isAuthLoading.set(true);
     loginModalOpen.set(false);
     clearNotification();
   });
 
-  it("renders the public recording and anonymous controls", () => {
-    expect(document.querySelector("h1")?.textContent).toBe("Demo");
+  it("renders the public recording and anonymous controls", async () => {
+    await mountContent();
+
+    expect(document.querySelector("h1")?.textContent?.trim()).toBe("Demo");
     expect(document.querySelector("video")?.getAttribute("src")).toBe(
       recording.url,
     );
@@ -72,8 +81,17 @@ describe("screen recording page", () => {
     expect(getRecordingsLink().hidden).toBe(true);
   });
 
+  it("uses the server auth prop while the session is loading", async () => {
+    isAuthLoading.set(true);
+    await mountContent(true);
+
+    expect(getLoginButton().hidden).toBe(true);
+    expect(getRecordingsLink().hidden).toBe(false);
+  });
+
   it("renders the profile link for authenticated users", async () => {
-    await renderPage(true);
+    setAuthenticatedUser({ id: "user-1" });
+    await mountContent(true);
 
     expect(getLoginButton().hidden).toBe(true);
     expect(getRecordingsLink().hidden).toBe(false);
@@ -82,53 +100,49 @@ describe("screen recording page", () => {
     );
   });
 
-  it("opens the login modal from the login button", () => {
-    getLoginButton().click();
+  it("opens the login modal from the login button", async () => {
+    await mountContent();
+    findButton("Accedi").click();
 
     expect(loginModalOpen.get()).toBe(true);
   });
 
   it("copies the current page URL and notifies success", async () => {
-    getCopyButton().click();
+    await mountContent();
+    findButton("Copia link").click();
+    await flushPromises();
 
-    await vi.waitFor(() =>
-      expect(notification.get()).toEqual({
-        message: "Link copiato negli appunti",
-        title: null,
-        style: "success",
-      }),
-    );
+    expect(notification.get()).toEqual({
+      message: "Link copiato negli appunti",
+      title: null,
+      style: "success",
+    });
     expect(writeText).toHaveBeenCalledWith(window.location.href);
   });
 
   it("notifies an error when copying fails", async () => {
     writeText.mockRejectedValueOnce(new Error("denied"));
+    await mountContent();
     getCopyButton().click();
+    await flushPromises();
 
-    await vi.waitFor(() =>
-      expect(notification.get()).toEqual({
-        message: "Impossibile copiare il link",
-        title: null,
-        style: "error",
-      }),
-    );
+    expect(notification.get()).toEqual({
+      message: "Impossibile copiare il link",
+      title: null,
+      style: "error",
+    });
   });
 
-  it("toggles controls when auth state changes", () => {
+  it("toggles controls when auth state changes", async () => {
+    await mountContent();
     setAuthenticatedUser({ id: "user-1" });
+    await nextTick();
     expect(getLoginButton().hidden).toBe(true);
     expect(getRecordingsLink().hidden).toBe(false);
 
     clearAuthenticatedUser();
+    await nextTick();
     expect(getLoginButton().hidden).toBe(false);
     expect(getRecordingsLink().hidden).toBe(true);
-  });
-
-  it("stops handling events after destroy", () => {
-    page?.destroy();
-    page = undefined;
-    getLoginButton().click();
-
-    expect(loginModalOpen.get()).toBe(false);
   });
 });
