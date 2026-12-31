@@ -15,6 +15,7 @@ import type { UploadScreenRecordingState } from "@src/lib/screenRecording/upload
 /** Vue adapter around the package recorder controller and app upload flow. */
 export function useScreenRecorder(defaultMicrophoneLabelPrefix?: string) {
   const controller = createRecorderController({
+    audioOutputStereo: false,
     maxDurationMs: MAX_SCREEN_RECORDING_DURATION_MS,
     defaultMicrophoneLabelPrefix,
     preview: true,
