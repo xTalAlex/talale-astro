@@ -1,11 +1,12 @@
 ---
+import ScreenRecordingContent from "@src/components/partials/screen-recordings/ScreenRecordingContent.astro";
 import Layout from "@src/layouts/Layout.astro";
+import { getSessionUser } from "@src/lib/auth";
 import { getScreenRecordingForRequest } from "@src/lib/screenRecording/api/get";
 
 export const prerender = false;
 
 const { id = "" } = Astro.params;
-
 const { data } = await getScreenRecordingForRequest(id, Astro.request);
 
 if (!data?.recording) {
@@ -13,21 +14,22 @@ if (!data?.recording) {
   return Astro.redirect("/404");
 }
 
-const pageTitle = data.recording.title ?? "";
-const pageDescription = "Registrazione dello schermo condivisa su talale.it.";
+const user = await getSessionUser(Astro.request);
+const recording = data.recording;
+
+const pageTitle = recording.title;
+const pageDescription = `${recording.title} — registrazione dello schermo condivisa tramite talale.it.`;
 ---
 
 <Layout title={pageTitle} description={pageDescription} noindex>
-  <div class="container w-full max-w-5xl px-5 md:mx-auto">
-    <div class="py-12 grid place-items-center">
-      <video
-        controls
-        playsinline
-        preload="metadata"
-        src={data.recording.url}
-        class="w-full"
-        aria-label={`Video: ${data.recording.title}`}
-      />
-    </div>
-  </div>
+  <ScreenRecordingContent
+    recording={recording}
+    isAuthenticated={Boolean(user)}
+  />
 </Layout>
+
+<script>
+  import { initScreenRecordingPage } from "@src/scripts/screenRecordingPage";
+
+  initScreenRecordingPage();
+</script>
